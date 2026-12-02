@@ -14,9 +14,10 @@
         <button class="nav-btn" aria-expanded="false">Beranda <span class="chev" aria-hidden="true"></span></button>
         <div class="dropdown">
           <a href="#apa-itu-ekraf">Tentang Ekonomi Kreatif</a>
-          <a href="#subsektor">21 Subsektor Ekraf</a>
         </div>
       </div>
+
+      <div class="nav-item" data-menu="subsektor"><a class="nav-link" href="#subsektor">Subsektor</a></div>
 
       <div class="nav-item" data-menu="about">
         <button class="nav-btn" aria-expanded="false">Profil Komite <span class="chev" aria-hidden="true"></span></button>
@@ -26,8 +27,7 @@
           <a href="#struktur">Struktur Organisasi</a>
         </div>
       </div>
-
-      <div class="nav-item" data-menu="subsektor"><a class="nav-link" href="#subsektor">Subsektor</a></div>
+      
       <div class="nav-item" data-menu="komunitas"><a class="nav-link" href="#komunitas">Jejaring Komunitas</a></div>
 
       <div class="nav-item" data-menu="program">

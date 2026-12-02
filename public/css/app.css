@@ -607,7 +607,7 @@ input[type="password"]::-ms-clear {
 .admin-sidebar {
   width: 262px;
   flex: 0 0 262px;
-  background: var(--forest);
+  background: var(--leaf);
   color: #fff;
   display: flex;
   flex-direction: column;
