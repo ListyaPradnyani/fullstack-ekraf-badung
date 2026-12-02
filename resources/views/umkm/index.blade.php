@@ -18,6 +18,7 @@
         @if($u->catatan_admin)<div class="mt-2 small"><i class="bi bi-chat-left-text"></i> <b>Catatan admin:</b> {{ $u->catatan_admin }}</div>@endif
       </div>
       <div class="d-flex gap-2">
+        <a href="{{ route('umkm.show', $u) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i> Detail</a>
         <a href="{{ route('umkm.edit', $u) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
         <form method="POST" action="{{ route('umkm.destroy', $u) }}" onsubmit="return confirm('Hapus data {{ addslashes($u->nama_brand) }}? Tindakan ini tidak bisa dibatalkan.')">
           @csrf @method('DELETE')

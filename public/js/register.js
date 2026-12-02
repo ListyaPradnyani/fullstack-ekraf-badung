@@ -145,12 +145,77 @@
     }
   });
 
+  // Multi-step wizard pada form landing page
+  const wizPanels = [...form.querySelectorAll("[data-wiz-step]")];
+  const wizTabs = [...form.querySelectorAll("[data-wiz-tab]")];
+  const wizPrev = form.querySelector("[data-wiz-prev]");
+  const wizNext = form.querySelector("[data-wiz-next]");
+  const wizSubmit = form.querySelector("[data-submit]");
+  let wizCurrent = 1;
+
+  const showWizStep = step => {
+    if (!wizPanels.length) return;
+    wizCurrent = Math.max(1, Math.min(wizPanels.length, step));
+    wizPanels.forEach((p, idx) => { p.hidden = idx + 1 !== wizCurrent; });
+    wizTabs.forEach((t, idx) => {
+      const s = idx + 1;
+      t.classList.toggle("active", s === wizCurrent);
+      t.classList.toggle("done", s < wizCurrent);
+      t.setAttribute("aria-selected", s === wizCurrent ? "true" : "false");
+    });
+    if (wizPrev) wizPrev.hidden = wizCurrent === 1;
+    if (wizNext) wizNext.hidden = wizCurrent === wizPanels.length;
+    if (wizSubmit) wizSubmit.hidden = wizCurrent !== wizPanels.length;
+  };
+
+  const validateWizStep = step => {
+    const panel = wizPanels[step - 1];
+    if (!panel) return true;
+    const fields = [...panel.querySelectorAll("input, select, textarea")].filter(el => !el.disabled && el.type !== "hidden");
+    for (const el of fields) {
+      if (!el.checkValidity()) {
+        el.reportValidity?.();
+        el.focus({ preventScroll: true });
+        return false;
+      }
+    }
+    return true;
+  };
+
+  if (wizPanels.length) {
+    let errStep = 1;
+    for (let i = 0; i < wizPanels.length; i++) {
+      if (wizPanels[i].querySelector(".bad, .err")) { errStep = i + 1; break; }
+    }
+    showWizStep(errStep);
+
+    wizNext?.addEventListener("click", () => {
+      if (!validateWizStep(wizCurrent)) return;
+      showWizStep(wizCurrent + 1);
+    });
+    wizPrev?.addEventListener("click", () => showWizStep(wizCurrent - 1));
+    wizTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = +tab.dataset.wizTab;
+        if (target <= wizCurrent) { showWizStep(target); return; }
+        for (let s = wizCurrent; s < target; s++) {
+          if (!validateWizStep(s)) { showWizStep(s); return; }
+        }
+        showWizStep(target);
+      });
+    });
+  }
+
   form.addEventListener("submit", e => {
     const pw = form.elements.password, pc = form.elements.password_confirmation;
     if (pw && pc && pw.value !== pc.value) { showErr(pc, "Konfirmasi password tidak sama."); pc.focus(); e.preventDefault(); return; }
     if (!form.checkValidity()) {
       e.preventDefault();
       const first = form.querySelector(":invalid");
+      if (wizPanels.length && first) {
+        const parentPanel = first.closest("[data-wiz-step]");
+        if (parentPanel) showWizStep(+parentPanel.dataset.wizStep);
+      }
       first.scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => first.focus({ preventScroll: true }), 350);
       first.reportValidity?.();

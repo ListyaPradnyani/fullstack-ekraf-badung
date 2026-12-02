@@ -33,7 +33,7 @@
             </div>
             <div class="floating-pill pill-bottom-right">
               <i class="bi bi-shop text-warning fs-6"></i>
-              <span>17 Subsektor Ekraf</span>
+              <span>21 Subsektor Ekraf</span>
             </div>
 
             <!-- Ilustrasi Vektor Khas Ekraf Badung -->
@@ -216,6 +216,26 @@
                   <span>{{ $message }}</span>
                 </div>
               @enderror
+
+              <!-- Indikator & Checklist Kriteria Password Real-Time -->
+              <div class="pwd-checklist" id="pwdChecklist" aria-live="polite">
+                <div class="pwd-strength-row">
+                  <div class="pwd-strength-track">
+                    <div class="pwd-strength-bar" id="pwdStrengthBar"></div>
+                  </div>
+                  <span class="pwd-strength-text" id="pwdStrengthText">Belum diisi</span>
+                </div>
+                <ul class="pwd-rules">
+                  <li class="pwd-rule" data-rule="length"><i class="bi bi-circle"></i> <span>Minimal 8 karakter</span></li>
+                  <li class="pwd-rule" data-rule="upper"><i class="bi bi-circle"></i> <span>Mengandung huruf besar (A–Z)</span></li>
+                  <li class="pwd-rule" data-rule="lower"><i class="bi bi-circle"></i> <span>Mengandung huruf kecil (a–z)</span></li>
+                  <li class="pwd-rule" data-rule="number"><i class="bi bi-circle"></i> <span>Mengandung angka (0–9)</span></li>
+                  <li class="pwd-rule" data-rule="special">
+                    <i class="bi bi-circle"></i>
+                    <span>Mengandung karakter spesial <code class="pwd-examples">* ^ $ # @ ! % &amp;</code></span>
+                  </li>
+                </ul>
+              </div>
             </div>
 
             <!-- Input Ulangi Password -->
@@ -234,6 +254,7 @@
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
+              <div class="pwd-match-msg d-none" id="pwdMatchMsg"></div>
             </div>
 
             <!-- Tombol Submit Daftar -->
@@ -272,6 +293,86 @@
 
     setupPasswordToggle('togglePassword', 'password');
     setupPasswordToggle('togglePasswordConfirm', 'password_confirmation');
+
+    const pwdInput = document.getElementById('password');
+    const confirmInput = document.getElementById('password_confirmation');
+    const bar = document.getElementById('pwdStrengthBar');
+    const strengthText = document.getElementById('pwdStrengthText');
+    const matchMsg = document.getElementById('pwdMatchMsg');
+    const ruleEls = {
+      length: document.querySelector('.pwd-rule[data-rule="length"]'),
+      upper: document.querySelector('.pwd-rule[data-rule="upper"]'),
+      lower: document.querySelector('.pwd-rule[data-rule="lower"]'),
+      number: document.querySelector('.pwd-rule[data-rule="number"]'),
+      special: document.querySelector('.pwd-rule[data-rule="special"]'),
+    };
+
+    function updateMatch() {
+      if (!confirmInput || !pwdInput || !matchMsg) return;
+      const p1 = pwdInput.value;
+      const p2 = confirmInput.value;
+      if (!p2) {
+        matchMsg.classList.add('d-none');
+        return;
+      }
+      matchMsg.classList.remove('d-none', 'is-ok', 'is-bad');
+      if (p1 === p2) {
+        matchMsg.classList.add('is-ok');
+        matchMsg.innerHTML = '<i class="bi bi-check-circle-fill"></i> Password cocok';
+      } else {
+        matchMsg.classList.add('is-bad');
+        matchMsg.innerHTML = '<i class="bi bi-x-circle-fill"></i> Konfirmasi password belum sama';
+      }
+    }
+
+    function checkPassword() {
+      if (!pwdInput) return;
+      const val = pwdInput.value;
+      const checks = {
+        length: val.length >= 8,
+        upper: /[A-Z]/.test(val),
+        lower: /[a-z]/.test(val),
+        number: /[0-9]/.test(val),
+        special: /[^A-Za-z0-9]/.test(val),
+      };
+
+      let score = 0;
+      Object.entries(checks).forEach(([key, ok]) => {
+        if (ok) score++;
+        const el = ruleEls[key];
+        if (!el) return;
+        el.classList.toggle('is-valid', ok);
+        const icon = el.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('bi-check-circle-fill', ok);
+          icon.classList.toggle('bi-circle', !ok);
+        }
+      });
+
+      if (bar && strengthText) {
+        const pct = val.length === 0 ? 0 : Math.round((score / 5) * 100);
+        bar.style.width = pct + '%';
+        bar.classList.remove('weak', 'medium', 'strong');
+        if (val.length === 0) {
+          strengthText.textContent = 'Belum diisi';
+        } else if (score <= 2) {
+          bar.classList.add('weak');
+          strengthText.textContent = 'Lemah';
+        } else if (score <= 4) {
+          bar.classList.add('medium');
+          strengthText.textContent = 'Sedang';
+        } else {
+          bar.classList.add('strong');
+          strengthText.textContent = 'Kuat';
+        }
+      }
+
+      updateMatch();
+    }
+
+    pwdInput?.addEventListener('input', checkPassword);
+    confirmInput?.addEventListener('input', updateMatch);
+    checkPassword();
   });
 </script>
 @endpush

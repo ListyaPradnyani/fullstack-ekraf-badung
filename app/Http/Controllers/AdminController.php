@@ -19,21 +19,25 @@ class AdminController extends Controller
             'approved' => Umkm::where('status', 'approved')->count(),
             'rejected' => Umkm::where('status', 'rejected')->count(),
             'users' => User::where('role', 'user')->count(),
+            'total_users' => User::count(),
+            'internal_users' => User::whereIn('role', User::INTERNAL_ROLES)->count(),
         ];
         $perKecamatan = Umkm::selectRaw('kecamatan, count(*) as total')->groupBy('kecamatan')
             ->pluck('total', 'kecamatan');
         $terbaru = Umkm::where('status', 'pending')->latest('submitted_at')->limit(6)->get();
+        $penggunaTerbaru = User::withCount('umkms')->latest()->limit(5)->get();
 
-        return view('admin.dashboard', compact('stat', 'perKecamatan', 'terbaru'));
+        return view('admin.dashboard', compact('stat', 'perKecamatan', 'terbaru', 'penggunaTerbaru'));
     }
 
     private function filtered(Request $request): Builder
     {
-        return Umkm::query()->with('user')
+        return Umkm::query()->with(['user', 'files'])
             ->when($request->q, function ($q, $s) {
                 $q->where(fn ($w) => $w->where('nama_brand', 'like', "%{$s}%")
                     ->orWhere('nama_pelaku', 'like', "%{$s}%")
-                    ->orWhere('no_wa', 'like', "%{$s}%"));
+                    ->orWhere('no_wa', 'like', "%{$s}%")
+                    ->orWhere('kategori', 'like', "%{$s}%"));
             })
             ->when($request->kecamatan, fn ($q, $v) => $q->where('kecamatan', $v))
             ->when($request->status, fn ($q, $v) => $q->where('status', $v))
@@ -42,9 +46,15 @@ class AdminController extends Controller
 
     public function umkm(Request $request)
     {
-        $umkms = $this->filtered($request)->paginate(20)->withQueryString();
+        $umkms = $this->filtered($request)->paginate(18)->withQueryString();
+        $statusCounts = [
+            'all' => Umkm::count(),
+            'approved' => Umkm::where('status', 'approved')->count(),
+            'pending' => Umkm::where('status', 'pending')->count(),
+            'rejected' => Umkm::where('status', 'rejected')->count(),
+        ];
 
-        return view('admin.umkm', compact('umkms'));
+        return view('admin.umkm', compact('umkms', 'statusCounts'));
     }
 
     public function bulk(Request $request)

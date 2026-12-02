@@ -17,60 +17,7 @@
 <body>
   <div class="progress" id="progress" aria-hidden="true"></div>
 
-  <!-- =========================================================================
-       BAGIAN 1: NAVBAR (NAVIGASI UTAMA MELAYANG)
-       - File Logo: public/assets/images/logo-ekraf-badung.jpg
-       - Link Menu: Mengarah ke anchor section (#home, #about, #umkm, dll.)
-       - Tombol Masuk/Panel: Mengarah ke login atau panel dashboard admin
-       ========================================================================= -->
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="#home" class="brand" aria-label="EKRAF BADUNG — Beranda">
-        <img src="{{ asset('assets/images/logo-ekraf-badung.jpg') }}" alt="Logo EKRAF BADUNG">
-      </a>
-
-      <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-menu"><span></span></button>
-
-      <nav id="nav-menu" class="nav-menu" aria-label="Navigasi utama">
-        <div class="nav-item" data-menu="home">
-          <button class="nav-btn" aria-expanded="false">Beranda <span class="chev" aria-hidden="true"></span></button>
-          <div class="dropdown">
-            <a href="#apa-itu-ekraf">Tentang Ekonomi Kreatif</a>
-            <a href="#subsektor">17 Subsektor Ekraf</a>
-          </div>
-        </div>
-
-        <div class="nav-item" data-menu="about">
-          <button class="nav-btn" aria-expanded="false">Profil Komite <span class="chev" aria-hidden="true"></span></button>
-          <div class="dropdown">
-            <a href="#about">Tentang Komite</a>
-            <a href="#visi-misi">Visi &amp; Misi</a>
-            <a href="#struktur">Struktur Organisasi</a>
-          </div>
-        </div>
-
-        <div class="nav-item" data-menu="umkm"><a class="nav-link" href="#umkm">Direktori UMKM</a></div>
-        <div class="nav-item" data-menu="komunitas"><a class="nav-link" href="#komunitas">Jejaring Komunitas</a></div>
-
-        <div class="nav-item" data-menu="program">
-          <button class="nav-btn" aria-expanded="false">Program &amp; Kegiatan <span class="chev" aria-hidden="true"></span></button>
-          <div class="dropdown">
-            <a href="#program">Program Kerja</a>
-            <a href="#event">Agenda Kegiatan</a>
-          </div>
-        </div>
-
-        <div class="nav-item" data-menu="calendar"><a class="nav-link" href="#calendar">Kalender Agenda</a></div>
-        <div class="nav-cta">
-          @auth
-            <a class="btn btn-forest nav-login" href="{{ route('dashboard') }}"><i class="bi bi-person-circle" aria-hidden="true"></i>&nbsp;{{ auth()->user()->isAdmin() ? 'Panel Administrator' : 'Akun Saya' }}</a>
-          @else
-            <a class="btn btn-forest nav-login" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>&nbsp;Masuk</a>
-          @endauth
-        </div>
-      </nav>
-    </div>
-  </header>
+  @include('partials.navbar')
 
   <main>
     <!-- =========================================================================
@@ -92,11 +39,11 @@
             <h1>Pengembangan Ekosistem<br><em>Ekonomi Kreatif Badung</em></h1>
             <p class="lead">Wadah kolaborasi strategis antara pemerintah daerah, pelaku usaha, akademisi, dan komunitas dalam memajukan potensi ekonomi kreatif yang berdaya saing global berbasis kearifan budaya lokal.</p>
             <div class="hero-actions">
-              <a href="#umkm" class="btn btn-forest">Jelajahi Direktori UMKM</a>
-              <a href="#calendar" class="btn btn-ghost">Lihat Kalender Agenda</a>
+              <a href="#subsektor" class="btn btn-forest">Jelajahi Subsektor &amp; UMKM</a>
+              <a href="{{ $data['canSeeCalendar'] ? route('agenda.index') : '#calendar' }}" class="btn btn-ghost">Kalender Agenda Internal</a>
             </div>
             <ul class="hero-stats">
-              <li><b data-count="17">17</b> subsektor</li>
+              <li><b data-count="21">21</b> subsektor</li>
               <li><b data-count="100" data-suffix="+">100+</b> UMKM terdaftar</li>
               <li><b data-count="20" data-suffix="+">20+</b> komunitas mitra</li>
             </ul>
@@ -149,17 +96,31 @@
     </section>
 
     <!-- =========================================================================
-         BAGIAN 4: 17 SUBSEKTOR EKONOMI KREATIF (KEMENPAREKRAF)
-         - Data Subsektor: Dikelola di config/ekraf.php pada array 'subsektor'
-         - Render Otomatis: Ditampilkan via public/js/main.js ke #subsektor-grid
+         BAGIAN 4: 21 SUBSEKTOR & DIREKTORI PELAKU USAHA UMKM TERINTEGRASI
+         - Pilih subsektor di bawah untuk langsung memfilter daftar UMKM tanpa reload
          ========================================================================= -->
-    <section id="subsektor" class="band-sage" data-menu="home">
+    <section id="subsektor" class="band-sage" data-menu="subsektor">
       <div class="container">
         <div class="section-head reveal">
-          <h2>17 Subsektor Ekonomi Kreatif</h2>
-          <p>Klasifikasi subsektor ekonomi kreatif binaan Pemerintah Kabupaten Badung sesuai standar nasional Kementerian Pariwisata dan Ekonomi Kreatif.</p>
+          <h2>21 Subsektor &amp; Direktori UMKM Ekraf</h2>
+          <p>Pilih salah satu dari 21 subsektor ekonomi kreatif sesuai standar terbaru untuk menampilkan daftar pelaku usaha UMKM terdaftar di Kabupaten Badung secara langsung.</p>
         </div>
-        <div id="subsektor-grid" class="sticker-cloud"></div>
+
+        <div id="subsektor-grid" class="sticker-cloud" role="group" aria-label="Filter 21 Subsektor Ekonomi Kreatif"></div>
+
+        <div id="umkm" class="umkm-dir-wrap">
+          <div class="toolbar">
+            <input id="umkm-search" type="search" placeholder="Cari nama pelaku usaha, brand, atau kecamatan…" aria-label="Cari UMKM">
+            <div id="umkm-active-bar" class="subsektor-active-bar">
+              <span id="umkm-active-label">Menampilkan semua subsektor</span>
+              <button type="button" id="umkm-reset-filter" class="btn-reset-sub" hidden><i class="bi bi-x-circle"></i> Tampilkan Semua</button>
+            </div>
+          </div>
+          <div id="umkm-grid" class="cards"></div>
+          <div id="umkm-pagination" class="umkm-pagination"></div>
+        </div>
+
+        @include('partials.daftar-umkm')
       </div>
     </section>
 
@@ -235,30 +196,6 @@
     </section>
 
     <!-- =========================================================================
-         BAGIAN 8: DIREKTORI PELAKU USAHA & UMKM KREATIF
-         - Data UMKM: Diambil dinamis dari Database (Tabel 'umkms') melalui LandingController.php
-         - Kategori Filter: "Semua", "Fashion", "Kriya" (public/js/main.js)
-         - Sistem Pagination: Otomatis diatur di public/js/main.js (6 UMKM per halaman)
-         - Form Registrasi UMKM: resources/views/partials/daftar-umkm.blade.php
-         ========================================================================= -->
-    <section id="umkm" class="band-peach" data-menu="umkm">
-      <div class="container">
-        <div class="section-head reveal">
-          <h2>Direktori Pelaku Usaha &amp; UMKM Kreatif</h2>
-          <p>Katalog resmi pelaku usaha ekonomi kreatif yang terdaftar dan terverifikasi di wilayah Kabupaten Badung.</p>
-        </div>
-        <div class="toolbar">
-          <input id="umkm-search" type="search" placeholder="Cari nama pelaku usaha, brand, atau kecamatan…" aria-label="Cari UMKM">
-          <div id="umkm-filters" class="filters" role="group" aria-label="Filter kategori"></div>
-        </div>
-        <div id="umkm-grid" class="cards"></div>
-        <div id="umkm-pagination" class="umkm-pagination"></div>
-
-        @include('partials.daftar-umkm')
-      </div>
-    </section>
-
-    <!-- =========================================================================
          BAGIAN 9: JEJARING KOMUNITAS KREATIF MITRA
          - Data Komunitas: Dikelola di config/ekraf.php pada array 'komunitas'
          - Lokasi Foto: public/assets/images/komunitas/ (musik.jpg, foto.jpg, sanggar.jpg, dev.jpg)
@@ -305,78 +242,78 @@
     </section>
 
     <!-- =========================================================================
-         BAGIAN 12: KALENDER AGENDA KEGIATAN
-         - Sumber Data: Sinkron dinamis dari Database Admin (Tabel 'agendas') via LandingController.php
-         - Fitur: Navigasi bulan, dropdown pemilih tahun/bulan, dan panel detail kegiatan harian
+         BAGIAN 12: KALENDER AGENDA INTERNAL (WAJIB LOGIN: SEKRETARIS/IBU, TIM, ADMIN)
          ========================================================================= -->
     <section id="calendar" class="band-forest" data-menu="calendar">
       <div class="container">
         <div class="section-head reveal">
-          <h2>Kalender Agenda Kegiatan</h2>
-          <p>Jadwal resmi agenda kerja, koordinasi, kurasi, dan kegiatan Komite Ekonomi Kreatif Kabupaten Badung yang dikelola oleh administrator.</p>
-        </div>
-        <div class="cal reveal reveal-zoom">
-          <div class="cal-board">
-            <div class="cal-top">
-              <button class="cal-nav" id="cal-prev" aria-label="Bulan sebelumnya">‹</button>
-              <div class="cal-title-wrap">
-                <button type="button" class="cal-title-btn" id="cal-title" aria-haspopup="dialog" aria-expanded="false" title="Pilih bulan dan tahun">
-                  <span class="cal-title-text" aria-live="polite"></span>
-                  <i class="bi bi-chevron-down cal-title-icon" aria-hidden="true"></i>
-                </button>
-                <div class="cal-picker" id="cal-picker" hidden role="dialog" aria-label="Pemilih Bulan dan Tahun">
-                  <div class="cal-picker-header">
-                    <div class="cal-picker-year-ctrl">
-                      <button type="button" class="cal-py-btn" id="cal-picker-prev-year" aria-label="Tahun sebelumnya"><i class="bi bi-chevron-left"></i></button>
-                      <span class="cal-picker-year" id="cal-picker-year"></span>
-                      <button type="button" class="cal-py-btn" id="cal-picker-next-year" aria-label="Tahun berikutnya"><i class="bi bi-chevron-right"></i></button>
-                    </div>
-                    <button type="button" class="cal-picker-today-btn" id="cal-picker-today">Bulan Ini</button>
-                  </div>
-                  <div class="cal-picker-months" id="cal-picker-months"></div>
-                </div>
-              </div>
-              <button class="cal-nav" id="cal-next" aria-label="Bulan berikutnya">›</button>
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+              <h2>Kalender Agenda Internal</h2>
+              <p>Jadwal resmi meeting, koordinasi, kurasi, dan agenda kerja internal Komite Ekonomi Kreatif Kabupaten Badung.</p>
             </div>
-            <div class="cal-dow" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
-            <div id="cal-grid" class="cal-grid"></div>
+            @if($data['canSeeCalendar'])
+              <a href="{{ route('agenda.index') }}" class="btn btn-sun">
+                <i class="bi bi-calendar-plus me-1"></i> Kelola Meeting &amp; Agenda
+              </a>
+            @endif
           </div>
-          <aside class="cal-agenda">
-            <h4 id="agenda-title">Agenda bulan ini</h4>
-            <div id="cal-list" class="agenda-list"></div>
-          </aside>
         </div>
+
+        @if($data['canSeeCalendar'])
+          <div class="cal reveal reveal-zoom">
+            <div class="cal-board">
+              <div class="cal-top">
+                <button class="cal-nav" id="cal-prev" aria-label="Bulan sebelumnya">‹</button>
+                <div class="cal-title-wrap">
+                  <button type="button" class="cal-title-btn" id="cal-title" aria-haspopup="dialog" aria-expanded="false" title="Pilih bulan dan tahun">
+                    <span class="cal-title-text" aria-live="polite"></span>
+                    <i class="bi bi-chevron-down cal-title-icon" aria-hidden="true"></i>
+                  </button>
+                  <div class="cal-picker" id="cal-picker" hidden role="dialog" aria-label="Pemilih Bulan dan Tahun">
+                    <div class="cal-picker-header">
+                      <div class="cal-picker-year-ctrl">
+                        <button type="button" class="cal-py-btn" id="cal-picker-prev-year" aria-label="Tahun sebelumnya"><i class="bi bi-chevron-left"></i></button>
+                        <span class="cal-picker-year" id="cal-picker-year"></span>
+                        <button type="button" class="cal-py-btn" id="cal-picker-next-year" aria-label="Tahun berikutnya"><i class="bi bi-chevron-right"></i></button>
+                      </div>
+                      <button type="button" class="cal-picker-today-btn" id="cal-picker-today">Bulan Ini</button>
+                    </div>
+                    <div class="cal-picker-months" id="cal-picker-months"></div>
+                  </div>
+                </div>
+                <button class="cal-nav" id="cal-next" aria-label="Bulan berikutnya">›</button>
+              </div>
+              <div class="cal-dow" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+              <div id="cal-grid" class="cal-grid"></div>
+            </div>
+            <aside class="cal-agenda">
+              <h4 id="agenda-title">Agenda bulan ini</h4>
+              <div id="cal-list" class="agenda-list"></div>
+            </aside>
+          </div>
+        @else
+          <div class="cal-locked-card reveal reveal-zoom">
+            <div class="cal-locked-icon"><i class="bi bi-shield-lock-fill"></i></div>
+            <h3>Akses Kalender Agenda Internal</h3>
+            @guest
+              
+              <a href="{{ route('login') }}" class="btn btn-sun">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk untuk Akses Kalender
+              </a>
+            @else
+              <p>Anda masuk sebagai <b>{{ auth()->user()->roleLabel() }}</b>. Kalender Agenda Internal hanya dapat diakses dan dikelola oleh akun Sekretaris/Ibu, Tim Internal, dan Administrator.</p>
+              <a href="{{ route('dashboard') }}" class="btn btn-sun">
+                <i class="bi bi-speedometer2 me-1"></i> Kembali ke Akun Saya
+              </a>
+            @endguest
+          </div>
+        @endif
       </div>
     </section>
   </main>
 
-  <!-- =========================================================================
-       BAGIAN 13: FOOTER RESMI PEMKAB BADUNG
-       - Link internal, atribusi instansi, dan hak cipta resmi
-       ========================================================================= -->
-  <footer class="footer">
-    <div class="container">
-      <p class="footer-big">Ekraf Badung</p>
-      <div class="footer-grid">
-        <div>
-          <p>Komite Ekonomi Kreatif Kabupaten Badung. Wadah resmi pengembangan potensi industri kreatif di bawah naungan Pemerintah Kabupaten Badung, Provinsi Bali.</p>
-        </div>
-        <ul>
-          <li><a href="#home">Beranda</a></li>
-          <li><a href="#about">Profil Komite</a></li>
-          <li><a href="#umkm">Direktori UMKM</a></li>
-          <li><a href="#komunitas">Jejaring Komunitas</a></li>
-        </ul>
-        <ul>
-          <li><a href="#program">Program Kerja</a></li>
-          <li><a href="#event">Agenda Kegiatan</a></li>
-          <li><a href="#calendar">Kalender Agenda</a></li>
-          <li>@auth<a href="{{ route('dashboard') }}">Panel Administrator</a>@else<a href="{{ route('login') }}">Masuk / Pendaftaran Akun</a>@endauth</li>
-        </ul>
-      </div>
-      <div class="footer-bottom">© <span id="year"></span> Pemerintah Kabupaten Badung — Komite Ekonomi Kreatif. Hak Cipta Dilindungi.</div>
-    </div>
-  </footer>
+  @include('partials.footer')
 
   <!-- =========================================================================
        MODAL POPUP DETAIL PELAKU USAHA UMKM

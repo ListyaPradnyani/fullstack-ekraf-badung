@@ -1119,3 +1119,178 @@ body { overflow-x: hidden; overflow-x: clip; }
   .pg-nav { width: 36px; height: 36px; padding: 0; }
   .pg-num { width: 34px; height: 34px; font-size: .84rem; }
 }
+
+/* ===== Subsektor + Direktori UMKM Terintegrasi ===== */
+.chip-s.filter-chip {
+  cursor: pointer;
+  border: 1.5px solid rgba(11, 74, 56, .12);
+  font-family: inherit;
+  color: var(--ink);
+}
+.chip-s.filter-chip .chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--forest);
+  font-size: .74rem;
+  font-weight: 700;
+}
+.chip-s.filter-chip.active {
+  background: var(--forest);
+  color: #fff;
+  border-color: var(--forest);
+  transform: rotate(0) translateY(-2px);
+  box-shadow: 0 12px 24px -12px rgba(11, 74, 56, .65);
+}
+.chip-s.filter-chip.active .ico {
+  background: var(--sun);
+  color: #fff;
+}
+.chip-s.filter-chip.active .chip-count {
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+}
+.umkm-dir-wrap {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px dashed rgba(11, 74, 56, .18);
+  scroll-margin-top: calc(var(--nav-h) + 12px);
+}
+.umkm-dir-wrap .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+.subsektor-active-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: .92rem;
+  color: var(--muted);
+}
+.subsektor-active-bar b { color: var(--forest); }
+.btn-reset-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--forest);
+  background: #fff;
+  color: var(--forest);
+  font-size: .82rem;
+  font-weight: 700;
+  transition: background .2s, color .2s;
+}
+.btn-reset-sub:hover { background: var(--forest); color: #fff; }
+
+/* ===== Kalender Terkunci (Guest / Non-Internal) ===== */
+.cal-locked-card {
+  max-width: 620px;
+  margin-inline: auto;
+  background: rgba(255, 255, 255, .1);
+  border: 1.5px solid rgba(255, 255, 255, .22);
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 40px);
+  text-align: center;
+  color: #fff;
+}
+.cal-locked-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: rgba(245, 130, 32, .2);
+  border: 2px solid var(--sun-soft);
+  color: var(--sun-soft);
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+}
+.cal-locked-card h3 {
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+  color: #fff;
+}
+.cal-locked-card p {
+  color: rgba(255, 255, 255, .82);
+  max-width: 48ch;
+  margin: 0 auto 20px;
+  line-height: 1.55;
+}
+
+/* ===== Wizard Multi-Step (Landing Form UMKM) ===== */
+.wiz-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: var(--sage);
+  border-radius: 20px;
+}
+.wiz-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background .2s, color .2s;
+}
+.wiz-step-btn .wiz-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(11, 74, 56, .14);
+  color: var(--forest);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: .8rem;
+}
+.wiz-step-btn.active {
+  background: var(--forest);
+  color: #fff;
+}
+.wiz-step-btn.active .wiz-num {
+  background: var(--sun);
+  color: #fff;
+}
+.wiz-step-btn.done {
+  background: #fff;
+  color: var(--forest);
+}
+.wiz-step-btn.done .wiz-num {
+  background: var(--leaf);
+  color: #fff;
+}
+.wiz-panel[hidden] { display: none !important; }
+.wiz-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(11, 74, 56, .12);
+}
+@media (max-width: 767.98px) {
+  .wiz-stepper { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px; }
+  .wiz-step-btn { justify-content: center; padding: 8px 4px; }
+  .wiz-step-btn .wiz-label { display: none; }
+}

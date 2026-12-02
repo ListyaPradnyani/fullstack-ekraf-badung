@@ -17,9 +17,6 @@
   const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
   /* ===== Render dari data ===== */
-  $("#subsektor-grid").innerHTML = D.subsektor
-    .map((s, i) => `<div class="chip-s" style="--i:${i}"><span class="ico">${s.ico}</span><span class="chip-t">${esc(s.name)}</span></div>`).join("");
-
   $("#org-grid").innerHTML = D.struktur
     .map((o, i) => `<div class="org reveal reveal-zoom" ${delay(i)}>${photo(o.img, "", i, o.name)}<h4>${esc(o.name)}</h4><span>${esc(o.role)}</span></div>`).join("");
 
@@ -53,25 +50,40 @@
     }
   });
 
-  /* ===== UMKM: filter + pencarian + pagination + popup ===== */
-  const cats = ["Semua", "Fashion", "Kriya"];
-  const filters = $("#umkm-filters");
+  /* ===== Subsektor + UMKM terhubung: filter + pencarian + pagination + popup ===== */
+  const subsektorGrid = $("#subsektor-grid");
   const grid = $("#umkm-grid");
   const input = $("#umkm-search");
   const paginationEl = $("#umkm-pagination");
+  const activeLabelEl = $("#umkm-active-label");
+  const resetFilterBtn = $("#umkm-reset-filter");
   let activeCat = "Semua";
   let firstRender = true;
   let currentPage = 1;
   const PER_PAGE = 6; // 6 UMKM per halaman (2 baris x 3 kolom di desktop)
 
-  filters.innerHTML = cats.map((c, i) => `<button class="filter${i === 0 ? " active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  const countBySubsektor = {};
+  D.umkm.forEach(u => {
+    const c = (u.cat || "").toLowerCase();
+    countBySubsektor[c] = (countBySubsektor[c] || 0) + 1;
+  });
+
+  if (subsektorGrid) {
+    const allChip = `<button type="button" class="chip-s filter-chip active" data-cat="Semua" aria-pressed="true" style="--i:0"><span class="ico"><i class="bi bi-grid-fill"></i></span><span class="chip-t">Semua Subsektor</span><span class="chip-count">${D.umkm.length}</span></button>`;
+    const subChips = D.subsektor.map((s, i) => {
+      const n = countBySubsektor[s.name.toLowerCase()] || 0;
+      const badge = n > 0 ? `<span class="chip-count">${n}</span>` : "";
+      return `<button type="button" class="chip-s filter-chip" data-cat="${esc(s.name)}" aria-pressed="false" style="--i:${i + 1}"><span class="ico">${s.ico}</span><span class="chip-t">${esc(s.name)}</span>${badge}</button>`;
+    }).join("");
+    subsektorGrid.innerHTML = allChip + subChips;
+  }
 
   const matchCat = (cat, filter) => {
     if (filter === "Semua") return true;
     const c = (cat || "").toLowerCase();
-    if (filter === "Fashion") return c === "fashion" || c === "fesyen";
-    if (filter === "Kriya") return c === "kriya";
-    return c === filter.toLowerCase();
+    const f = filter.toLowerCase();
+    if (f === "fashion") return c === "fashion" || c === "fesyen";
+    return c === f;
   };
 
   function renderPagination(totalItems, totalPages) {
@@ -149,20 +161,49 @@
     renderPagination(list.length, totalPages);
     firstRender = false;
 
+    if (activeLabelEl) {
+      activeLabelEl.innerHTML = activeCat === "Semua"
+        ? `Menampilkan <b>semua subsektor</b> (${list.length} UMKM)`
+        : `Subsektor: <b>${esc(activeCat)}</b> (${list.length} UMKM ditemukan)`;
+    }
+    if (resetFilterBtn) {
+      resetFilterBtn.hidden = activeCat === "Semua" && q === "";
+    }
+
     if (shouldScroll && grid) {
       const topOffset = grid.getBoundingClientRect().top + window.scrollY - 110;
       window.scrollTo({ top: topOffset, behavior: "smooth" });
     }
   }
 
-  filters.addEventListener("click", e => {
-    const b = e.target.closest(".filter");
-    if (!b) return;
-    activeCat = b.dataset.cat;
-    $$(".filter", filters).forEach(f => f.classList.toggle("active", f === b));
+  function selectSubsektor(cat, scrollToGrid = false) {
+    activeCat = cat;
+    if (subsektorGrid) {
+      $$(".filter-chip", subsektorGrid).forEach(f => {
+        const isOn = f.dataset.cat === cat;
+        f.classList.toggle("active", isOn);
+        f.setAttribute("aria-pressed", isOn ? "true" : "false");
+      });
+    }
     currentPage = 1;
-    renderUmkm();
-  });
+    renderUmkm(scrollToGrid);
+  }
+
+  if (subsektorGrid) {
+    subsektorGrid.addEventListener("click", e => {
+      const b = e.target.closest(".filter-chip[data-cat]");
+      if (!b) return;
+      const chosen = b.dataset.cat;
+      selectSubsektor(chosen === activeCat && chosen !== "Semua" ? "Semua" : chosen, false);
+    });
+  }
+
+  if (resetFilterBtn) {
+    resetFilterBtn.addEventListener("click", () => {
+      input.value = "";
+      selectSubsektor("Semua", false);
+    });
+  }
 
   input.addEventListener("input", () => {
     currentPage = 1;
@@ -288,6 +329,7 @@
   }
 
   function renderCal() {
+    if (!$("#cal-grid")) return;
     const titleText = $("#cal-title .cal-title-text") || $("#cal-title");
     titleText.textContent = `${MONTHS[view.m]} ${view.y}`;
     const first = new Date(view.y, view.m, 1);
@@ -409,17 +451,19 @@
     });
   }
 
-  $("#cal-grid").addEventListener("click", e => {
-    const b = e.target.closest(".cal-day[data-k]");
-    if (!b) return;
-    selected = selected === b.dataset.k ? null : b.dataset.k;
+  if ($("#cal-grid")) {
+    $("#cal-grid").addEventListener("click", e => {
+      const b = e.target.closest(".cal-day[data-k]");
+      if (!b) return;
+      selected = selected === b.dataset.k ? null : b.dataset.k;
+      renderCal();
+    });
+    const shift = n => { view.m += n; if (view.m < 0) { view.m = 11; view.y--; } if (view.m > 11) { view.m = 0; view.y++; } selected = null; closePicker(); renderCal(); };
+    $("#cal-prev")?.addEventListener("click", () => shift(-1));
+    $("#cal-next")?.addEventListener("click", () => shift(1));
     renderCal();
-  });
-  const shift = n => { view.m += n; if (view.m < 0) { view.m = 11; view.y--; } if (view.m > 11) { view.m = 0; view.y++; } selected = null; closePicker(); renderCal(); };
-  $("#cal-prev").addEventListener("click", () => shift(-1));
-  $("#cal-next").addEventListener("click", () => shift(1));
-  renderCal();
-  loadSheet();
+    loadSheet();
+  }
 
   /* ===== Navbar mobile ===== */
   const nav = $(".navbar");
@@ -616,5 +660,6 @@
     schedule();
   })();
 
-  $("#year").textContent = now.getFullYear();
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = now.getFullYear();
 })();

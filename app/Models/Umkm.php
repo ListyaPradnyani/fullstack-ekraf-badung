@@ -108,35 +108,41 @@ class Umkm extends Model
     }
 
     /** Bentuk data yang dibaca js/main.js di landing page. */
-    /** Bentuk data yang dibaca js/main.js di landing page. */
     public function toLanding(): array
     {
         $img = $this->filesOf('produk')->map->imageUrl()->filter()->first();
 
-        // 1. Ambil kategori dari database, jika kosong (NULL) deteksi otomatis dari produk/brand
-        $cat = $this->kategori;
-        if (empty($cat)) {
+        // 1. Ambil kategori subsektor dari database; jika kosong deteksi otomatis dari produk/brand
+        $cat = trim((string) $this->kategori);
+        if ($cat === '') {
             $keyword = strtolower($this->produk . ' ' . $this->nama_brand);
-            $fashionKeywords = ['endek', 'batik', 'pakaian', 'kebaya', 'tas', 'sandal', 'kaos', 'songket', 'busana', 'aksesoris', 'collection', 'fashion'];
-            
-            $isFashion = false;
-            foreach ($fashionKeywords as $kw) {
-                if (str_contains($keyword, $kw)) {
-                    $isFashion = true;
-                    break;
-                }
+            if (preg_match('/(kopi|kuliner|jajan|makanan|minuman|kue|klepon|snack|catering|warung)/', $keyword)) {
+                $cat = 'Kuliner';
+            } elseif (preg_match('/(endek|batik|pakaian|kebaya|tas|sandal|kaos|songket|busana|aksesoris|collection|fashion|fesyen)/', $keyword)) {
+                $cat = 'Fashion';
+            } elseif (preg_match('/(foto|fotografi|kamera|studio foto)/', $keyword)) {
+                $cat = 'Fotografi';
+            } elseif (preg_match('/(game|gim|aplikasi|software)/', $keyword)) {
+                $cat = 'Pengembang Permainan';
+            } else {
+                $cat = 'Kriya';
             }
-            $cat = $isFashion ? 'Fashion' : 'Kriya';
         }
 
-        // 2. Standarisasi penulisan kategori
-        if (strcasecmp($cat, 'Fashion') === 0 || strcasecmp($cat, 'Fesyen') === 0) {
-            $cat = 'Fashion'; // Diseragamkan menjadi 'Fashion'
-        } else {
-            $cat = 'Kriya';
-        }
+        // 2. Normalisasi nama subsektor lama ke standar 21 subsektor terbaru
+        $aliases = [
+            'fesyen' => 'Fashion',
+            'fashion' => 'Fashion',
+            'aplikasi & game' => 'Pengembang Permainan',
+            'gim' => 'Pengembang Permainan',
+            'televisi dan radio' => 'TV & Radio',
+            'dkv' => 'Desain Komunikasi Visual',
+            'pasar seni' => 'Seni Rupa',
+        ];
+        $cat = $aliases[mb_strtolower($cat)] ?? $cat;
 
         return [
+            'id' => $this->id,
             'name' => $this->nama_brand,
             'cat' => $cat,
             'loc' => $this->kecamatan ?: '',

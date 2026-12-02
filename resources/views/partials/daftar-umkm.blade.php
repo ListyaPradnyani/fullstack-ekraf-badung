@@ -144,6 +144,16 @@
         <form class="reg-form" method="POST" action="{{ route('umkm.daftar') }}" enctype="multipart/form-data" novalidate data-reg>
           @csrf
 
+          {{-- Stepper Indikator Wizard (5 Langkah) --}}
+          <div class="wiz-stepper" role="tablist" aria-label="Tahapan pendaftaran UMKM">
+            <button type="button" class="wiz-step-btn active" data-wiz-tab="1" role="tab" aria-selected="true"><span class="wiz-num">1</span><span class="wiz-label">Identitas</span></button>
+            <button type="button" class="wiz-step-btn" data-wiz-tab="2" role="tab" aria-selected="false"><span class="wiz-num">2</span><span class="wiz-label">Produk</span></button>
+            <button type="button" class="wiz-step-btn" data-wiz-tab="3" role="tab" aria-selected="false"><span class="wiz-num">3</span><span class="wiz-label">Dokumen</span></button>
+            <button type="button" class="wiz-step-btn" data-wiz-tab="4" role="tab" aria-selected="false"><span class="wiz-num">4</span><span class="wiz-label">Legalitas</span></button>
+            <button type="button" class="wiz-step-btn" data-wiz-tab="5" role="tab" aria-selected="false"><span class="wiz-num">5</span><span class="wiz-label">Komitmen</span></button>
+          </div>
+
+          <div class="wiz-panel" data-wiz-step="1">
           <fieldset>
             <legend><span>1</span> Data Identitas Usaha</legend>
             <div class="row g-2 g-md-3">
@@ -194,7 +204,9 @@
               </div>
             </div>
           </fieldset>
+          </div>
 
+          <div class="wiz-panel" data-wiz-step="2" hidden>
           <fieldset>
             <legend><span>2</span> Deskripsi &amp; Portofolio Usaha</legend>
             <div class="row g-2 g-md-3">
@@ -210,7 +222,9 @@
               </div>
             </div>
           </fieldset>
+          </div>
 
+          <div class="wiz-panel" data-wiz-step="3" hidden>
           <fieldset>
             <legend><span>3</span> Berkas Verifikasi &amp; Dokumentasi</legend>
             <p class="hint">Format JPG/PNG (KTP &amp; NIB diperkenankan format PDF). KTP &amp; NIB khusus untuk verifikasi administratif internal kurator dan tidak dipublikasikan ke publik. Foto produk akan ditampilkan pada kartu direktori.</p>
@@ -242,7 +256,9 @@
               </div>
             </div>
           </fieldset>
+          </div>
 
+          <div class="wiz-panel" data-wiz-step="4" hidden>
           <fieldset>
             <legend><span>4</span> Dokumen Legalitas &amp; Sertifikasi Pendukung</legend>
             <p class="hint">Centang sertifikasi yang dimiliki, kemudian unggah dokumen pendukung (HKI, HACCP, Halal, dll).</p>
@@ -258,9 +274,11 @@
               @endforeach
             </div>
           </fieldset>
+          </div>
 
+          <div class="wiz-panel" data-wiz-step="5" hidden>
           <fieldset>
-            <legend><span>5</span> Kesiapan Partisipasi Kegiatan</legend>
+            <legend><span>5</span> Kesiapan Partisipasi &amp; Persetujuan</legend>
             <div class="opt-list">
               @foreach(config('ekraf.kesiapan') as $i => $k)
                 <label class="opt"><input type="checkbox" name="kesiapan[]" value="{{ $k }}" @checked(in_array($k, $pilihSiap))> <span>{{ $k }}</span></label>
@@ -275,10 +293,17 @@
             <label class="opt"><input type="checkbox" name="tampilkan_kontak" value="1" @checked(old('tampilkan_kontak'))>
               <span>Izinkan nomor WhatsApp usaha ditampilkan pada kartu profil direktori website. Jika tidak dicentang, nomor kontak tidak dipublikasikan ke publik.</span></label>
           </div>
+          </div>
 
-          <div class="reg-actions">
-            <button type="submit" class="btn btn-forest" data-submit><i class="bi bi-send-fill"></i>&nbsp; Kirim Formulir Pendaftaran</button>
-            <a href="{{ route('dashboard') }}" class="btn btn-ghost"><i class="bi bi-speedometer2"></i>&nbsp; Panel Dashboard</a>
+          <div class="wiz-nav">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-ghost" data-wiz-prev hidden><i class="bi bi-arrow-left"></i>&nbsp; Previous</button>
+              <a href="{{ route('dashboard') }}" class="btn btn-ghost"><i class="bi bi-speedometer2"></i>&nbsp; Panel Dashboard</a>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-forest" data-wiz-next>Next &nbsp;<i class="bi bi-arrow-right"></i></button>
+              <button type="submit" class="btn btn-forest" data-submit hidden><i class="bi bi-send-fill"></i>&nbsp; Kirim Formulir Pendaftaran</button>
+            </div>
           </div>
         </form>
       </div>

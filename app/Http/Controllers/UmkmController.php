@@ -31,6 +31,14 @@ class UmkmController extends Controller
         return view('umkm.form', ['umkm' => new Umkm(['tampilkan_kontak' => false])]);
     }
 
+    public function show(Request $request, Umkm $umkm)
+    {
+        $this->authorizeUmkm($request, $umkm);
+        $umkm->load(['files', 'user']);
+
+        return view('umkm.show', compact('umkm'));
+    }
+
     public function store(UmkmRequest $request)
     {
         $user = $request->user();

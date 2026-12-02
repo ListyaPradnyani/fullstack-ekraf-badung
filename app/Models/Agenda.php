@@ -3,24 +3,58 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Agenda extends Model
 {
-    protected $fillable = ['tanggal', 'nama', 'jam', 'lokasi'];
+    public const JENIS = [
+        'meeting' => 'Meeting / Rapat',
+        'kurasi' => 'Kurasi UMKM',
+        'kegiatan' => 'Kegiatan / Event',
+        'lainnya' => 'Lainnya',
+    ];
+
+    protected $fillable = [
+        'tanggal',
+        'nama',
+        'jenis',
+        'jam',
+        'lokasi',
+        'peserta',
+        'tautan',
+        'deskripsi',
+        'user_id',
+    ];
 
     protected function casts(): array
     {
         return ['tanggal' => 'date'];
     }
 
-    /** Bentuk data yang dibaca kalender di js/main.js. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function jenisLabel(): string
+    {
+        return self::JENIS[$this->jenis] ?? ucfirst((string) ($this->jenis ?: 'meeting'));
+    }
+
+    /** Bentuk data yang dibaca kalender di js/main.js dan kalender internal. */
     public function toLanding(): array
     {
         return [
+            'id' => $this->id,
             'date' => $this->tanggal->format('Y-m-d'),
             'name' => $this->nama,
+            'jenis' => $this->jenis ?: 'meeting',
+            'jenis_label' => $this->jenisLabel(),
             'time' => $this->jam ?: '',
             'loc' => $this->lokasi ?: '',
+            'peserta' => $this->peserta ?: '',
+            'tautan' => $this->tautan ?: '',
+            'deskripsi' => $this->deskripsi ?: '',
         ];
     }
 }

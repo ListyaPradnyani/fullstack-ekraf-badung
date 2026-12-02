@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use App\Models\Umkm;
+use Illuminate\Support\Facades\Auth;
 
 class LandingController extends Controller
 {
@@ -17,33 +18,30 @@ class LandingController extends Controller
             $umkmQuery = Umkm::with('files');
         }
 
-        // Ambil data agenda kalender dari database yang diinput oleh admin
+        $canSeeCalendar = Auth::check() && Auth::user()->canManageAgenda();
         $allAgendas = Agenda::orderBy('tanggal')->orderBy('jam')->get();
 
-        // Pilihan gambar representatif untuk kartu kegiatan di landing page
+        // Pilihan gambar representatif untuk kartu kegiatan publik di landing page
         $eventImages = [
             'assets/images/event/event-1.jpg',
             'assets/images/event/event-2.jpg',
             'assets/images/event/event-3.jpg',
         ];
 
-        // Tampilkan beberapa kegiatan di landing page agar sesuai dengan agenda kalender input admin.
-        // Prioritaskan agenda mendatang (tanggal hari ini ke depan). Jika kurang dari 3, tampilkan agenda terdekat/terbaru.
-        if ($allAgendas->isNotEmpty()) {
+        $publicEvents = $allAgendas->where('jenis', 'kegiatan')->values();
+        if ($publicEvents->isNotEmpty()) {
             $today = now()->toDateString();
-            $upcoming = $allAgendas->filter(fn ($a) => $a->tanggal->format('Y-m-d') >= $today)->values();
+            $upcoming = $publicEvents->filter(fn ($a) => $a->tanggal->format('Y-m-d') >= $today)->values();
 
-            if ($upcoming->count() >= 3) {
-                $featuredAgendas = $upcoming->take(6);
-            } else {
-                // Jika agenda mendatang kurang dari 3, gabungkan agenda terbaru dari database agar tampilan tetap informatif
-                $featuredAgendas = $allAgendas->count() <= 6
-                    ? $allAgendas
-                    : $allAgendas->sortByDesc('tanggal')->take(6)->sortBy('tanggal')->values();
-            }
+            $featuredAgendas = $upcoming->count() >= 3
+                ? $upcoming->take(6)
+                : ($publicEvents->count() <= 6
+                    ? $publicEvents
+                    : $publicEvents->sortByDesc('tanggal')->take(6)->sortBy('tanggal')->values());
 
             $landingEvents = $featuredAgendas->values()->map(function ($agenda, $index) use ($eventImages) {
                 $img = $eventImages[$index % count($eventImages)];
+
                 return [
                     'id' => $agenda->id,
                     'date' => $agenda->tanggal->format('Y-m-d'),
@@ -54,7 +52,6 @@ class LandingController extends Controller
                 ];
             })->all();
         } else {
-            // Fallback apabila belum ada agenda yang diinput admin di database
             $landingEvents = $withImg($c['event'] ?? []);
         }
 
@@ -65,7 +62,9 @@ class LandingController extends Controller
             'komunitas' => $withImg($c['komunitas']),
             'program' => $withImg($c['program']),
             'event' => $landingEvents,
-            'kalender' => $allAgendas->map->toLanding()->values()->all(),
+            // Kalender agenda internal hanya dikirim jika user sudah login sebagai sekretaris/tim/admin
+            'kalender' => $canSeeCalendar ? $allAgendas->map->toLanding()->values()->all() : [],
+            'canSeeCalendar' => $canSeeCalendar,
             'struktur' => $withImg($c['struktur']),
         ];
 

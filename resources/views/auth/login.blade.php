@@ -33,7 +33,7 @@
             </div>
             <div class="floating-pill pill-bottom-right">
               <i class="bi bi-shop text-warning fs-6"></i>
-              <span>17 Subsektor Ekraf</span>
+              <span>21 Subsektor Ekraf</span>
             </div>
 
             <!-- Ilustrasi Vektor Khas Ekraf Badung -->

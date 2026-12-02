@@ -39,8 +39,8 @@ return [
     ],
 
     /**
-     * DAFTAR 17 SUBSEKTOR EKONOMI KREATIF (Standar Kemenparekraf)
-     * Ditampilkan di landing page pada section #subsektor
+     * DAFTAR 21 SUBSEKTOR EKONOMI KREATIF (Standar Terbaru Kemenekraf / Perpres No. 37 Tahun 2026)
+     * Ditampilkan di landing page pada section #subsektor & filter direktori UMKM
      */
     'subsektor' => [
         [
@@ -56,8 +56,24 @@ return [
             'name' => 'Kriya',
         ],
         [
+            'ico' => '<i class="bi bi-app-indicator"></i>',
+            'name' => 'Aplikasi',
+        ],
+        [
             'ico' => '<i class="bi bi-controller"></i>',
-            'name' => 'Aplikasi & Game',
+            'name' => 'Pengembang Permainan',
+        ],
+        [
+            'ico' => '<i class="bi bi-cpu"></i>',
+            'name' => 'Teknologi Baru',
+        ],
+        [
+            'ico' => '<i class="bi bi-phone-vibrate"></i>',
+            'name' => 'Konten Digital',
+        ],
+        [
+            'ico' => '<i class="bi bi-mic"></i>',
+            'name' => 'Sulih Suara',
         ],
         [
             'ico' => '<i class="bi bi-camera"></i>',
@@ -108,8 +124,8 @@ return [
             'name' => 'Periklanan',
         ],
         [
-            'ico' => '<i class="bi bi-shop"></i>',
-            'name' => 'Pasar Seni',
+            'ico' => '<i class="bi bi-car-front"></i>',
+            'name' => 'Modifikasi Otomotif',
         ],
     ],
     /**
