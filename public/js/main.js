@@ -17,14 +17,17 @@
   const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
   /* ===== Render dari data ===== */
-  $("#org-grid").innerHTML = D.struktur
-    .map((o, i) => `<div class="org reveal reveal-zoom" ${delay(i)}>${photo(o.img, "", i, o.name)}<h4>${esc(o.name)}</h4><span>${esc(o.role)}</span></div>`).join("");
+  const orgGrid = $("#org-grid");
+  if (orgGrid) orgGrid.innerHTML = (D.struktur || [])
+    .map((o, i) => `<div class="org reveal reveal-zoom" ${delay(i)}>${photo(o.img, "", i, o.alt || o.name)}<h4>${esc(o.name)}</h4><span>${esc(o.role)}</span></div>`).join("");
 
-  $("#komunitas-grid").innerHTML = D.komunitas
-    .map((k, i) => `<article class="k-card reveal" ${delay(i)}>${photo(k.img, "", i, k.name)}<h3>${esc(k.name)}</h3><p>${esc(k.desc)}</p></article>`).join("");
+  const komunitasGrid = $("#komunitas-grid");
+  if (komunitasGrid) komunitasGrid.innerHTML = (D.komunitas || [])
+    .map((k, i) => `<article class="k-card reveal" ${delay(i)}>${photo(k.img, "", i, k.alt || k.name)}<h3>${esc(k.name)}</h3><p>${esc(k.desc)}</p></article>`).join("");
 
-  $("#program-grid").innerHTML = D.program
-    .map((p, i) => `<article class="p-row reveal ${i % 2 ? "reveal-right" : "reveal-left"}">${photo(p.img, "", i + 1, p.name)}<div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p></div></article>`).join("");
+  const programGrid = $("#program-grid");
+  if (programGrid) programGrid.innerHTML = (D.program || [])
+    .map((p, i) => `<article class="p-row reveal ${i % 2 ? "reveal-right" : "reveal-left"}">${photo(p.img, "", i + 1, p.alt || p.name)}<div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p></div></article>`).join("");
 
   $("#event-grid").innerHTML = (D.event && D.event.length)
     ? D.event.map((e, i) => {

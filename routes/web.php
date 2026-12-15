@@ -6,6 +6,7 @@ use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Admin\LandingContentController;
 use App\Http\Controllers\PublicUmkmController;
 use App\Http\Controllers\UmkmController;
 use Illuminate\Support\Facades\Route;
@@ -56,5 +57,18 @@ Route::middleware('auth')->group(function () {
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}', [AdminUserController::class, 'updateRole'])->name('users.role');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        // CMS konten landing page
+        Route::prefix('landing')->name('landing.')->group(function () {
+            Route::get('/', [LandingContentController::class, 'index'])->name('index');
+            Route::get('/sections/{landingSection}/edit', [LandingContentController::class, 'editSection'])->name('section.edit');
+            Route::put('/sections/{landingSection}', [LandingContentController::class, 'updateSection'])->name('section.update');
+            Route::get('/sections/{landingSection}/items', [LandingContentController::class, 'items'])->name('items');
+            Route::get('/sections/{landingSection}/items/create', [LandingContentController::class, 'createItem'])->name('item.create');
+            Route::post('/sections/{landingSection}/items', [LandingContentController::class, 'storeItem'])->name('item.store');
+            Route::get('/sections/{landingSection}/items/{landingItem}/edit', [LandingContentController::class, 'editItem'])->name('item.edit');
+            Route::put('/sections/{landingSection}/items/{landingItem}', [LandingContentController::class, 'updateItem'])->name('item.update');
+            Route::delete('/sections/{landingSection}/items/{landingItem}', [LandingContentController::class, 'destroyItem'])->name('item.destroy');
+        });
     });
 });

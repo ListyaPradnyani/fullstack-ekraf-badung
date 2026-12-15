@@ -29,6 +29,9 @@
     <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
       <i class="bi bi-people"></i><span>Pengguna</span>
     </a>
+    <a href="{{ route('admin.landing.index') }}" class="sidebar-link {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
+      <i class="bi bi-window-stack"></i><span>Konten Landing</span>
+    </a>
 
     <div class="sidebar-section-label sidebar-section-spaced">Portal Publik</div>
     <a href="{{ route('home') }}" class="sidebar-landing-btn">

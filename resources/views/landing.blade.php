@@ -32,12 +32,13 @@
            (Ubah caption teks pada atribut data-caption di setiap tag <figure>)
          ========================================================================= -->
     <!-- ===== HOME / HERO ===== -->
+    @if($data['cmsVisibility']['hero'])
     <section id="home" class="hero" data-menu="home">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hello">Halo, Badung!</p>
-          <h1>Kreatif dari Badung,<br><em>buat semua orang.</em></h1>
-          <p class="lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <p class="hello">{{ $data['cms']['hero']['subtitle'] }}</p>
+          <h1>{{ $data['cms']['hero']['title'] }}@if($data['cms']['hero']['accentTitle'])<br><em>{{ $data['cms']['hero']['accentTitle'] }}</em>@endif</h1>
+          <p class="lead">{{ $data['cms']['hero']['content'] }}</p>
           <div class="hero-actions">
             <a href="#umkm" class="btn btn-forest">Jelajahi UMKM</a>
             <a href="#calendar" class="btn btn-ghost">Lihat kalender</a>
@@ -52,15 +53,15 @@
         <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carousel" aria-label="Galeri Ekraf Badung" tabindex="0">
           <div class="hs-frame">
             <div class="hs-track">
-              <figure class="hs-slide active" data-tone="" aria-label="1 dari 4" data-caption="Kreativitas berakar dari budaya Bali"><img src="assets/images/hero/hero-1.jpg" alt="Candi bentar di waktu senja" onerror="this.remove()"></figure>
-              <figure class="hs-slide" data-tone="sun" aria-label="2 dari 4" data-caption="Alam Badung, sumber inspirasi"><img src="assets/images/hero/hero-2.jpg" alt="Sawah terasering Badung" loading="lazy" onerror="this.remove()"></figure>
-              <figure class="hs-slide" data-tone="sky" aria-label="3 dari 4" data-caption="Tradisi yang terus hidup"><img src="assets/images/hero/hero-3.jpg" alt="Penjor Bali menjulang" loading="lazy" onerror="this.remove()"></figure>
-              <figure class="hs-slide" data-tone="sun" aria-label="4 dari 4" data-caption="Komunitas yang saling dukung"><img src="assets/images/hero/hero-4.jpg" alt="Pelaku kreatif berkumpul bersama" loading="lazy" onerror="this.remove()"></figure>
+              @foreach($data['cms']['hero']['items'] as $i => $slide)
+                <figure class="hs-slide {{ $i === 0 ? 'active' : '' }}" data-tone="{{ $slide['tone'] ?? '' }}" aria-label="{{ $i + 1 }} dari {{ count($data['cms']['hero']['items']) }}" data-caption="{{ $slide['name'] }}"><img src="{{ $slide['img'] }}" alt="{{ $slide['alt'] ?? $slide['name'] }}" @if($i) loading="lazy" @endif onerror="this.remove()"></figure>
+              @endforeach
+
             </div>
             <div class="hs-shade" aria-hidden="true"></div>
             <div class="hs-caption" aria-live="polite">
-              <span class="hs-count"><b id="hs-now">01</b> / <span id="hs-total">04</span></span>
-              <p id="hs-text">Kreativitas berakar dari budaya Bali</p>
+              <span class="hs-count"><b id="hs-now">01</b> / <span id="hs-total">{{ str_pad(count($data['cms']['hero']['items']), 2, '0', STR_PAD_LEFT) }}</span></span>
+              <p id="hs-text">{{ $data['cms']['hero']['items'][0]['name'] ?? '' }}</p>
             </div>
             <div class="hs-controls">
               <button class="hs-btn" id="hs-prev" aria-label="Gambar sebelumnya"><i class="bi bi-arrow-left"></i></button>
@@ -72,6 +73,7 @@
         </div>
       </div>
     </section>
+    @endif
 
     <!-- =========================================================================
          BAGIAN 3: TENTANG EKONOMI KREATIF (PENGERTIAN & PERAN STRATEGIS)
@@ -131,49 +133,53 @@
            * Foto 1 (Arch/Lengkung): about-1.jpg
            * Foto 2 (Blob/Organik):  about-2.jpg
          ========================================================================= -->
+    @if($data['cmsVisibility']['about'])
     <section id="about" data-menu="about">
       <div class="container">
         <div class="split flip">
           <div class="reveal reveal-left">
-            <h2>Profil Komite Ekonomi Kreatif Kabupaten Badung</h2>
-            <p class="lead">Komite Ekonomi Kreatif Kabupaten Badung dibentuk sebagai wadah kemitraan strategis antara Pemerintah Daerah dan unsur pentahelix (akademisi, bisnis, komunitas, pemerintah, dan media) dalam mengakselerasi ekosistem ekonomi kreatif daerah.</p>
-            <p>Melalui koordinasi lintas pemangku kepentingan, Komite berperan aktif dalam merumuskan rekomendasi kebijakan, mendampingi standardisasi usaha, memfasilitasi pelindungan hak kekayaan intelektual (HKI), serta memperluas akses pasar produk kreatif unggulan Badung ke tingkat nasional maupun internasional.</p>
+            <h2>{{ $data['cms']['about']['title'] }}</h2>
+            <p class="lead">{{ $data['cms']['about']['subtitle'] }}</p>
+            <p>{{ $data['cms']['about']['content'] }}</p>
           </div>
           <div class="duo reveal reveal-right">
-            <figure class="ph arch"><img src="{{ asset('assets/images/hero/about-1.jpg') }}" alt="Motif kain tradisional Bali" loading="lazy" onerror="this.remove()"></figure>
-            <figure class="ph blob"><img src="{{ asset('assets/images/hero/about-2.jpg') }}" alt="Gamelan gong Bali" loading="lazy" onerror="this.remove()"></figure>
+            @foreach($data['cms']['about']['items'] as $i => $image)
+              <figure class="ph {{ $i % 2 ? 'blob' : 'arch' }}"><img src="{{ $image['img'] }}" alt="{{ $image['alt'] ?? $image['name'] }}" loading="lazy" onerror="this.remove()"></figure>
+            @endforeach
           </div>
         </div>
       </div>
     </section>
+    @endif
 
     <!-- =========================================================================
          BAGIAN 6: VISI & MISI STRATEGIS
          - Teks Visi & Misi: Edit langsung pada tag <article class="vm-visi"> dan <article class="vm-misi">
          ========================================================================= -->
+    @if($data['cmsVisibility']['visiMisi'])
     <section id="visi-misi" class="band-forest" data-menu="about">
       <div class="container">
         <div class="section-head reveal">
-          <h2>Visi &amp; Misi Strategis</h2>
-          <p class="text-white-50">Arah haluan pembangunan dan penguatan ekosistem ekonomi kreatif Kabupaten Badung.</p>
+          <h2>{{ $data['cms']['visiMisi']['title'] }}</h2>
+          <p class="text-white-50">{{ $data['cms']['visiMisi']['subtitle'] }}</p>
         </div>
         <div class="vm-grid">
           <article class="vm-visi reveal reveal-left">
-            <h3>Visi</h3>
-            <p>Terwujudnya Kabupaten Badung sebagai pusat ekonomi kreatif yang mandiri, berdaya saing global, dan berkelanjutan berbasis keluhuran budaya Bali.</p>
+            <h3>{{ $data['cms']['visiMisi']['items'][0]['name'] ?? 'Visi' }}</h3>
+            <p>{{ $data['cms']['visiMisi']['items'][0]['desc'] ?? '' }}</p>
           </article>
           <article class="vm-misi reveal reveal-right">
-            <h3>Misi</h3>
+            <h3>{{ $data['cms']['visiMisi']['items'][1]['name'] ?? 'Misi' }}</h3>
             <ol>
-              <li>Meningkatkan kapasitas kompetensi dan profesionalisme sumber daya manusia kreatif daerah.</li>
-              <li>Mendorong inovasi produk lokal berstandar mutu tinggi yang memiliki daya saing pasar global.</li>
-              <li>Memperkuat sinergi pentahelix dalam pembiayaan, fasilitasi legalitas, dan pelindungan kekayaan intelektual.</li>
-              <li>Memperluas akses promosi dan jaringan rantai pasok pasar domestik serta mancanegara.</li>
+              @foreach(preg_split('/\r\n|\r|\n/', $data['cms']['visiMisi']['items'][1]['desc'] ?? '') as $mission)
+                @if(trim($mission))<li>{{ $mission }}</li>@endif
+              @endforeach
             </ol>
           </article>
         </div>
       </div>
     </section>
+    @endif
 
     <!-- =========================================================================
          BAGIAN 7: STRUKTUR ORGANISASI KEPENGURUSAN (SIMETRIS)
@@ -185,45 +191,51 @@
            * Bendahara:  public/assets/images/struktur/org-4.jpg
          - Saran Format Foto: Rasio 1:1 (persegi), resolusi min. 400x400px (ditampilkan bulat simetris)
          ========================================================================= -->
+    @if($data['cmsVisibility']['struktur'])
     <section id="struktur" data-menu="about">
       <div class="container">
         <div class="section-head reveal">
-          <h2>Struktur Kepengurusan Komite</h2>
-          <p>Susunan pengurus dan penanggung jawab bidang teknis Komite Ekonomi Kreatif Kabupaten Badung.</p>
+          <h2>{{ $data['cms']['struktur']['title'] }}</h2>
+          <p>{{ $data['cms']['struktur']['subtitle'] }}</p>
         </div>
         <div id="org-grid" class="org-grid"></div>
       </div>
     </section>
+    @endif
 
     <!-- =========================================================================
          BAGIAN 9: JEJARING KOMUNITAS KREATIF MITRA
          - Data Komunitas: Dikelola di config/ekraf.php pada array 'komunitas'
          - Lokasi Foto: public/assets/images/komunitas/ (musik.jpg, foto.jpg, sanggar.jpg, dev.jpg)
          ========================================================================= -->
+    @if($data['cmsVisibility']['komunitas'])
     <section id="komunitas" data-menu="komunitas">
       <div class="container">
         <div class="section-head reveal">
-          <h2>Jejaring Komunitas Kreatif</h2>
-          <p>Kolaborasi aktif bersama kelompok penggerak seni, asosiasi profesi, dan komunitas kreatif di Kabupaten Badung.</p>
+          <h2>{{ $data['cms']['komunitas']['title'] }}</h2>
+          <p>{{ $data['cms']['komunitas']['subtitle'] }}</p>
         </div>
         <div id="komunitas-grid" class="komunitas-grid"></div>
       </div>
     </section>
+    @endif
 
     <!-- =========================================================================
          BAGIAN 10: PROGRAM KERJA & PEMBERDAYAAN
          - Data Program: Dikelola di config/ekraf.php pada array 'program'
          - Lokasi Foto: public/assets/images/program/ (goekraf.jpg, kolaborasi.jpg, pelatihan.jpg)
          ========================================================================= -->
+    @if($data['cmsVisibility']['program'])
     <section id="program" class="band-sage" data-menu="program">
       <div class="container">
         <div class="section-head reveal">
-          <h2>Program Kerja &amp; Pemberdayaan</h2>
-          <p>Program strategis pendampingan, penguatan kapasitas, dan akselerasi daya saing pelaku usaha ekonomi kreatif daerah.</p>
+          <h2>{{ $data['cms']['program']['title'] }}</h2>
+          <p>{{ $data['cms']['program']['subtitle'] }}</p>
         </div>
         <div id="program-grid" class="program-list"></div>
       </div>
     </section>
+    @endif
 
     <!-- =========================================================================
          BAGIAN 11: AGENDA KEGIATAN & EVENT MENDATANG

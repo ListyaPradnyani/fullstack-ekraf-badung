@@ -22,7 +22,10 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->seedContoh();
-        $this->call(AgendaSeeder::class);
+        $this->call([
+            AgendaSeeder::class,
+            LandingContentSeeder::class,
+        ]);
 
         // Data Excel kurasi -> status "menunggu kurasi" sampai disetujui admin
         $csv = database_path('seeders/data/kurasi_fesyen_kriya.csv');

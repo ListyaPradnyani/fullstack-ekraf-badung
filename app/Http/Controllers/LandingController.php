@@ -3,15 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agenda;
+use App\Models\LandingSection;
 use App\Models\Umkm;
+use App\Support\LandingContentDefaults;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class LandingController extends Controller
 {
     public function index()
     {
         $c = config('ekraf');
-        $withImg = fn (array $rows) => array_map(fn ($r) => [...$r, 'img' => asset($r['img'])], $rows);
+        $defaults = LandingContentDefaults::all();
+        $sections = Schema::hasTable('landing_sections')
+            ? LandingSection::with(['items' => fn ($query) => $query->where('is_visible', true)])
+                ->orderBy('sort_order')->get()->keyBy('key')
+            : collect();
+        $content = fn (string $key) => $sections->get($key) ?: $defaults[$key] ?? [];
+        $visible = fn (string $key) => $sections->has($key) ? (bool) $sections->get($key)->is_visible : true;
+        $items = fn (string $key) => $sections->has($key)
+            ? $sections->get($key)->items->map(fn ($item) => [
+                'name' => $item->title,
+                'role' => $item->subtitle,
+                'desc' => $item->description,
+                'img' => $this->imageUrl($item->image),
+                'tone' => $item->metadata['tone'] ?? '',
+                'alt' => $item->metadata['alt'] ?? $item->title,
+                'link' => $item->link_url,
+            ])->values()->all()
+            : array_map(fn ($item) => [
+                'name' => $item['title'],
+                'role' => $item['subtitle'] ?? null,
+                'desc' => $item['description'] ?? null,
+                'img' => $this->imageUrl($item['image'] ?? null),
+                'tone' => $item['metadata']['tone'] ?? '',
+                'alt' => $item['metadata']['alt'] ?? ($item['title'] ?? ''),
+                'link' => $item['link_url'] ?? null,
+            ], $defaults[$key]['items'] ?? []);
+        $withImg = fn (array $rows) => array_map(fn ($r) => [...$r, 'img' => $this->imageUrl($r['img'] ?? null)], $rows);
 
         $umkmQuery = Umkm::with('files')->approved();
         if (! $umkmQuery->exists()) {
@@ -20,54 +49,55 @@ class LandingController extends Controller
 
         $canSeeCalendar = Auth::check() && Auth::user()->canManageAgenda();
         $allAgendas = Agenda::orderBy('tanggal')->orderBy('jam')->get();
-
-        // Pilihan gambar representatif untuk kartu kegiatan publik di landing page
-        $eventImages = [
-            'assets/images/event/event-1.jpg',
-            'assets/images/event/event-2.jpg',
-            'assets/images/event/event-3.jpg',
-        ];
-
+        $eventImages = ['assets/images/event/event-1.jpg', 'assets/images/event/event-2.jpg', 'assets/images/event/event-3.jpg'];
         $publicEvents = $allAgendas->where('jenis', 'kegiatan')->values();
         if ($publicEvents->isNotEmpty()) {
             $today = now()->toDateString();
             $upcoming = $publicEvents->filter(fn ($a) => $a->tanggal->format('Y-m-d') >= $today)->values();
-
-            $featuredAgendas = $upcoming->count() >= 3
-                ? $upcoming->take(6)
-                : ($publicEvents->count() <= 6
-                    ? $publicEvents
-                    : $publicEvents->sortByDesc('tanggal')->take(6)->sortBy('tanggal')->values());
-
+            $featuredAgendas = $upcoming->count() >= 3 ? $upcoming->take(6) : ($publicEvents->count() <= 6 ? $publicEvents : $publicEvents->sortByDesc('tanggal')->take(6)->sortBy('tanggal')->values());
             $landingEvents = $featuredAgendas->values()->map(function ($agenda, $index) use ($eventImages) {
-                $img = $eventImages[$index % count($eventImages)];
-
-                return [
-                    'id' => $agenda->id,
-                    'date' => $agenda->tanggal->format('Y-m-d'),
-                    'name' => $agenda->nama,
-                    'loc' => $agenda->lokasi ?: 'Kabupaten Badung',
-                    'time' => $agenda->jam ?: '',
-                    'img' => asset($img),
-                ];
+                return ['id' => $agenda->id, 'date' => $agenda->tanggal->format('Y-m-d'), 'name' => $agenda->nama, 'loc' => $agenda->lokasi ?: 'Kabupaten Badung', 'time' => $agenda->jam ?: '', 'img' => $this->imageUrl($eventImages[$index % count($eventImages)])];
             })->all();
         } else {
             $landingEvents = $withImg($c['event'] ?? []);
         }
 
+        $hero = $content('hero');
+        $heroTitle = $sections->has('hero') ? $hero->title : ($hero['title'] ?? '');
+        $heroAccent = $sections->has('hero') ? ($hero->accent_title ?: null) : ($hero['accent_title'] ?? null);
+        $about = $content('about');
+        $vision = $content('visi-misi');
+        $community = $content('komunitas');
+        $program = $content('program');
         $data = [
             'subsektor' => $c['subsektor'],
-            'umkm' => $umkmQuery->orderBy('nama_brand')->get()
-                ->map->toLanding()->values()->all(),
-            'komunitas' => $withImg($c['komunitas']),
-            'program' => $withImg($c['program']),
+            'umkm' => $umkmQuery->orderBy('nama_brand')->get()->map->toLanding()->values()->all(),
+            'komunitas' => $visible('komunitas') ? $items('komunitas') : [],
+            'program' => $visible('program') ? $items('program') : [],
+            'struktur' => $visible('struktur') ? $items('struktur') : [],
             'event' => $landingEvents,
-            // Kalender agenda internal hanya dikirim jika user sudah login sebagai sekretaris/tim/admin
             'kalender' => $canSeeCalendar ? $allAgendas->map->toLanding()->values()->all() : [],
             'canSeeCalendar' => $canSeeCalendar,
-            'struktur' => $withImg($c['struktur']),
+            'cmsVisibility' => [
+                'hero' => $visible('hero'), 'about' => $visible('about'), 'visiMisi' => $visible('visi-misi'),
+                'struktur' => $visible('struktur'), 'komunitas' => $visible('komunitas'), 'program' => $visible('program'),
+            ],
+            'cms' => [
+                'hero' => ['title' => $heroTitle, 'accentTitle' => $heroAccent, 'subtitle' => $hero['subtitle'] ?? '', 'content' => $hero['content'] ?? '', 'items' => $items('hero')],
+                'about' => ['title' => $about['title'] ?? '', 'subtitle' => $about['subtitle'] ?? '', 'content' => $about['content'] ?? '', 'items' => $items('about')],
+                'visiMisi' => ['title' => $vision['title'] ?? '', 'subtitle' => $vision['subtitle'] ?? '', 'items' => $items('visi-misi')],
+                'komunitas' => ['title' => $community['title'] ?? '', 'subtitle' => $community['subtitle'] ?? ''],
+                'program' => ['title' => $program['title'] ?? '', 'subtitle' => $program['subtitle'] ?? ''],
+                'struktur' => ['title' => $content('struktur')['title'] ?? '', 'subtitle' => $content('struktur')['subtitle'] ?? ''],
+            ],
         ];
 
         return view('landing', compact('data'));
+    }
+
+    private function imageUrl(?string $path): ?string
+    {
+        if (! $path) return null;
+        return str_starts_with($path, 'assets/') ? asset($path) : asset('storage/'.$path);
     }
 }
