@@ -20,6 +20,13 @@
         <span class="st st-{{ $umkm->status }}">{{ $umkm->statusLabel() }}</span>
         <span class="badge text-bg-light border">{{ $umkm->kategori ?: 'Subsektor belum diisi' }}</span>
         <span class="badge text-bg-light border"><i class="bi bi-geo-alt"></i> {{ $umkm->kecamatan ?: '—' }}</span>
+        @if($umkm->hasParticipatedInEvent())
+          @foreach($umkm->eventParticipationHistory() as $hist)
+            <span class="badge text-bg-success-subtle border border-success-subtle text-success-emphasis">
+              <i class="bi bi-calendar-check me-1"></i>{{ $hist['event'] }} ({{ $hist['year'] }})
+            </span>
+          @endforeach
+        @endif
       </div>
       <h1>{{ $umkm->nama_brand }}</h1>
       <p class="text-muted mb-0">

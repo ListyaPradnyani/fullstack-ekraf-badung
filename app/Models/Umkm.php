@@ -54,6 +54,61 @@ class Umkm extends Model
         return $this->hasMany(FormSubmission::class);
     }
 
+    /**
+     * Mengecek apakah brand UMKM pernah mengikuti event sebelumnya.
+     */
+    public function hasParticipatedInEvent(): bool
+    {
+        if ($this->relationLoaded('formSubmissions')) {
+            return $this->formSubmissions->isNotEmpty();
+        }
+
+        return $this->formSubmissions()->exists();
+    }
+
+    /**
+     * Mengecek apakah brand UMKM sudah mengikuti event dalam kurun waktu 1 tahun terakhir.
+     */
+    public function hasParticipatedWithinOneYear(): bool
+    {
+        $cutoff = now()->subYear();
+
+        if ($this->relationLoaded('formSubmissions')) {
+            return $this->formSubmissions->contains(
+                fn (FormSubmission $s) => $s->submitted_at && $s->submitted_at->gte($cutoff)
+            );
+        }
+
+        return $this->formSubmissions()
+            ->where('submitted_at', '>=', $cutoff)
+            ->exists();
+    }
+
+    /**
+     * Daftar riwayat keikutsertaan event beserta nama event dan tahunnya.
+     *
+     * @return \Illuminate\Support\Collection<int, array{event: string, year: string, submitted_at: ?\Illuminate\Support\Carbon}>
+     */
+    public function eventParticipationHistory()
+    {
+        $submissions = $this->relationLoaded('formSubmissions')
+            ? $this->formSubmissions->sortByDesc('submitted_at')
+            : $this->formSubmissions()->with(['form.agenda', 'agenda'])->latest('submitted_at')->get();
+
+        return $submissions->map(function (FormSubmission $s) {
+            $eventName = $s->agenda?->nama
+                ?? $s->form?->agenda?->nama
+                ?? $s->form?->title
+                ?? 'Event';
+
+            return [
+                'event' => $eventName,
+                'year' => $s->submitted_at?->format('Y') ?? '-',
+                'submitted_at' => $s->submitted_at,
+            ];
+        })->values();
+    }
+
     public function scopeApproved(Builder $q): Builder
     {
         return $q->where('status', 'approved');

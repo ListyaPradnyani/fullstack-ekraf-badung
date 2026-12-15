@@ -20,19 +20,19 @@
 <div class="container">
   {{-- Ringkasan Status Cepat (Publish, Menunggu, Ditolak) --}}
   <div class="status-pills-bar mb-3">
-    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan')])) }}"
+    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'event' => request('event')])) }}"
        class="status-pill-link {{ !request('status') ? 'active' : '' }}">
       <span>Semua</span> <b>{{ $statusCounts['all'] }}</b>
     </a>
-    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'status' => 'approved'])) }}"
+    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'event' => request('event'), 'status' => 'approved'])) }}"
        class="status-pill-link is-approved {{ request('status') === 'approved' ? 'active' : '' }}">
       <i class="bi bi-globe2"></i> <span>Publish (Disetujui)</span> <b>{{ $statusCounts['approved'] }}</b>
     </a>
-    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'status' => 'pending'])) }}"
+    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'event' => request('event'), 'status' => 'pending'])) }}"
        class="status-pill-link is-pending {{ request('status') === 'pending' ? 'active' : '' }}">
       <i class="bi bi-hourglass-split"></i> <span>Menunggu Kurasi</span> <b>{{ $statusCounts['pending'] }}</b>
     </a>
-    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'status' => 'rejected'])) }}"
+    <a href="{{ route('admin.umkm.index', array_filter(['q' => request('q'), 'kecamatan' => request('kecamatan'), 'event' => request('event'), 'status' => 'rejected'])) }}"
        class="status-pill-link is-rejected {{ request('status') === 'rejected' ? 'active' : '' }}">
       <i class="bi bi-x-circle"></i> <span>Ditolak</span> <b>{{ $statusCounts['rejected'] }}</b>
     </a>
@@ -40,16 +40,19 @@
 
   {{-- Filter Pencarian --}}
   <form method="GET" class="row g-2 mb-3 align-items-center">
-    <div class="col-md-4">
-      <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari brand, pemilik, subsektor, atau WA…">
+    <div class="col-md-3">
+      <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari brand, pemilik, subsektor, WA…">
     </div>
     <div class="col-md-3">
+      <input name="event" value="{{ request('event') }}" class="form-control" placeholder="Filter event (mis. Mangucita)…">
+    </div>
+    <div class="col-md-2">
       <select name="kecamatan" class="form-select">
         <option value="">Semua kecamatan</option>
         @foreach(config('ekraf.kecamatan') as $k)<option @selected(request('kecamatan') === $k)>{{ $k }}</option>@endforeach
       </select>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
       <select name="status" class="form-select">
         <option value="">Semua status</option>
         @foreach(\App\Models\Umkm::STATUSES as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach
@@ -57,7 +60,7 @@
     </div>
     <div class="col-md-2 d-flex gap-2">
       <button class="btn btn-primary flex-grow-1">Filter</button>
-      @if(request('q') || request('kecamatan') || request('status'))
+      @if(request('q') || request('event') || request('kecamatan') || request('status'))
         <a href="{{ route('admin.umkm.index') }}" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-x-lg"></i></a>
       @endif
     </div>
@@ -122,6 +125,15 @@
               <span><i class="bi bi-person"></i> {{ $u->nama_pelaku }}</span>
               <span><i class="bi bi-geo-alt"></i> {{ $u->kecamatan ?: '—' }}</span>
             </div>
+            @if($u->hasParticipatedInEvent())
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                @foreach($u->eventParticipationHistory()->take(2) as $hist)
+                  <span class="badge text-bg-light border border-success-subtle text-success-emphasis" title="Pernah mengikuti event">
+                    <i class="bi bi-calendar-check me-1"></i>{{ $hist['event'] }} ({{ $hist['year'] }})
+                  </span>
+                @endforeach
+              </div>
+            @endif
             <div class="admin-u-actions">
               <a href="{{ route('umkm.show', $u) }}" class="btn btn-sm btn-outline-secondary flex-grow-1">
                 <i class="bi bi-eye"></i> Detail
