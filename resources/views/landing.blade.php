@@ -6,7 +6,7 @@
   <title>Portal Resmi Komite Ekonomi Kreatif Kabupaten Badung</title>
   <meta name="description" content="Portal resmi Komite Ekonomi Kreatif (EKRAF) Kabupaten Badung: Direktori pelaku usaha UMKM, sinergi komunitas kreatif, program pemberdayaan, dan kalender kegiatan resmi.">
   <meta name="theme-color" content="#0b4a38">
-  <link rel="icon" href="{{ asset('assets/icons/favicon.jpg') }}">
+  <link rel="icon" type="image/png" href="{{ asset('assets/icons/favicon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,100;1,9..144,400..700,100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">

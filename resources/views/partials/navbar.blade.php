@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div class="nav-item" data-menu="subsektor"><a class="nav-link" href="#subsektor">Subsektor</a></div>
+      <div class="nav-item" data-menu="subsektor"><a class="nav-link" href="#subsektor">Subsektor Ekonomi Kreatif</a></div>
 
       <div class="nav-item" data-menu="about">
         <button class="nav-btn" aria-expanded="false">Profil Komite <span class="chev" aria-hidden="true"></span></button>
