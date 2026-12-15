@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EventSubmissionRequest;
 use App\Models\EventForm;
 use App\Models\FormSubmission;
+use App\Models\Umkm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +29,13 @@ class EventFormController extends Controller
         $umkmId = $request->integer('umkm_id');
         if (FormSubmission::where('event_form_id', $eventForm->id)->where('umkm_id', $umkmId)->exists()) {
             throw ValidationException::withMessages(['umkm_id' => 'UMKM ini sudah mengirim jawaban untuk formulir tersebut.']);
+        }
+
+        $umkm = Umkm::find($umkmId);
+        if ($umkm && $umkm->hasParticipatedWithinOneYear()) {
+            throw ValidationException::withMessages([
+                'umkm_id' => 'Brand UMKM ini sudah mengikuti event dalam kurun waktu 1 tahun terakhir dan belum dapat mendaftar kembali.',
+            ]);
         }
 
         $submission = DB::transaction(function () use ($request, $eventForm, $umkmId) {

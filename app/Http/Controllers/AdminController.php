@@ -32,7 +32,7 @@ class AdminController extends Controller
 
     private function filtered(Request $request): Builder
     {
-        return Umkm::query()->with(['user', 'files'])
+        return Umkm::query()->with(['user', 'files', 'formSubmissions.form.agenda', 'formSubmissions.agenda'])
             ->when($request->q, function ($q, $s) {
                 $q->where(fn ($w) => $w->where('nama_brand', 'like', "%{$s}%")
                     ->orWhere('nama_pelaku', 'like', "%{$s}%")
@@ -41,6 +41,15 @@ class AdminController extends Controller
             })
             ->when($request->kecamatan, fn ($q, $v) => $q->where('kecamatan', $v))
             ->when($request->status, fn ($q, $v) => $q->where('status', $v))
+            ->when($request->event, function ($q, $event) {
+                $q->whereHas('formSubmissions', function ($sub) use ($event) {
+                    $sub->whereHas('agenda', fn ($a) => $a->where('nama', 'like', "%{$event}%"))
+                        ->orWhereHas('form', function ($f) use ($event) {
+                            $f->where('title', 'like', "%{$event}%")
+                                ->orWhereHas('agenda', fn ($a) => $a->where('nama', 'like', "%{$event}%"));
+                        });
+                });
+            })
             ->latest('submitted_at')->latest('id');
     }
 
