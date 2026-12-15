@@ -31,44 +31,44 @@
            * Slide 4: hero-4.jpg
            (Ubah caption teks pada atribut data-caption di setiap tag <figure>)
          ========================================================================= -->
+    <!-- ===== HOME / HERO ===== -->
     <section id="home" class="hero" data-menu="home">
-      <div class="container">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <p class="hello">Pemerintah Kabupaten Badung</p>
-            <h1>Pengembangan Ekosistem<br><em>Ekonomi Kreatif Badung</em></h1>
-            <p class="lead">Wadah kolaborasi strategis antara pemerintah daerah, pelaku usaha, akademisi, dan komunitas dalam memajukan potensi ekonomi kreatif yang berdaya saing global berbasis kearifan budaya lokal.</p>
-            <div class="hero-actions">
-              <a href="#subsektor" class="btn btn-forest">Jelajahi Subsektor &amp; UMKM</a>
-              <a href="{{ $data['canSeeCalendar'] ? route('agenda.index') : '#calendar' }}" class="btn btn-ghost">Kalender Agenda Internal</a>
-            </div>
-            <ul class="hero-stats">
-              <li><b data-count="21">21</b> subsektor</li>
-              <li><b data-count="100" data-suffix="+">100+</b> UMKM terdaftar</li>
-              <li><b data-count="20" data-suffix="+">20+</b> komunitas mitra</li>
-            </ul>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hello">Halo, Badung!</p>
+          <h1>Kreatif dari Badung,<br><em>buat semua orang.</em></h1>
+          <p class="lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <div class="hero-actions">
+            <a href="#umkm" class="btn btn-forest">Jelajahi UMKM</a>
+            <a href="#calendar" class="btn btn-ghost">Lihat kalender</a>
           </div>
+          <ul class="hero-stats">
+            <li><b data-count="17">17</b> subsektor</li>
+            <li><b data-count="100" data-suffix="+">100+</b> UMKM</li>
+            <li><b data-count="20" data-suffix="+">20+</b> komunitas</li>
+          </ul>
+        </div>
 
-          <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carousel" aria-label="Galeri Ekraf Badung" tabindex="0">
-            <div class="hs-frame">
-              <div class="hs-track">
-                <figure class="hs-slide active" data-tone="" aria-label="1 dari 4" data-caption="Harmoni kebudayaan Bali dan inovasi kreatif daerah"><img src="{{ asset('assets/images/hero/hero-1.jpg') }}" alt="Candi bentar di waktu senja" onerror="this.remove()"></figure>
-                <figure class="hs-slide" data-tone="sun" aria-label="2 dari 4" data-caption="Potensi sumber daya alam dan pariwisata Badung"><img src="{{ asset('assets/images/hero/hero-2.jpg') }}" alt="Sawah terasering Badung" loading="lazy" onerror="this.remove()"></figure>
-                <figure class="hs-slide" data-tone="sky" aria-label="3 dari 4" data-caption="Pelestarian tradisi dan warisan budaya bernilai ekonomi tinggi"><img src="{{ asset('assets/images/hero/hero-3.jpg') }}" alt="Penjor Bali menjulang" loading="lazy" onerror="this.remove()"></figure>
-                <figure class="hs-slide" data-tone="sun" aria-label="4 dari 4" data-caption="Sinergi komunitas dan pelaku usaha kreatif Kabupaten Badung"><img src="{{ asset('assets/images/hero/hero-4.jpg') }}" alt="Pelaku kreatif berkumpul bersama" loading="lazy" onerror="this.remove()"></figure>
-              </div>
-              <div class="hs-shade" aria-hidden="true"></div>
-              <div class="hs-caption" aria-live="polite">
-                <span class="hs-count"><b id="hs-now">01</b> / <span id="hs-total">04</span></span>
-                <p id="hs-text">Harmoni kebudayaan Bali dan inovasi kreatif daerah</p>
-              </div>
-              <div class="hs-controls">
-                <button class="hs-btn" id="hs-prev" aria-label="Gambar sebelumnya"><i class="bi bi-arrow-left"></i></button>
-                <button class="hs-btn" id="hs-next" aria-label="Gambar berikutnya"><i class="bi bi-arrow-right"></i></button>
-              </div>
+        <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carousel" aria-label="Galeri Ekraf Badung" tabindex="0">
+          <div class="hs-frame">
+            <div class="hs-track">
+              <figure class="hs-slide active" data-tone="" aria-label="1 dari 4" data-caption="Kreativitas berakar dari budaya Bali"><img src="assets/images/hero/hero-1.jpg" alt="Candi bentar di waktu senja" onerror="this.remove()"></figure>
+              <figure class="hs-slide" data-tone="sun" aria-label="2 dari 4" data-caption="Alam Badung, sumber inspirasi"><img src="assets/images/hero/hero-2.jpg" alt="Sawah terasering Badung" loading="lazy" onerror="this.remove()"></figure>
+              <figure class="hs-slide" data-tone="sky" aria-label="3 dari 4" data-caption="Tradisi yang terus hidup"><img src="assets/images/hero/hero-3.jpg" alt="Penjor Bali menjulang" loading="lazy" onerror="this.remove()"></figure>
+              <figure class="hs-slide" data-tone="sun" aria-label="4 dari 4" data-caption="Komunitas yang saling dukung"><img src="assets/images/hero/hero-4.jpg" alt="Pelaku kreatif berkumpul bersama" loading="lazy" onerror="this.remove()"></figure>
             </div>
-            <div class="hs-dots" id="hs-dots" role="tablist" aria-label="Pilih gambar"></div>
+            <div class="hs-shade" aria-hidden="true"></div>
+            <div class="hs-caption" aria-live="polite">
+              <span class="hs-count"><b id="hs-now">01</b> / <span id="hs-total">04</span></span>
+              <p id="hs-text">Kreativitas berakar dari budaya Bali</p>
+            </div>
+            <div class="hs-controls">
+              <button class="hs-btn" id="hs-prev" aria-label="Gambar sebelumnya"><i class="bi bi-arrow-left"></i></button>
+              <button class="hs-btn" id="hs-next" aria-label="Gambar berikutnya"><i class="bi bi-arrow-right"></i></button>
+            </div>
           </div>
+          <div class="hs-dots" id="hs-dots" role="tablist" aria-label="Pilih gambar"></div>
+          <span class="sticker" aria-hidden="true">Badung,<br>soul of Bali</span>
         </div>
       </div>
     </section>
@@ -242,7 +242,7 @@
     </section>
 
     <!-- =========================================================================
-         BAGIAN 12: KALENDER AGENDA INTERNAL (WAJIB LOGIN: SEKRETARIS/IBU, TIM, ADMIN)
+         BAGIAN 12: KALENDER AGENDA INTERNAL
          ========================================================================= -->
     <section id="calendar" class="band-forest" data-menu="calendar">
       <div class="container">

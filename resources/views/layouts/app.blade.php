@@ -28,14 +28,17 @@
             </button>
             <div class="admin-topbar-title text-truncate">@yield('title', 'Dashboard Admin')</div>
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('home') }}" class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex align-items-center gap-1">
-              <i class="bi bi-globe2"></i> <span>Landing Page</span>
+          <div class="admin-topbar-actions">
+            <div class="admin-search d-none d-md-flex">
+              <i class="bi bi-search"></i><span>Cari di panel admin</span>
+            </div>
+            <a href="{{ route('home') }}" class="admin-topbar-icon d-none d-sm-grid" aria-label="Buka landing page" title="Landing Page">
+              <i class="bi bi-globe2"></i>
             </a>
-            <span class="admin-topbar-user d-none d-md-inline-flex align-items-center gap-1">
-              <i class="bi bi-person-circle text-success"></i>
-              <span>{{ auth()->user()->name }}</span>
-            </span>
+            <div class="admin-topbar-user">
+              <span class="admin-topbar-avatar"><i class="bi bi-person-fill"></i></span>
+              <span class="d-none d-md-block"><b>{{ auth()->user()->name }}</b><small>Administrator</small></span>
+            </div>
           </div>
         </header>
 
