@@ -38,7 +38,7 @@
         </div>
       </div>
 
-      <div class="nav-item" data-menu="calendar">
+      <!-- <div class="nav-item" data-menu="calendar">
         @auth
           @if(auth()->user()->canManageAgenda())
             <a class="nav-link" href="{{ route('agenda.index') }}">Kalender Agenda</a>
@@ -48,7 +48,7 @@
         @else
           <a class="nav-link" href="#calendar">Kalender Agenda</a>
         @endauth
-      </div>
+      </div> -->
 
       <div class="nav-cta">
         @auth
