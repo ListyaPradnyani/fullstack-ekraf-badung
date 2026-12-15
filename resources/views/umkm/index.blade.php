@@ -29,6 +29,13 @@
     </div>
   </div>
 
+  @if($eventSubmissions->isNotEmpty())
+    <div class="card mb-4 user-event-participation-card"><div class="card-body p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><span class="dashboard-eyebrow"><i class="bi bi-calendar-check"></i> Kegiatan yang diikuti</span><h2 class="h4 mb-1 mt-1">Pendaftaran event saya</h2><p class="small text-muted mb-0">Daftar event yang diikuti UMKM milik akun Anda.</p></div><a href="{{ route('home') }}#event" class="btn btn-sm btn-sun"><i class="bi bi-calendar-event"></i> Lihat agenda</a></div>
+      <div class="user-event-list">@foreach($eventSubmissions as $participation)<div class="user-event-item"><div class="user-event-item-icon"><i class="bi bi-check2-circle"></i></div><div class="flex-grow-1 min-w-0"><b class="d-block text-truncate">{{ $participation['form']->agenda->nama }}</b><span class="small text-muted">{{ $participation['umkm']->nama_brand }} · {{ $participation['form']->title }}</span></div><span class="badge rounded-pill text-bg-light border">{{ optional($participation['submitted_at'])->translatedFormat('d M Y') ?: 'Terdaftar' }}</span></div>@endforeach</div>
+    </div></div>
+  @endif
+
   @forelse($umkms as $u)
     @php($foto = $u->filesOf('produk')->map->imageUrl()->filter()->first())
     <div class="user-umkm-card card mb-3"><div class="card-body d-flex flex-wrap gap-3 align-items-center">

@@ -19,6 +19,8 @@ class Agenda extends Model
         'tanggal',
         'nama',
         'jenis',
+        'kategori',
+        'status',
         'jam',
         'lokasi',
         'peserta',
@@ -30,6 +32,11 @@ class Agenda extends Model
     protected function casts(): array
     {
         return ['tanggal' => 'date'];
+    }
+
+    public function isPublished(): bool
+    {
+        return ($this->status ?: 'published') === 'published';
     }
 
     public function user(): BelongsTo
@@ -56,6 +63,8 @@ class Agenda extends Model
             'name' => $this->nama,
             'jenis' => $this->jenis ?: 'meeting',
             'jenis_label' => $this->jenisLabel(),
+            'kategori' => $this->kategori ?: '',
+            'status' => $this->status ?: 'published',
             'time' => $this->jam ?: '',
             'loc' => $this->lokasi ?: '',
             'peserta' => $this->peserta ?: '',

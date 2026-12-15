@@ -17,7 +17,7 @@ class EventFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'agenda_id' => ['required', 'integer', 'exists:agendas,id'],
+            'agenda_id' => ['required', 'integer', Rule::exists('agendas', 'id')->where(fn ($query) => $query->where('jenis', 'kegiatan'))],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', Rule::in(array_keys(\App\Models\EventForm::STATUSES))],

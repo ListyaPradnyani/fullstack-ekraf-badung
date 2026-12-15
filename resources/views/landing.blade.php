@@ -341,6 +341,15 @@
     </div>
   </div>
 
+  <div class="event-participants-modal" id="event-participants-modal" hidden aria-hidden="true">
+    <div class="event-participants-backdrop" data-event-participants-close aria-hidden="true"></div>
+    <div class="event-participants-box" role="dialog" aria-modal="true" aria-labelledby="event-participants-title" tabindex="-1">
+      <button type="button" class="modal-close event-participants-close" data-event-participants-close aria-label="Tutup daftar UMKM"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      <div class="event-participants-heading"><span class="tag">Mangucita</span><h2 id="event-participants-title">UMKM Peserta</h2><p>Daftar UMKM yang sudah bergabung dalam kegiatan ini.</p></div>
+      <div class="event-participants-list" id="event-participants-list"></div>
+    </div>
+  </div>
+
   <button class="to-top" id="to-top" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
 
   <script>window.EKRAF_DATA = @json($data);</script>

@@ -43,12 +43,12 @@ class LandingController extends Controller
         $withImg = fn (array $rows) => array_map(fn ($r) => [...$r, 'img' => $this->imageUrl($r['img'] ?? null)], $rows);
 
         $umkmQuery = Umkm::with('files')->approved();
-        if (! $umkmQuery->exists()) {
-            $umkmQuery = Umkm::with('files');
-        }
 
         $canSeeCalendar = Auth::check() && Auth::user()->canManageAgenda();
-        $allAgendas = Agenda::with(['eventForms' => fn ($q) => $q->where('status', 'published')->orderBy('title')])
+        $allAgendas = Agenda::with(['eventForms' => fn ($q) => $q->where('status', 'published')->with(['submissions.umkm.files'])->orderBy('title')])
+            ->where(function ($query) {
+                $query->where('jenis', '!=', 'kegiatan')->orWhere('status', 'published');
+            })
             ->orderBy('tanggal')->orderBy('jam')->get();
 
         // Pilihan gambar representatif untuk kartu kegiatan publik di landing page
@@ -57,7 +57,7 @@ class LandingController extends Controller
             'assets/images/event/event-2.jpg',
             'assets/images/event/event-3.jpg',
         ];
-        $publicEvents = $allAgendas->where('jenis', 'kegiatan')->values();
+        $publicEvents = $allAgendas->where('jenis', 'kegiatan')->filter(fn ($agenda) => $agenda->isPublished())->values();
         if ($publicEvents->isNotEmpty()) {
             $today = now()->toDateString();
             $upcoming = $publicEvents->filter(fn ($a) => $a->tanggal->format('Y-m-d') >= $today)->values();
@@ -69,6 +69,8 @@ class LandingController extends Controller
                     'id' => $agenda->id,
                     'date' => $agenda->tanggal->format('Y-m-d'),
                     'name' => $agenda->nama,
+                    'kategori' => $agenda->kategori ?: null,
+                    'description' => $agenda->deskripsi ?: null,
                     'loc' => $agenda->lokasi ?: 'Kabupaten Badung',
                     'time' => $agenda->jam ?: '',
                     'img' => $this->imageUrl($img),
@@ -76,6 +78,12 @@ class LandingController extends Controller
                         'id' => $form->id,
                         'title' => $form->title,
                         'url' => route('event-forms.show', $form),
+                        'participants' => $form->submissions->map(fn ($submission) => [
+                            'name' => $submission->umkm?->nama_brand,
+                            'category' => $submission->umkm?->kategori,
+                            'location' => $submission->umkm?->kecamatan,
+                            'image' => $submission->umkm?->filesOf('produk')->map->imageUrl()->filter()->first(),
+                        ])->filter(fn ($participant) => filled($participant['name']))->values()->all(),
                     ])->values()->all(),
                 ];
             })->all();

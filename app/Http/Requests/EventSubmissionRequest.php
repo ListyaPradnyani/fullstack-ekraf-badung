@@ -21,7 +21,7 @@ class EventSubmissionRequest extends FormRequest
         }
 
         $rules = [
-            'umkm_id' => ['required', 'integer', Rule::exists('umkms', 'id')->where('user_id', $this->user()->id)],
+            'umkm_id' => ['required', 'integer', Rule::exists('umkms', 'id')->where(fn ($query) => $query->where('user_id', $this->user()->id)->where('status', 'approved'))],
         ];
 
         foreach ($form->fields as $field) {
@@ -32,6 +32,9 @@ class EventSubmissionRequest extends FormRequest
                 'checkbox' => 'array',
                 default => 'string',
             };
+            if ($field->type === 'checkbox' && ! $field->is_required) {
+                $rule[] = 'sometimes';
+            }
             if (in_array($field->type, ['select', 'radio'], true)) {
                 $rule[] = Rule::in($field->optionList());
             }

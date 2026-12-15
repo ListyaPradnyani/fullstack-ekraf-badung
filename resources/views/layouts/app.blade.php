@@ -13,11 +13,12 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+  @stack('styles')
 </head>
 @php($useAdminSidebar = auth()->check() && auth()->user()->isAdmin() && ! View::hasSection('no-nav'))
 @php($useUserSidebar = auth()->check() && ! auth()->user()->isAdmin() && ! View::hasSection('no-nav'))
 @php($useDashboardSidebar = $useAdminSidebar || $useUserSidebar)
-<body class="{{ $useDashboardSidebar ? 'has-admin-sidebar has-dashboard-sidebar' : '' }}">
+<body class="{{ $useDashboardSidebar ? 'has-admin-sidebar has-dashboard-sidebar' : '' }} {{ trim($__env->yieldContent('body-class')) }}">
   @if($useDashboardSidebar)
     <div class="admin-shell {{ $useUserSidebar ? 'user-shell' : '' }}" id="adminShell">
       @if($useAdminSidebar)

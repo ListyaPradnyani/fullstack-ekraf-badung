@@ -29,20 +29,62 @@
   if (programGrid) programGrid.innerHTML = (D.program || [])
     .map((p, i) => `<article class="p-row reveal ${i % 2 ? "reveal-right" : "reveal-left"}">${photo(p.img, "", i + 1, p.alt || p.name)}<div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p></div></article>`).join("");
 
-  $("#event-grid").innerHTML = (D.event && D.event.length)
+  const eventGrid = $("#event-grid");
+  if (eventGrid) eventGrid.innerHTML = (D.event && D.event.length)
     ? D.event.map((e, i) => {
         const t = parseISO(e.date);
         const meta = [`<p><i class="bi bi-geo-alt-fill"></i> ${esc(e.loc)}</p>`, e.time ? `<p><i class="bi bi-clock"></i> ${esc(e.time)}</p>` : ""].join("");
-         const formLinks = (e.forms || []).map(f => `<a class="btn btn-sm btn-forest mt-2" href="${esc(f.url)}" onclick="event.stopPropagation()"><i class="bi bi-ui-checks-grid"></i> ${esc(f.title)}</a>`).join("");
+        const formLinks = (e.forms || []).map(f => `<div class="event-form-actions"><a class="btn btn-sm btn-sun mt-2" href="${esc(f.url)}"><i class="bi bi-ui-checks-grid"></i> ${esc(f.title)}</a><button type="button" class="btn btn-sm btn-outline-primary mt-2 event-participants-btn" data-form-id="${esc(f.id)}"><i class="bi bi-people"></i> Lihat UMKM (${(f.participants || []).length})</button></div>`).join("");
         return `<article class="e-card reveal" ${delay(i)} data-date="${esc(e.date)}" aria-label="${esc(e.name)}, ${t.d} ${MONTHS[t.m]}">
           <div class="e-thumb">${photo(e.img, "arch", i, e.name)}<div class="date-badge"><b>${String(t.d).padStart(2, "0")}</b><small>${MONTHS_SHORT[t.m]}</small></div></div>
-          <div class="e-body"><span class="tag">Agenda Resmi</span><h3>${esc(e.name)}</h3>${meta}${formLinks}</div>
+          <div class="e-body"><span class="tag">${esc(e.kategori || 'Agenda Resmi')}</span><h3>${esc(e.name)}</h3>${e.description ? `<p class="event-description">${esc(e.description)}</p>` : ''}${meta}${formLinks || '<span class="event-no-form">Informasi event</span>'}</div>
           <a class="e-go" href="#calendar" aria-label="Lihat kalender ${esc(e.name)}"><i class="bi bi-arrow-up-right"></i></a></article>`;
       }).join("")
     : `<p class="empty text-center w-100 py-4">Belum ada agenda kegiatan mendatang yang dijadwalkan.</p>`;
 
-  $("#event-grid").addEventListener("click", e => {
-    if (e.target.closest('a[href]')) return;
+  const participantModal = document.getElementById("event-participants-modal");
+  const participantTitle = document.getElementById("event-participants-title");
+  const participantList = document.getElementById("event-participants-list");
+  let participantLastFocus = null;
+  const participantClose = () => {
+    if (!participantModal || participantModal.hidden) return;
+    participantModal.hidden = true;
+    participantModal.classList.remove("is-visible");
+    participantModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    participantLastFocus?.focus({ preventScroll: true });
+    participantLastFocus = null;
+  };
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(".event-participants-btn");
+    if (!btn || !participantModal) return;
+    const event = (D.event || []).find(item => (item.forms || []).some(form => String(form.id) === btn.dataset.formId));
+    const form = event?.forms?.find(item => String(item.id) === btn.dataset.formId);
+    if (!form) return;
+    participantLastFocus = btn;
+    participantTitle.textContent = `UMKM Peserta ${form.title}`;
+    participantList.innerHTML = (form.participants || []).length
+      ? form.participants.map((p, i) => `<article class="event-participant"><div class="event-participant-avatar">${p.image ? `<img src="${esc(p.image)}" alt="">` : `<i class="bi bi-shop"></i>`}</div><div><b>${esc(p.name)}</b><span>${esc(p.category || "UMKM Ekonomi Kreatif")} · ${esc(p.location || "Badung")}</span></div></article>`).join("")
+      : `<p class="empty">Belum ada UMKM yang bergabung dalam kegiatan ini.</p>`;
+    participantModal.hidden = false;
+    participantModal.classList.add("is-visible");
+    participantModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => participantModal.querySelector("[data-event-participants-close]")?.focus({ preventScroll: true }));
+  });
+  participantModal?.addEventListener("click", e => {
+    if (e.target.closest("[data-event-participants-close]")) participantClose();
+  });
+  document.addEventListener("keydown", e => {
+    if (!participantModal || participantModal.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      participantClose();
+    }
+  });
+
+  eventGrid?.addEventListener("click", e => {
+    if (e.target.closest('a[href], button')) return;
     const card = e.target.closest(".e-card[data-date]");
     if (!card) return;
     const dateStr = card.dataset.date;

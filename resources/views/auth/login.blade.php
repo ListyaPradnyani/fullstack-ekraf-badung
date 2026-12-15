@@ -148,6 +148,7 @@
           <!-- Form Login (Hanya Email & Password terdaftar) -->
           <form method="POST" action="{{ url('/login') }}" novalidate>
             @csrf
+             @if(request('redirect'))<input type="hidden" name="redirect" value="{{ request('redirect') }}">@endif
 
             <!-- Input Email (Pill Shape with Icon) -->
             <div class="auth-field-group">

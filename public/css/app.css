@@ -1061,6 +1061,103 @@ input[type="password"]::-ms-clear {
   .app-wiz-title { display: none; }
 }
 
+/* ===== Warna tombol brand Ekraf: oranye ===== */
+.btn:not(.btn-close) { --brand-orange: #f58220; --brand-orange-hover: #d9680d; }
+.btn-primary:not(:disabled):not(.disabled),
+.btn-sun:not(:disabled):not(.disabled) {
+  color: #fff; background-color: var(--brand-orange); border-color: var(--brand-orange);
+}
+.btn-primary:hover:not(:disabled):not(.disabled),
+.btn-primary:focus-visible:not(:disabled):not(.disabled),
+.btn-primary:active:not(:disabled):not(.disabled),
+.btn-sun:hover:not(:disabled):not(.disabled),
+.btn-sun:focus-visible:not(:disabled):not(.disabled),
+.btn-sun:active:not(:disabled):not(.disabled) {
+  color: #fff; background-color: var(--brand-orange-hover); border-color: var(--brand-orange-hover);
+}
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-success,
+.btn-outline-danger {
+  color: var(--brand-orange); border-color: var(--brand-orange);
+}
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active,
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus-visible,
+.btn-outline-secondary:active,
+.btn-outline-success:hover,
+.btn-outline-success:focus-visible,
+.btn-outline-success:active,
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible,
+.btn-outline-danger:active {
+  color: #fff; background-color: var(--brand-orange); border-color: var(--brand-orange);
+}
+.btn-secondary:not(:disabled):not(.disabled),
+.btn-success:not(:disabled):not(.disabled),
+.btn-danger:not(:disabled):not(.disabled),
+.btn-warning:not(:disabled):not(.disabled),
+.btn-info:not(:disabled):not(.disabled) {
+  color: #fff; background-color: var(--brand-orange); border-color: var(--brand-orange);
+}
+.btn-secondary:hover:not(:disabled):not(.disabled),
+.btn-success:hover:not(:disabled):not(.disabled),
+.btn-danger:hover:not(:disabled):not(.disabled),
+.btn-warning:hover:not(:disabled):not(.disabled),
+.btn-info:hover:not(:disabled):not(.disabled) {
+  color: #fff; background-color: var(--brand-orange-hover); border-color: var(--brand-orange-hover);
+}
+.btn-outline-secondary:disabled,
+.btn-outline-primary:disabled { color: #b5a69c; border-color: #e6d5c8; }
+.btn-forest { color: #fff; background-color: var(--brand-orange); border-color: var(--brand-orange); }
+.btn-forest:hover { color: #fff; background-color: var(--brand-orange-hover); border-color: var(--brand-orange-hover); }
+.btn-ghost { color: var(--brand-orange); border-color: var(--brand-orange); }
+.btn-ghost:hover { color: #fff; background-color: var(--brand-orange); border-color: var(--brand-orange); }
+.sidebar-landing-btn { background: var(--brand-orange); }
+.sidebar-landing-btn:hover { background: var(--brand-orange-hover); }
+.admin-hamburger-btn:hover { background: var(--brand-orange); color: #fff; }
+
+/* ===== Event Form Builder ===== */
+.event-form-preview-card { background: linear-gradient(145deg, #f4faf5, #fff); border-color: rgba(11, 74, 56, .16); }
+.event-form-eyebrow { display: inline-flex; align-items: center; gap: .35rem; color: var(--leaf); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.event-form-preview-card.preview-collapsed .event-form-preview { display: none; }
+.event-form-preview { padding: 1.25rem; border: 1px solid #dbe9df; border-radius: 18px; background: #fff; }
+.preview-form-header { border-bottom: 1px solid #e6eee8; padding-bottom: 1rem; margin-bottom: 1rem; }
+.preview-form-header h3 { color: var(--forest); font-size: 1.35rem; margin: .65rem 0 .25rem; }
+.preview-form-header p { color: var(--muted); margin: 0; white-space: pre-line; }
+.preview-question-list { display: grid; gap: 1rem; }
+.preview-question { padding: .9rem; border: 1px solid #e6eee8; border-radius: 14px; background: #fbfdfb; }
+.preview-question > label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.preview-question > small { display: block; color: var(--muted); margin-bottom: .45rem; }
+.preview-answer { pointer-events: auto; }
+.preview-choice { display: block; padding: .25rem 0; color: var(--ink); }
+.preview-no-options { color: var(--sun-deep); font-size: .82rem; font-style: italic; }
+.preview-empty { display: flex; align-items: center; gap: .65rem; padding: 1rem; border: 1px dashed #b9d1c0; border-radius: 14px; color: var(--muted); }
+.preview-empty i { color: var(--leaf); font-size: 1.25rem; }
+.event-option-row { display: flex; align-items: center; gap: .5rem; max-width: 720px; margin-bottom: .5rem; }
+.event-option-row .form-control { max-width: 520px; }
+.event-option-row .remove-option { flex: none; }
+.event-field { background: #fff; }
+.event-field:focus-within { border-color: #a9cdb4 !important; box-shadow: 0 0 0 .2rem rgba(31, 122, 82, .08); }
+@media (max-width: 575.98px) {
+  .event-form-preview { padding: .85rem; }
+  .event-option-row .form-control { max-width: none; }
+}
+
+/* ===== Admin Event Management ===== */
+.event-admin-card { border-radius: 22px; transition: transform .2s ease, box-shadow .2s ease; }
+.event-admin-card:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -22px rgba(11, 74, 56, .42); }
+.event-admin-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--forest); background: var(--sage); }
+.event-admin-forms { min-height: 58px; }
+.user-event-participation-card { background: linear-gradient(135deg, #fff, #fff8f1); border-color: rgba(245, 130, 32, .18); }
+.user-event-list { display: grid; gap: .6rem; }
+.user-event-item { display: flex; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid #f0e1d5; border-radius: 14px; background: rgba(255,255,255,.85); min-width: 0; }
+.user-event-item > .flex-grow-1 { min-width: 0; }
+@media (max-width: 575.98px) { .user-event-item { align-items: flex-start; flex-wrap: wrap; } .user-event-item .badge { margin-left: 2.6rem; } }
+.user-event-item-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; color: #fff; background: var(--brand-orange); }
+
 /* ===== Internal Calendar Grid ===== */
 .int-cal-dow, .int-cal-grid {
   display: grid;

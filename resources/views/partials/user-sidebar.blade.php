@@ -28,6 +28,9 @@
     <a href="{{ route('umkm.create') }}" class="sidebar-link {{ request()->routeIs('umkm.create') ? 'active' : '' }}">
       <i class="bi bi-plus-circle"></i><span>Daftarkan UMKM</span>
     </a>
+    <a href="{{ route('home') }}#event" class="sidebar-link">
+      <i class="bi bi-calendar-event"></i><span>Agenda & Event</span>
+    </a>
 
     <div class="sidebar-section-label sidebar-section-spaced">Portal Publik</div>
     <a href="{{ route('home') }}" class="sidebar-landing-btn">

@@ -21,9 +21,14 @@ class UmkmController extends Controller
 
     public function index(Request $request)
     {
-        $umkms = $request->user()->umkms()->with('files')->latest()->get();
+        $umkms = $request->user()->umkms()->with(['files', 'formSubmissions.form.agenda'])->latest()->get();
+        $eventSubmissions = $umkms->flatMap(fn (Umkm $umkm) => $umkm->formSubmissions->map(fn ($submission) => [
+            'umkm' => $umkm,
+            'form' => $submission->form,
+            'submitted_at' => $submission->submitted_at,
+        ]))->filter(fn ($submission) => $submission['form']?->agenda)->sortByDesc('submitted_at')->values();
 
-        return view('umkm.index', compact('umkms'));
+        return view('umkm.index', compact('umkms', 'eventSubmissions'));
     }
 
     public function create()

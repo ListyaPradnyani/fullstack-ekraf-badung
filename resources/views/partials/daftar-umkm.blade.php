@@ -116,7 +116,7 @@
 @else
   {{-- Tampilan untuk Pengguna Login (@auth): Form Ramping & Compact Langsung Terhubung ke user_id --}}
   <div class="row justify-content-center">
-    <div class="col-12 col-lg-9 mx-auto">
+    <div class="col-12 col-lg-8 mx-auto">
       <div class="reg reg-auth" id="daftar-umkm">
         <div class="reg-head">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">

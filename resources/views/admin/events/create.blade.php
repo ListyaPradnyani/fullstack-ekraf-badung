@@ -1,0 +1,4 @@
+@extends('layouts.app')
+@section('title', 'Tambah Event')
+@section('head')<div class="page-head"><div class="container"><h1>Tambah Event</h1><p class="text-muted mb-0">Buat event baru yang dapat ditampilkan di Agenda Kegiatan.</p></div></div>@endsection
+@section('content')<div class="container"><div class="card"><div class="card-body p-4"><div class="alert alert-success-subtle border-0 small"><i class="bi bi-info-circle me-1"></i> Setelah event disimpan, Anda bisa langsung membuat formulir pendaftaran dari halaman edit event.</div>@include('admin.events._form', ['action' => route('admin.events.store'), 'method' => 'POST'])</div></div></div>@endsection

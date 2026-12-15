@@ -13,17 +13,17 @@ class EventFormController extends Controller
 {
     public function show(EventForm $eventForm)
     {
-        abort_unless($eventForm->isPublished(), 404);
         $eventForm->load('agenda', 'fields');
-        $umkms = $this->eligibleUmkms(request());
+        abort_unless($eventForm->isPublished() && ($eventForm->agenda?->status ?: 'published') === 'published', 404);
+        $umkms = request()->user() ? $this->eligibleUmkms(request()) : collect();
 
         return view('event-forms.show', compact('eventForm', 'umkms'));
     }
 
     public function store(EventSubmissionRequest $request, EventForm $eventForm)
     {
-        abort_unless($eventForm->isPublished(), 404);
         $eventForm->load('agenda', 'fields');
+        abort_unless($eventForm->isPublished() && ($eventForm->agenda?->status ?: 'published') === 'published', 404);
 
         $umkmId = $request->integer('umkm_id');
         if (FormSubmission::where('event_form_id', $eventForm->id)->where('umkm_id', $umkmId)->exists()) {
@@ -63,6 +63,6 @@ class EventFormController extends Controller
 
     private function eligibleUmkms(Request $request)
     {
-        return $request->user()->umkms()->orderBy('nama_brand')->get();
+        return $request->user()->umkms()->approved()->orderBy('nama_brand')->get();
     }
 }

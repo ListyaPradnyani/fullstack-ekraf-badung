@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AgendaSeeder::class,
             LandingContentSeeder::class,
+            MangucitaSeeder::class,
         ]);
 
         // Data Excel kurasi -> status "menunggu kurasi" sampai disetujui admin

@@ -23,6 +23,9 @@
     <a href="{{ route('admin.umkm.index') }}" class="sidebar-link {{ request()->routeIs('admin.umkm.*', 'umkm.*') ? 'active' : '' }}">
       <i class="bi bi-shop"></i><span>Data UMKM</span>
     </a>
+    <a href="{{ route('admin.events.index') }}" class="sidebar-link {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
+      <i class="bi bi-calendar-event"></i><span>Daftar Event</span>
+    </a>
     <a href="{{ route('agenda.index') }}" class="sidebar-link {{ request()->routeIs('agenda.*', 'admin.agenda.*') ? 'active' : '' }}">
       <i class="bi bi-calendar3"></i><span>Kalender Agenda</span>
     </a>
