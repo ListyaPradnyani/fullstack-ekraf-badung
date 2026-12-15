@@ -1,16 +1,37 @@
 @extends('layouts.app')
 @section('title', 'UMKM Saya')
 @section('head')
-<div class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
-  <div><h1>UMKM saya</h1><p class="text-muted mb-0">Data usaha yang kamu daftarkan. Klik “Edit” kapan saja untuk memperbarui.</p></div>
+<div class="page-head">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div><h1>UMKM saya</h1>
+  <p class="text-muted mb-0">Data usaha yang kamu daftarkan. Klik “Edit” kapan saja untuk memperbarui.</p></div>
   <a href="{{ route('umkm.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Daftarkan UMKM</a>
 </div></div>
 @endsection
 @section('content')
 <div class="container">
+  <div class="user-dashboard-intro card mb-4">
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="dashboard-eyebrow"><i class="bi bi-stars"></i> Ruang kerja pelaku usaha</span>
+          <h2 class="user-welcome-title mt-2 mb-2">Halo, {{ auth()->user()->name }} </h2>
+          <p class="text-muted mb-0">Kelola profil usaha, pantau proses kurasi, dan pastikan data UMKM-mu selalu siap tampil di Ekraf Badung.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="user-mini-stats">
+            <div><b>{{ $umkms->count() }}</b><span>Total UMKM</span></div>
+            <div><b>{{ $umkms->where('status', 'approved')->count() }}</b><span>Disetujui</span></div>
+            <div><b>{{ $umkms->where('status', 'pending')->count() }}</b><span>Menunggu</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   @forelse($umkms as $u)
     @php($foto = $u->filesOf('produk')->map->imageUrl()->filter()->first())
-    <div class="card mb-3"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
+    <div class="user-umkm-card card mb-3"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
       @if($foto)<img src="{{ $foto }}" class="thumb" alt="">@else<div class="thumb d-flex align-items-center justify-content-center"><i class="bi bi-image fs-3 text-muted"></i></div>@endif
       <div class="flex-grow-1">
         <h2 class="h5 mb-1">{{ $u->nama_brand }} <span class="st st-{{ $u->status }} ms-1">{{ $u->statusLabel() }}</span></h2>

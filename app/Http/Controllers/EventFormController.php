@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\EventSubmissionRequest;
+use App\Models\EventForm;
+use App\Models\FormSubmission;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class EventFormController extends Controller
+{
+    public function show(EventForm $eventForm)
+    {
+        abort_unless($eventForm->isPublished(), 404);
+        $eventForm->load('agenda', 'fields');
+        $umkms = $this->eligibleUmkms(request());
+
+        return view('event-forms.show', compact('eventForm', 'umkms'));
+    }
+
+    public function store(EventSubmissionRequest $request, EventForm $eventForm)
+    {
+        abort_unless($eventForm->isPublished(), 404);
+        $eventForm->load('agenda', 'fields');
+
+        $umkmId = $request->integer('umkm_id');
+        if (FormSubmission::where('event_form_id', $eventForm->id)->where('umkm_id', $umkmId)->exists()) {
+            throw ValidationException::withMessages(['umkm_id' => 'UMKM ini sudah mengirim jawaban untuk formulir tersebut.']);
+        }
+
+        $submission = DB::transaction(function () use ($request, $eventForm, $umkmId) {
+            $submission = FormSubmission::create([
+                'event_form_id' => $eventForm->id,
+                'agenda_id' => $eventForm->agenda_id,
+                'umkm_id' => $umkmId,
+                'user_id' => $request->user()->id,
+                'submitted_at' => now(),
+            ]);
+
+            foreach ($eventForm->fields as $field) {
+                $value = $request->input('answers.'.$field->field_key);
+                $submission->answers()->create([
+                    'form_field_id' => $field->id,
+                    'value' => is_array($value) ? array_values($value) : ($value === null ? null : [$value]),
+                ]);
+            }
+
+            return $submission;
+        });
+
+        return redirect()->route('event-forms.success', $submission)->with('ok', 'Jawaban formulir berhasil dikirim.');
+    }
+
+    public function success(FormSubmission $submission)
+    {
+        abort_unless($submission->user_id === request()->user()->id, 403);
+        $submission->load('form.agenda', 'umkm');
+
+        return view('event-forms.success', compact('submission'));
+    }
+
+    private function eligibleUmkms(Request $request)
+    {
+        return $request->user()->umkms()->orderBy('nama_brand')->get();
+    }
+}

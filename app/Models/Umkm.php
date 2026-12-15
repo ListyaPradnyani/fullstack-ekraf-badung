@@ -49,6 +49,11 @@ class Umkm extends Model
         return $this->hasMany(UmkmFile::class);
     }
 
+    public function formSubmissions(): HasMany
+    {
+        return $this->hasMany(FormSubmission::class);
+    }
+
     public function scopeApproved(Builder $q): Builder
     {
         return $q->where('status', 'approved');

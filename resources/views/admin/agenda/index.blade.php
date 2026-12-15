@@ -117,6 +117,9 @@
             <td>{{ $a->lokasi ?: '—' }}</td>
             <td>{{ $a->peserta ? \Illuminate\Support\Str::limit($a->peserta, 40) : '—' }}</td>
             <td class="text-end text-nowrap">
+              @if($a->jenis === 'kegiatan')
+                <a href="{{ route('admin.event-forms.create', ['agenda_id' => $a->id]) }}" class="btn btn-xs btn-outline-success" title="Buat formulir event"><i class="bi bi-ui-checks-grid"></i> Form</a>
+              @endif
               <a href="{{ route('agenda.show', $a) }}" class="btn btn-xs btn-outline-secondary" title="Lihat detail"><i class="bi bi-eye"></i> Detail</a>
               <a href="{{ route('agenda.edit', $a) }}" class="btn btn-xs btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i> Edit</a>
               <form method="POST" action="{{ route('agenda.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus agenda {{ addslashes($a->nama) }}?')">

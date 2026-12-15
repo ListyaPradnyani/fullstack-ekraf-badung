@@ -15,10 +15,16 @@
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 @php($useAdminSidebar = auth()->check() && auth()->user()->isAdmin() && ! View::hasSection('no-nav'))
-<body class="{{ $useAdminSidebar ? 'has-admin-sidebar' : '' }}">
-  @if($useAdminSidebar)
-    <div class="admin-shell" id="adminShell">
-      @include('partials.admin-sidebar')
+@php($useUserSidebar = auth()->check() && ! auth()->user()->isAdmin() && ! View::hasSection('no-nav'))
+@php($useDashboardSidebar = $useAdminSidebar || $useUserSidebar)
+<body class="{{ $useDashboardSidebar ? 'has-admin-sidebar has-dashboard-sidebar' : '' }}">
+  @if($useDashboardSidebar)
+    <div class="admin-shell {{ $useUserSidebar ? 'user-shell' : '' }}" id="adminShell">
+      @if($useAdminSidebar)
+        @include('partials.admin-sidebar')
+      @else
+        @include('partials.user-sidebar')
+      @endif
 
       <div class="admin-main">
         {{-- Topbar ringkas bergaya landing page dengan tombol hamburger di desktop & mobile --}}
@@ -27,18 +33,18 @@
             <button type="button" class="admin-hamburger-btn" id="adminSidebarToggle" aria-label="Buka atau tutup sidebar" aria-expanded="true" title="Tampilkan / Sembunyikan Sidebar">
               <i class="bi bi-list"></i>
             </button>
-            <div class="admin-topbar-title text-truncate">@yield('title', 'Dashboard Admin')</div>
+            <div class="admin-topbar-title text-truncate">@yield('title', $useAdminSidebar ? 'Dashboard Admin' : 'Dashboard')</div>
           </div>
           <div class="admin-topbar-actions">
             <div class="admin-search d-none d-md-flex">
-              <i class="bi bi-search"></i><span>Cari di panel admin</span>
+              <i class="bi bi-search"></i><span>{{ $useAdminSidebar ? 'Cari di panel admin' : 'Cari di dashboard' }}</span>
             </div>
             <a href="{{ route('home') }}" class="admin-topbar-icon d-none d-sm-grid" aria-label="Buka landing page" title="Landing Page">
               <i class="bi bi-globe2"></i>
             </a>
             <div class="admin-topbar-user">
               <span class="admin-topbar-avatar"><i class="bi bi-person-fill"></i></span>
-              <span class="d-none d-md-block"><b>{{ auth()->user()->name }}</b><small>Administrator</small></span>
+              <span class="d-none d-md-block"><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->roleLabel() }}</small></span>
             </div>
           </div>
         </header>
@@ -97,7 +103,7 @@
   @endif
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  @if($useAdminSidebar)
+  @if($useDashboardSidebar)
   <script>
     (function () {
       const shell = document.getElementById('adminShell');

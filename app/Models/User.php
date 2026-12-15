@@ -73,4 +73,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Agenda::class);
     }
+
+    public function eventForms(): HasMany
+    {
+        return $this->hasMany(EventForm::class, 'created_by');
+    }
+
+    public function formSubmissions(): HasMany
+    {
+        return $this->hasMany(FormSubmission::class);
+    }
 }
