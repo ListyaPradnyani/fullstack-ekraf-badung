@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\EventFormController;
+use App\Http\Controllers\Admin\EventFormController as AdminEventFormController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
@@ -24,6 +26,20 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('admin')->prefix('admin/event-forms')->name('admin.event-forms.')->group(function () {
+        Route::get('/', [AdminEventFormController::class, 'index'])->name('index');
+        Route::get('/create', [AdminEventFormController::class, 'create'])->name('create');
+        Route::post('/', [AdminEventFormController::class, 'store'])->name('store');
+        Route::get('/{eventForm}', [AdminEventFormController::class, 'show'])->name('show');
+        Route::get('/{eventForm}/edit', [AdminEventFormController::class, 'edit'])->name('edit');
+        Route::put('/{eventForm}', [AdminEventFormController::class, 'update'])->name('update');
+        Route::delete('/{eventForm}', [AdminEventFormController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::get('/event-forms/{eventForm}', [EventFormController::class, 'show'])->name('event-forms.show');
+    Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->name('event-forms.store');
+    Route::get('/event-submissions/{submission}/success', [EventFormController::class, 'success'])->name('event-forms.success');
 
     Route::get('/dashboard', fn () => redirect()->route(auth()->user()->homeRouteName()))
         ->name('dashboard');

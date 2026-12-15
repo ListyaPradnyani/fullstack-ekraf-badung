@@ -30,14 +30,16 @@
     ? D.event.map((e, i) => {
         const t = parseISO(e.date);
         const meta = [`<p><i class="bi bi-geo-alt-fill"></i> ${esc(e.loc)}</p>`, e.time ? `<p><i class="bi bi-clock"></i> ${esc(e.time)}</p>` : ""].join("");
-        return `<a class="e-card reveal" ${delay(i)} href="#calendar" data-date="${esc(e.date)}" aria-label="${esc(e.name)}, ${t.d} ${MONTHS[t.m]}">
+         const formLinks = (e.forms || []).map(f => `<a class="btn btn-sm btn-forest mt-2" href="${esc(f.url)}" onclick="event.stopPropagation()"><i class="bi bi-ui-checks-grid"></i> ${esc(f.title)}</a>`).join("");
+        return `<article class="e-card reveal" ${delay(i)} data-date="${esc(e.date)}" aria-label="${esc(e.name)}, ${t.d} ${MONTHS[t.m]}">
           <div class="e-thumb">${photo(e.img, "arch", i, e.name)}<div class="date-badge"><b>${String(t.d).padStart(2, "0")}</b><small>${MONTHS_SHORT[t.m]}</small></div></div>
-          <div class="e-body"><span class="tag">Agenda Resmi</span><h3>${esc(e.name)}</h3>${meta}</div>
-          <span class="e-go" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span></a>`;
+          <div class="e-body"><span class="tag">Agenda Resmi</span><h3>${esc(e.name)}</h3>${meta}${formLinks}</div>
+          <a class="e-go" href="#calendar" aria-label="Lihat kalender ${esc(e.name)}"><i class="bi bi-arrow-up-right"></i></a></article>`;
       }).join("")
     : `<p class="empty text-center w-100 py-4">Belum ada agenda kegiatan mendatang yang dijadwalkan.</p>`;
 
   $("#event-grid").addEventListener("click", e => {
+    if (e.target.closest('a[href]')) return;
     const card = e.target.closest(".e-card[data-date]");
     if (!card) return;
     const dateStr = card.dataset.date;

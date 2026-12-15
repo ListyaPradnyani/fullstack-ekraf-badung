@@ -19,7 +19,8 @@ class LandingController extends Controller
         }
 
         $canSeeCalendar = Auth::check() && Auth::user()->canManageAgenda();
-        $allAgendas = Agenda::orderBy('tanggal')->orderBy('jam')->get();
+        $allAgendas = Agenda::with(['eventForms' => fn ($q) => $q->where('status', 'published')->orderBy('title')])
+            ->orderBy('tanggal')->orderBy('jam')->get();
 
         // Pilihan gambar representatif untuk kartu kegiatan publik di landing page
         $eventImages = [
@@ -49,6 +50,11 @@ class LandingController extends Controller
                     'loc' => $agenda->lokasi ?: 'Kabupaten Badung',
                     'time' => $agenda->jam ?: '',
                     'img' => asset($img),
+                    'forms' => $agenda->eventForms->map(fn ($form) => [
+                        'id' => $form->id,
+                        'title' => $form->title,
+                        'url' => route('event-forms.show', $form),
+                    ])->values()->all(),
                 ];
             })->all();
         } else {
@@ -63,7 +69,13 @@ class LandingController extends Controller
             'program' => $withImg($c['program']),
             'event' => $landingEvents,
             // Kalender agenda internal hanya dikirim jika user sudah login sebagai sekretaris/tim/admin
-            'kalender' => $canSeeCalendar ? $allAgendas->map->toLanding()->values()->all() : [],
+            'kalender' => $canSeeCalendar ? $allAgendas->map(fn ($agenda) => $agenda->toLanding() + [
+                'forms' => $agenda->eventForms->map(fn ($form) => [
+                    'id' => $form->id,
+                    'title' => $form->title,
+                    'url' => route('event-forms.show', $form),
+                ])->values()->all(),
+            ])->values()->all() : [],
             'canSeeCalendar' => $canSeeCalendar,
             'struktur' => $withImg($c['struktur']),
         ];
