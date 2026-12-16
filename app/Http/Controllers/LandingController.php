@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agenda;
+use App\Models\Article;
 use App\Models\LandingSection;
 use App\Models\Umkm;
 use App\Support\LandingContentDefaults;
@@ -128,7 +129,11 @@ class LandingController extends Controller
             ],
         ];
 
-        return view('landing', compact('data'));
+        $latestArticles = Schema::hasTable('articles')
+            ? Article::published()->lifo()->take(3)->get()
+            : collect();
+
+        return view('landing', compact('data', 'latestArticles'));
     }
 
     private function imageUrl(?string $path): ?string

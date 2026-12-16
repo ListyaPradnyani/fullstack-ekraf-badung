@@ -8,6 +8,8 @@
       <p class="text-muted mb-0">Ringkasan kurasi UMKM Directory, kalender internal, dan manajemen pengguna.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+      <a href="{{ route('admin.articles.create') }}" class="btn btn-outline-primary"><i class="bi bi-newspaper"></i> Tambah Artikel</a>
+      <a href="{{ route('admin.articles.index') }}" class="btn btn-outline-secondary"><i class="bi bi-journal-text"></i> Kelola Artikel</a>
       <a href="{{ route('admin.users.create') }}" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
       <a href="{{ route('agenda.index') }}" class="btn btn-primary"><i class="bi bi-calendar3"></i> Kalender Agenda</a>
     </div>

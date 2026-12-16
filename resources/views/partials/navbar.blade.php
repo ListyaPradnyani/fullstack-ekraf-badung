@@ -50,6 +50,10 @@
         @endauth
       </div> -->
 
+      <div class="nav-item" data-menu="artikel">
+        <a class="nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}" href="{{ route('articles.index') }}">Artikel</a>
+      </div>
+
       <div class="nav-cta">
         @auth
           <a class="btn btn-forest nav-login" href="{{ route('dashboard') }}">

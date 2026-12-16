@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,100;1,9..144,400..700,100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=5">
 </head>
 <body>
   <div class="progress" id="progress" aria-hidden="true"></div>
@@ -41,7 +41,7 @@
           <p class="lead">{{ $data['cms']['hero']['content'] }}</p>
           <div class="hero-actions">
             <a href="#umkm" class="btn btn-forest">Jelajahi UMKM</a>
-            <a href="#calendar" class="btn btn-ghost">Lihat kalender</a>
+            <a href="#event" class="btn btn-ghost">Lihat agenda</a>
           </div>
           <ul class="hero-stats">
             <li><b data-count="17">17</b> subsektor</li>
@@ -253,6 +253,63 @@
       </div>
     </section>
 
+    @if(isset($latestArticles) && $latestArticles->isNotEmpty())
+    <section id="artikel-terbaru" class="py-5" style="background: #f8f9f6;">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Artikel &amp; Berita Terbaru</h2>
+          <p>Kabar terkini seputar ekonomi kreatif di Kabupaten Badung.</p>
+        </div>
+
+        <div class="row g-4 mt-1">
+          @foreach($latestArticles as $index => $article)
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                <div style="aspect-ratio: 16/10; background: #e9efe9; position: relative; overflow: hidden;">
+                  @if($article->imageUrl())
+                    <img src="{{ $article->imageUrl() }}" alt="{{ $article->title }}" class="w-100 h-100 object-fit-cover" loading="lazy">
+                  @else
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-success opacity-25 fs-1">
+                      <i class="bi bi-newspaper"></i>
+                    </div>
+                  @endif
+                  @if($index === 0)
+                    <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 start-0 m-3 px-2 py-1">
+                      <i class="bi bi-stars me-1"></i>Terbaru
+                    </span>
+                  @endif
+                </div>
+                <div class="card-body p-4 d-flex flex-column">
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <span class="badge rounded-pill px-2 py-1" style="background: rgba(31,77,54,.1); color: #1f4d36;">
+                      {{ $article->category ?: 'Berita' }}
+                    </span>
+                    <small class="text-muted">
+                      {{ optional($article->published_at ?? $article->created_at)->translatedFormat('d M Y') }}
+                    </small>
+                  </div>
+                  <h3 class="h6 fw-bold mb-2">{{ $article->title }}</h3>
+                  <p class="text-muted small mb-3 flex-grow-1">{{ $article->summary(110) }}</p>
+                  <div class="pt-2 border-top d-flex align-items-center justify-content-end">
+                    <a href="{{ route('articles.show', $article) }}" class="btn btn-sm btn-forest">
+                      Detail <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          @endforeach
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="{{ route('articles.index') }}" class="btn btn-forest">
+            Lihat Semua Artikel <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+    @endif
+
   </main>
 
   @include('partials.footer')
@@ -284,7 +341,7 @@
 
   <script>window.EKRAF_DATA = @json($data);</script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{{ asset('js/main.js') }}"></script>
+  <script src="{{ asset('js/main.js') }}?v=4"></script>
   <script src="{{ asset('js/register.js') }}"></script>
 </body>
 </html>

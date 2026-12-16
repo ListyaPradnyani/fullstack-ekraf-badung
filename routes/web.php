@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\EventFormController;
 use App\Http\Controllers\Admin\EventFormController as AdminEventFormController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
@@ -15,6 +17,10 @@ use App\Http\Controllers\UmkmController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
+
+// Halaman Artikel & Berita Publik (LIFO + Pagination)
+Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/artikel/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
 
 // Form pendaftaran UMKM di landing page
 Route::post('/umkm/daftar', [PublicUmkmController::class, 'store'])->middleware('throttle:20,1')->name('umkm.daftar');
@@ -84,6 +90,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}', [AdminUserController::class, 'updateRole'])->name('users.role');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        // CRUD Artikel & Berita
+        Route::resource('articles', AdminArticleController::class)->except(['show']);
 
         // CMS konten landing page
         Route::prefix('landing')->name('landing.')->group(function () {

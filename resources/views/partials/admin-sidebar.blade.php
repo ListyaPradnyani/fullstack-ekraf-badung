@@ -38,6 +38,9 @@
     <a href="{{ route('admin.event-forms.index') }}" class="sidebar-link {{ request()->routeIs('admin.event-forms.*') ? 'active' : '' }}">
       <i class="bi bi-ui-checks-grid"></i><span>Formulir Event</span>
     </a>
+    <a href="{{ route('admin.articles.index') }}" class="sidebar-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
+      <i class="bi bi-newspaper"></i><span>Artikel &amp; Berita</span>
+    </a>
 
     <div class="sidebar-section-label sidebar-section-spaced">Portal Publik</div>
     <a href="{{ route('home') }}" class="sidebar-landing-btn">
