@@ -51,9 +51,11 @@
         </div>
 
         <div class="col-md-6">
-          <label for="published_at" class="form-label fw-semibold">Tanggal Publish</label>
-          <input type="datetime-local" id="published_at" name="published_at" value="{{ old('published_at', now()->format('Y-m-d\TH:i')) }}" class="form-control @error('published_at') is-invalid @enderror">
-          @error('published_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          <label class="form-label fw-semibold">Waktu Publish</label>
+          <div class="form-control bg-light text-muted" readonly>
+            <i class="bi bi-clock me-1"></i> Terisi otomatis saat status dipublikasikan
+          </div>
+          <div class="form-text">Tanggal & jam terbit mengikuti waktu server realtime saat tombol simpan/publish ditekan.</div>
         </div>
 
         <div class="col-12">

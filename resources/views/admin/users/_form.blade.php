@@ -39,13 +39,11 @@
   <div class="col-12"><hr class="my-1"></div>
 
   <div class="col-md-6">
-    <label for="password" class="form-label {{ $user->exists ? '' : 'req' }}">
-      Password @if($user->exists)<small class="text-muted fw-normal">(kosongkan jika tidak diubah)</small>@endif
-    </label>
+    <label for="password" class="form-label req">Password</label>
     <div class="pwd-input-wrap">
       <input id="password" type="password" name="password"
              class="form-control has-pwd-toggle @error('password') is-invalid @enderror"
-             placeholder="Minimal 8 karakter" {{ $user->exists ? '' : 'required' }} autocomplete="new-password">
+             placeholder="Minimal 8 karakter" required autocomplete="new-password">
       <button type="button" class="pwd-toggle-btn" data-pwd-toggle="password" aria-label="Lihat password" tabindex="-1">
         <i class="bi bi-eye"></i>
       </button>
@@ -54,10 +52,10 @@
   </div>
 
   <div class="col-md-6">
-    <label for="password_confirmation" class="form-label {{ $user->exists ? '' : 'req' }}">Konfirmasi Password</label>
+    <label for="password_confirmation" class="form-label req">Konfirmasi Password</label>
     <div class="pwd-input-wrap">
       <input id="password_confirmation" type="password" name="password_confirmation"
-             class="form-control has-pwd-toggle" placeholder="Ulangi password" {{ $user->exists ? '' : 'required' }} autocomplete="new-password">
+             class="form-control has-pwd-toggle" placeholder="Ulangi password" required autocomplete="new-password">
       <button type="button" class="pwd-toggle-btn" data-pwd-toggle="password_confirmation" aria-label="Lihat konfirmasi password" tabindex="-1">
         <i class="bi bi-eye"></i>
       </button>

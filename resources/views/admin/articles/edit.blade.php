@@ -61,9 +61,11 @@
         </div>
 
         <div class="col-md-6">
-          <label for="published_at" class="form-label fw-semibold">Tanggal Publish</label>
-          <input type="datetime-local" id="published_at" name="published_at" value="{{ old('published_at', optional($article->published_at ?? $article->created_at)->format('Y-m-d\TH:i')) }}" class="form-control @error('published_at') is-invalid @enderror">
-          @error('published_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          <label class="form-label fw-semibold">Waktu Publish</label>
+          <div class="form-control bg-light text-muted">
+            <i class="bi bi-clock me-1"></i> {{ $article->published_at ? $article->published_at->translatedFormat('d M Y, H:i') . ' WITA' : 'Belum dipublikasikan' }}
+          </div>
+          <div class="form-text">Terisi otomatis saat status artikel diubah menjadi dipublikasikan.</div>
         </div>
 
         <div class="col-12">

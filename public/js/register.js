@@ -145,7 +145,33 @@
     }
   });
 
-  // Multi-step wizard pada form landing page
+  // Sinkronisasi otomatis Jam Operasional
+  const syncJamBuka = () => {
+    const f1 = document.getElementById("jam_buka_hari_1") || document.getElementById("u_jam_buka_hari_1");
+    const f2 = document.getElementById("jam_buka_hari_2") || document.getElementById("u_jam_buka_hari_2");
+    const t1 = document.getElementById("jam_buka_waktu_1") || document.getElementById("u_jam_buka_waktu_1");
+    const t2 = document.getElementById("jam_buka_waktu_2") || document.getElementById("u_jam_buka_waktu_2");
+    const target = document.getElementById("r-jam_buka") || document.getElementById("jam_buka");
+
+    if (f1 && f2 && t1 && t2 && target) {
+      const h1 = f1.value;
+      const h2 = f2.value;
+      const w1 = t1.value;
+      const w2 = t2.value;
+      if (h1 === "Setiap Hari") {
+        target.value = `Setiap Hari, ${w1} – ${w2} WITA`;
+      } else {
+        target.value = `${h1} – ${h2}, ${w1} – ${w2} WITA`;
+      }
+    }
+  };
+
+  ["jam_buka_hari_1", "jam_buka_hari_2", "jam_buka_waktu_1", "jam_buka_waktu_2",
+   "u_jam_buka_hari_1", "u_jam_buka_hari_2", "u_jam_buka_waktu_1", "u_jam_buka_waktu_2"].forEach(id => {
+    document.getElementById(id)?.addEventListener("change", syncJamBuka);
+    document.getElementById(id)?.addEventListener("input", syncJamBuka);
+  });
+  syncJamBuka();
   const wizPanels = [...form.querySelectorAll("[data-wiz-step]")];
   const wizTabs = [...form.querySelectorAll("[data-wiz-tab]")];
   const wizPrev = form.querySelector("[data-wiz-prev]");

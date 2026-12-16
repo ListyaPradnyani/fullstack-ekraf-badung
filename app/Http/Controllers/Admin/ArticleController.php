@@ -53,7 +53,6 @@ class ArticleController extends Controller
             'content' => ['required', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_published' => ['nullable', 'boolean'],
-            'published_at' => ['nullable', 'date'],
         ]);
 
         $imagePath = null;
@@ -72,7 +71,7 @@ class ArticleController extends Controller
             'content' => $validated['content'],
             'image_path' => $imagePath,
             'is_published' => $isPublished,
-            'published_at' => $validated['published_at'] ?? ($isPublished ? now() : null),
+            'published_at' => $isPublished ? now() : null,
         ]);
 
         return redirect()
@@ -97,7 +96,6 @@ class ArticleController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],
             'is_published' => ['nullable', 'boolean'],
-            'published_at' => ['nullable', 'date'],
         ]);
 
         $imagePath = $article->image_path;
@@ -115,6 +113,15 @@ class ArticleController extends Controller
         }
 
         $isPublished = $request->boolean('is_published');
+        $wasPublished = (bool) $article->is_published;
+
+        $publishedAt = $article->published_at;
+        if ($isPublished && !$wasPublished) {
+            $publishedAt = now();
+        } elseif (!$isPublished) {
+            $publishedAt = null;
+        }
+
         $slug = $article->title !== $validated['title']
             ? $this->generateUniqueSlug($validated['title'], $article->id)
             : $article->slug;
@@ -127,7 +134,7 @@ class ArticleController extends Controller
             'content' => $validated['content'],
             'image_path' => $imagePath,
             'is_published' => $isPublished,
-            'published_at' => $validated['published_at'] ?? $article->published_at ?? ($isPublished ? now() : null),
+            'published_at' => $publishedAt,
         ]);
 
         return redirect()

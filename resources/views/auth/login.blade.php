@@ -175,7 +175,10 @@
 
             <!-- Input Password (Pill Shape with Lock & Eye Toggle) -->
             <div class="auth-field-group">
-              <label for="password" class="auth-field-label">Password</label>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="password" class="auth-field-label mb-0">Password</label>
+                <a href="{{ route('password.request') }}" class="small text-decoration-none" style="color: #1F7A52; font-weight: 600;">Lupa Password?</a>
+              </div>
               <div class="auth-input-pill-wrap">
                 <span class="input-icon"><i class="bi bi-lock"></i></span>
                 <input id="password" 

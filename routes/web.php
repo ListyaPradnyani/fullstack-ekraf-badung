@@ -30,12 +30,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:10,1');
+
+    Route::get('/lupa-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/lupa-password', [AuthController::class, 'lookupAccount'])->middleware('throttle:5,1')->name('password.lookup');
+    Route::get('/atur-password-baru', [AuthController::class, 'showResetForm'])->name('password.reset.form');
+    Route::post('/atur-password-baru', [AuthController::class, 'resetPasswordStore'])->middleware('throttle:5,1')->name('password.reset.store');
 });
 
 Route::get('/event-forms/{eventForm}', [EventFormController::class, 'show'])->name('event-forms.show');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profil', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
 
     Route::middleware('admin')->prefix('admin/events')->name('admin.events.')->group(function () {
         Route::get('/', [AdminEventController::class, 'index'])->name('index');

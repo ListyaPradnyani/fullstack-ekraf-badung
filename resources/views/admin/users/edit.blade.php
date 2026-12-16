@@ -20,7 +20,7 @@
 @section('content')
 <div class="container" style="max-width: 860px">
   <div class="card"><div class="card-body p-4">
-    @include('admin.users._form', ['action' => route('admin.users.update', $user), 'method' => 'PUT'])
+    @include('admin.users._form-edit', ['action' => route('admin.users.update', $user), 'method' => 'PUT'])
   </div></div>
 </div>
 @endsection

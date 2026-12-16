@@ -17,7 +17,7 @@
 @section('content')
 <div class="container" style="max-width: 860px">
   <div class="card"><div class="card-body p-4">
-    @include('admin.users._form', ['action' => route('admin.users.store'), 'method' => 'POST'])
+    @include('admin.users._form-create')
   </div></div>
 </div>
 @endsection

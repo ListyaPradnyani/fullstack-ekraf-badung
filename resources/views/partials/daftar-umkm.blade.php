@@ -187,10 +187,40 @@
                 <input id="r-no_wa" name="no_wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" value="{{ old('no_wa') }}" required autocomplete="tel" class="form-control-sm @error('no_wa') bad @enderror" style="min-height: 36px; font-size: 0.85rem;">
                 @error('no_wa')<small class="err">{{ $message }}</small>@enderror
               </div>
-              <div class="col-12 col-md-6 f">
-                <label for="r-jam_buka" class="small fw-semibold mb-1">Jam operasional <em>(opsional)</em></label>
-                <input id="r-jam_buka" name="jam_buka" placeholder="Contoh: 08.00 – 21.00 WITA" value="{{ old('jam_buka') }}" class="form-control-sm" style="min-height: 36px; font-size: 0.85rem;">
-              </div>
+          <div class="row g-2">
+            <div class="col-6 col-sm-3">
+              <label for="jam_buka_hari_1" class="small fw-semibold mb-1">Hari Mulai</label>
+              <select id="jam_buka_hari_1" class="form-select-sm w-100" style="min-height: 36px; font-size: 0.85rem;">
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Sabtu">Sabtu</option>
+                <option value="Minggu">Minggu</option>
+                <option value="Setiap Hari">Setiap Hari</option>
+              </select>
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="jam_buka_hari_2" class="small fw-semibold mb-1">Hari Selesai</label>
+              <select id="jam_buka_hari_2" class="form-select-sm w-100" style="min-height: 36px; font-size: 0.85rem;">
+                <option value="Sabtu">Sabtu</option>
+                <option value="Minggu">Minggu</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Senin">Senin</option>
+              </select>
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="jam_buka_waktu_1" class="small fw-semibold mb-1">Jam Buka</label>
+              <input type="time" id="jam_buka_waktu_1" value="09:00" class="form-control-sm w-100" style="min-height: 36px; font-size: 0.85rem;">
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="jam_buka_waktu_2" class="small fw-semibold mb-1">Jam Tutup</label>
+              <input type="time" id="jam_buka_waktu_2" value="17:00" class="form-control-sm w-100" style="min-height: 36px; font-size: 0.85rem;">
+            </div>
+          </div>
+          <input type="hidden" id="r-jam_buka" name="jam_buka" value="{{ old('jam_buka') }}">
+          <div class="form-text mt-1" style="font-size: 0.78rem;">Format jam operasional akan terisi otomatis berdasarkan pilihan di atas.</div>
               <div class="col-12 f">
                 <label for="r-alamat" class="small fw-semibold mb-1">Alamat usaha <i>*</i></label>
                 <textarea id="r-alamat" name="alamat" rows="2" required class="form-control-sm @error('alamat') bad @enderror" style="font-size: 0.85rem;">{{ old('alamat') }}</textarea>

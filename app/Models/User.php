@@ -20,7 +20,7 @@ class User extends Authenticatable
 
     public const INTERNAL_ROLES = ['admin', 'sekretaris', 'tim'];
 
-    protected $fillable = ['name', 'email', 'password', 'role'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'avatar'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -82,5 +82,13 @@ class User extends Authenticatable
     public function formSubmissions(): HasMany
     {
         return $this->hasMany(FormSubmission::class);
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if ($this->avatar && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->avatar)) {
+            return asset('storage/' . $this->avatar);
+        }
+        return null;
     }
 }

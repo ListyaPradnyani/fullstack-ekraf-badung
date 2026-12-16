@@ -91,11 +91,40 @@
             <input id="no_wa" name="no_wa" inputmode="tel" placeholder="08xxxxxxxxxx" value="{{ $v('no_wa') }}" class="form-control @error('no_wa') is-invalid @enderror" required>
             @error('no_wa')<div class="invalid-feedback">{{ $message }}</div>@enderror
           </div>
-          <div class="col-md-6">
-            <label for="jam_buka" class="form-label">Jam buka <small class="text-muted fw-normal">(opsional)</small></label>
-            <input id="jam_buka" name="jam_buka" placeholder="Senin – Sabtu, 09.00 – 17.00 WITA" value="{{ $v('jam_buka') }}" class="form-control @error('jam_buka') is-invalid @enderror">
-            @error('jam_buka')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          <div class="row g-2">
+            <div class="col-6 col-sm-3">
+              <label for="u_jam_buka_hari_1" class="form-label">Hari Mulai</label>
+              <select id="u_jam_buka_hari_1" class="form-select">
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Sabtu">Sabtu</option>
+                <option value="Minggu">Minggu</option>
+                <option value="Setiap Hari">Setiap Hari</option>
+              </select>
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="u_jam_buka_hari_2" class="form-label">Hari Selesai</label>
+              <select id="u_jam_buka_hari_2" class="form-select">
+                <option value="Sabtu">Sabtu</option>
+                <option value="Minggu">Minggu</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Senin">Senin</option>
+              </select>
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="u_jam_buka_waktu_1" class="form-label">Jam Buka</label>
+              <input type="time" id="u_jam_buka_waktu_1" value="09:00" class="form-control">
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="u_jam_buka_waktu_2" class="form-label">Jam Tutup</label>
+              <input type="time" id="u_jam_buka_waktu_2" value="17:00" class="form-control">
+            </div>
           </div>
+          <input type="hidden" id="jam_buka" name="jam_buka" value="{{ $v('jam_buka') }}">
+          <div class="form-text mt-1">Format jam operasional akan terisi otomatis berdasarkan pilihan di atas.</div>
           <div class="col-12">
             <label for="alamat" class="form-label req">Alamat usaha</label>
             <textarea id="alamat" name="alamat" rows="2" class="form-control @error('alamat') is-invalid @enderror" required>{{ $v('alamat') }}</textarea>

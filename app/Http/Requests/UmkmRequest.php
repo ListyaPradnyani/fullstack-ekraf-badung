@@ -20,7 +20,17 @@ class UmkmRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['tampilkan_kontak' => $this->boolean('tampilkan_kontak')]);
+        $noWa = preg_replace('/[^0-9+]/', '', trim((string) $this->input('no_wa')));
+        if (str_starts_with($noWa, '0')) {
+            $noWa = '+62' . substr($noWa, 1);
+        } elseif (str_starts_with($noWa, '8')) {
+            $noWa = '+628' . substr($noWa, 1);
+        }
+
+        $this->merge([
+            'tampilkan_kontak' => $this->boolean('tampilkan_kontak'),
+            'no_wa' => $noWa !== '' ? $noWa : $this->input('no_wa'),
+        ]);
     }
 
     public function rules(): array
