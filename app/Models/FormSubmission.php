@@ -8,11 +8,38 @@ use Illuminate\Database\Eloquent\Model;
 
 class FormSubmission extends Model
 {
-    protected $fillable = ['event_form_id', 'agenda_id', 'umkm_id', 'user_id', 'submitted_at'];
+    public const STATUSES = [
+        'pending' => 'Menunggu Review',
+        'approved' => 'Disetujui',
+        'rejected' => 'Ditolak',
+    ];
+
+    protected $fillable = [
+        'event_form_id', 'agenda_id', 'umkm_id', 'user_id', 
+        'submitted_at', 'status', 'rejection_reason', 'reviewed_by', 'reviewed_at'
+    ];
 
     protected function casts(): array
     {
-        return ['submitted_at' => 'datetime'];
+        return [
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status', 'approved');
+    }
+
+    public function scopeRejected($query)
+    {
+        return $query->where('status', 'rejected');
     }
 
     public function form(): BelongsTo
@@ -33,6 +60,11 @@ class FormSubmission extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function answers(): HasMany

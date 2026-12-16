@@ -71,6 +71,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/umkm', [AdminController::class, 'umkm'])->name('umkm.index');
         Route::get('/umkm/export', [AdminController::class, 'export'])->name('umkm.export');
         Route::post('/umkm/bulk', [AdminController::class, 'bulk'])->name('umkm.bulk');
+        Route::patch('/umkm/{umkm}/approve', [AdminController::class, 'approve'])->name('umkm.approve');
+        Route::patch('/umkm/{umkm}/reject', [AdminController::class, 'reject'])->name('umkm.reject');
+
+        // Pengajuan Peserta Event oleh Admin
+        Route::get('/event-submissions', [App\Http\Controllers\Admin\EventSubmissionController::class, 'index'])->name('event-submissions.index');
+        Route::get('/event-submissions/{submission}', [App\Http\Controllers\Admin\EventSubmissionController::class, 'show'])->name('event-submissions.show');
+        Route::patch('/event-submissions/{submission}/approve', [App\Http\Controllers\Admin\EventSubmissionController::class, 'approve'])->name('event-submissions.approve');
+        Route::patch('/event-submissions/{submission}/reject', [App\Http\Controllers\Admin\EventSubmissionController::class, 'reject'])->name('event-submissions.reject');
 
         // Redirect rute agenda lama agar tetap kompatibel
         Route::get('/agenda', fn () => redirect()->route('agenda.index'))->name('agenda.index');

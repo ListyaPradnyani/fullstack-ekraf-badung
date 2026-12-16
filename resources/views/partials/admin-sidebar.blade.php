@@ -26,22 +26,25 @@
     <a href="{{ route('admin.events.index') }}" class="sidebar-link {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
       <i class="bi bi-calendar-event"></i><span>Daftar Event</span>
     </a>
+    <a href="{{ route('admin.event-forms.index') }}" class="sidebar-link {{ request()->routeIs('admin.event-forms.*') ? 'active' : '' }}">
+      <i class="bi bi-ui-checks-grid"></i><span>Formulir Event</span>
+    </a>
+    <a href="{{ route('admin.event-submissions.index') }}" class="sidebar-link {{ request()->routeIs('admin.event-submissions.*') ? 'active' : '' }}">
+      <i class="bi bi-clipboard-check"></i><span>Pengajuan Peserta</span>
+    </a>
     <a href="{{ route('agenda.index') }}" class="sidebar-link {{ request()->routeIs('agenda.*', 'admin.agenda.*') ? 'active' : '' }}">
       <i class="bi bi-calendar3"></i><span>Kalender Agenda</span>
-    </a>
-    <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-      <i class="bi bi-people"></i><span>Pengguna</span>
     </a>
     <a href="{{ route('admin.landing.index') }}" class="sidebar-link {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
       <i class="bi bi-window-stack"></i><span>Konten Landing</span>
     </a>
-    <a href="{{ route('admin.event-forms.index') }}" class="sidebar-link {{ request()->routeIs('admin.event-forms.*') ? 'active' : '' }}">
-      <i class="bi bi-ui-checks-grid"></i><span>Formulir Event</span>
+    <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
+      <i class="bi bi-people"></i><span>Pengguna</span>
     </a>
 
     <div class="sidebar-section-label sidebar-section-spaced">Portal Publik</div>
-    <a href="{{ route('home') }}" class="sidebar-landing-btn">
-      <i class="bi bi-globe2"></i><span>Landing Page</span>
+    <a href="{{ route('home') }}" class="sidebar-link" target="_blank" rel="noopener">
+      <i class="bi bi-globe2"></i><span>Lihat Landing Page</span>
       <i class="bi bi-box-arrow-up-right ms-auto small"></i>
     </a>
   </nav>

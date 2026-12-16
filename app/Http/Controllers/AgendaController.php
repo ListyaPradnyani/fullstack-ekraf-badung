@@ -106,9 +106,19 @@ class AgendaController extends Controller
 
     public function show(Agenda $agenda)
     {
-        $agenda->load('user');
+        $agenda->load('user', 'eventForms.submissions.umkm.files');
 
-        return view('admin.agenda.show', compact('agenda'));
+        // Tarik pengajuan peserta yang disetujui (approved) yang tertaut ke agenda ini
+        $approvedSubmissions = \App\Models\FormSubmission::with(['umkm.files', 'form.agenda'])
+            ->where('status', 'approved')
+            ->where(function ($query) use ($agenda) {
+                $query->where('agenda_id', $agenda->id)
+                      ->orWhereHas('form.agenda', fn ($q) => $q->where('id', $agenda->id));
+            })
+            ->latest('reviewed_at')
+            ->get();
+
+        return view('admin.agenda.show', compact('agenda', 'approvedSubmissions'));
     }
 
     public function edit(Agenda $agenda)

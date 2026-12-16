@@ -36,6 +36,22 @@
       </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+      @if($admin)
+        @if($umkm->status !== 'approved')
+          <form method="POST" action="{{ route('admin.umkm.approve', $umkm) }}" class="d-inline">
+            @csrf @method('PATCH')
+            <button type="submit" class="btn btn-success" onclick="return confirm('Setujui dan publish UMKM ini?')">
+              <i class="bi bi-check-lg me-1"></i> Setujui / Publish
+            </button>
+          </form>
+        @endif
+        @if($umkm->status !== 'rejected')
+          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectDetailModal">
+            <i class="bi bi-x-lg me-1"></i> Tolak UMKM...
+          </button>
+        @endif
+      @endif
+
       <a href="{{ $admin ? route('admin.umkm.index') : route('umkm.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left"></i> Kembali
       </a>
@@ -297,4 +313,31 @@
     </div>
   </div>
 </div>
+
+@if($admin)
+  {{-- Modal Tolak UMKM dari Halaman Detail --}}
+  <div class="modal fade" id="rejectDetailModal" tabindex="-1" aria-labelledby="rejectDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form action="{{ route('admin.umkm.reject', $umkm) }}" method="POST" class="modal-content border-0 shadow rounded-4">
+        @csrf
+        @method('PATCH')
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-danger" id="rejectDetailModalLabel"><i class="bi bi-x-circle me-1"></i> Tolak UMKM "{{ $umkm->nama_brand }}"</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="catatan_admin_detail" class="form-label fw-semibold">Alasan Penolakan <span class="text-danger">*</span></label>
+            <textarea name="catatan_admin" id="catatan_admin_detail" rows="4" class="form-control" placeholder="Tuliskan alasan mengapa UMKM ini ditolak..." required></textarea>
+            <div class="form-text">Alasan penolakan ini wajib diisi dan akan ditampilkan pada dashboard pelaku usaha.</div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger">Konfirmasi Tolak</button>
+        </div>
+      </form>
+    </div>
+  </div>
+@endif
 @endsection

@@ -27,7 +27,7 @@ class LandingContentController extends Controller
     {
         $landingSection->update($request->validated() + ['is_visible' => $request->boolean('is_visible')]);
 
-        return back()->with('ok', 'Section landing berhasil diperbarui.');
+        return redirect()->route('admin.landing.index')->with('ok', 'Section landing berhasil diperbarui.');
     }
 
     public function items(LandingSection $landingSection)

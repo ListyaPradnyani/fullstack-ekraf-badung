@@ -109,7 +109,11 @@
 
             <div class="admin-u-top">
               <span class="st st-{{ $u->status }}">
-                @if($u->status === 'approved')<i class="bi bi-globe2 me-1"></i>Publish@else{{ $u->statusLabel() }}@endif
+                @if($u->status === 'approved')
+                  <i class="bi bi-globe2 me-1"></i>Publish (Disetujui)
+                @else
+                  {{ $u->statusLabel() }}
+                @endif
               </span>
               <label class="admin-u-cb-pill" title="Pilih {{ $u->nama_brand }}">
                 <input type="checkbox" class="form-check-input row-cb-grid m-0" name="ids[]" value="{{ $u->id }}" data-id="{{ $u->id }}">
@@ -185,14 +189,27 @@
               </td>
               <td>
                 <div class="fw-bold text-dark">{{ $u->nama_brand }}</div>
-                <div class="text-muted" style="font-size: .78rem;">{{ $u->kategori ?: 'Subsektor belum diisi' }}</div>
+                <div class="text-muted mb-1" style="font-size: .78rem;">{{ $u->kategori ?: 'Subsektor belum diisi' }}</div>
+                @if($u->hasParticipatedInEvent())
+                  <div class="d-flex flex-wrap gap-1">
+                    @foreach($u->eventParticipationHistory()->take(2) as $hist)
+                      <span class="badge text-bg-light border border-success-subtle text-success-emphasis" style="font-size: 0.68rem;" title="Pernah mengikuti event">
+                        <i class="bi bi-calendar-check me-1"></i>{{ $hist['event'] }} ({{ $hist['year'] }})
+                      </span>
+                    @endforeach
+                  </div>
+                @endif
               </td>
               <td>{{ $u->nama_pelaku }}</td>
               <td>{{ $u->kecamatan ?: '—' }}</td>
               <td class="text-nowrap">{{ $u->no_wa ?: '—' }}</td>
               <td>
                 <span class="st st-{{ $u->status }}">
-                  @if($u->status === 'approved')<i class="bi bi-globe2 me-1"></i>Publish@else{{ $u->statusLabel() }}@endif
+                  @if($u->status === 'approved')
+                    <i class="bi bi-globe2 me-1"></i>Publish (Disetujui)
+                  @else
+                    {{ $u->statusLabel() }}
+                  @endif
                 </span>
               </td>
               <td class="text-end text-nowrap">

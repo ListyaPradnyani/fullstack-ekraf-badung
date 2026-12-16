@@ -31,8 +31,48 @@
 
   @if($eventSubmissions->isNotEmpty())
     <div class="card mb-4 user-event-participation-card"><div class="card-body p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><span class="dashboard-eyebrow"><i class="bi bi-calendar-check"></i> Kegiatan yang diikuti</span><h2 class="h4 mb-1 mt-1">Pendaftaran event saya</h2><p class="small text-muted mb-0">Daftar event yang diikuti UMKM milik akun Anda.</p></div><a href="{{ route('home') }}#event" class="btn btn-sm btn-sun"><i class="bi bi-calendar-event"></i> Lihat agenda</a></div>
-      <div class="user-event-list">@foreach($eventSubmissions as $participation)<div class="user-event-item"><div class="user-event-item-icon"><i class="bi bi-check2-circle"></i></div><div class="flex-grow-1 min-w-0"><b class="d-block text-truncate">{{ $participation['form']->agenda->nama }}</b><span class="small text-muted">{{ $participation['umkm']->nama_brand }} · {{ $participation['form']->title }}</span></div><span class="badge rounded-pill text-bg-light border">{{ optional($participation['submitted_at'])->translatedFormat('d M Y') ?: 'Terdaftar' }}</span></div>@endforeach</div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <span class="dashboard-eyebrow"><i class="bi bi-calendar-check"></i> Riwayat & Partisipasi Event</span>
+          <h2 class="h4 mb-1 mt-1">Pendaftaran event saya</h2>
+          <p class="small text-muted mb-0">Pantau status peninjauan pendaftaran event dari UMKM milik akun Anda.</p>
+        </div>
+        <a href="{{ route('home') }}#event" class="btn btn-sm btn-sun"><i class="bi bi-calendar-event"></i> Lihat agenda</a>
+      </div>
+      <div class="user-event-list">
+        @foreach($eventSubmissions as $submission)
+          <div class="user-event-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <div class="user-event-item-icon">
+                @if($submission->status === 'approved')
+                  <i class="bi bi-check2-circle text-success"></i>
+                @elseif($submission->status === 'rejected')
+                  <i class="bi bi-x-circle text-danger"></i>
+                @else
+                  <i class="bi bi-clock text-warning"></i>
+                @endif
+              </div>
+              <div class="flex-grow-1 min-w-0">
+                <b class="d-block text-truncate">{{ $submission->form?->agenda?->nama ?? 'Event' }}</b>
+                <span class="small text-muted">{{ $submission->umkm?->nama_brand }} · {{ $submission->form?->title }}</span>
+                @if($submission->status === 'rejected' && $submission->rejection_reason)
+                  <div class="small text-danger mt-1"><strong>Alasan Penolakan:</strong> {{ $submission->rejection_reason }}</div>
+                @endif
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              @if($submission->status === 'pending')
+                <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Menunggu Review</span>
+              @elseif($submission->status === 'approved')
+                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Disetujui</span>
+              @elseif($submission->status === 'rejected')
+                <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Ditolak</span>
+              @endif
+              <span class="text-muted small ms-1">{{ optional($submission->submitted_at)->translatedFormat('d M Y') }}</span>
+            </div>
+          </div>
+        @endforeach
+      </div>
     </div></div>
   @endif
 

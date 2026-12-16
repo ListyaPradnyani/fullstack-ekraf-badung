@@ -563,7 +563,7 @@ body.lock .navbar { padding-right: calc(16px + var(--sbw, 0px)); }
   padding: 12px 18px 12px 12px; background: var(--sage); border-radius: 36px;
   transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, background .3s;
 }
-.e-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); background: #d9e8dc; }
+.e-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); background: var(--sage); }
 .e-thumb { position: relative; width: 112px; }
 .e-thumb .ph { aspect-ratio: 1 / 1.1; border-radius: 56px 56px 18px 18px; }
 .e-thumb .ph img { transition: transform .8s cubic-bezier(.2,.8,.2,1); }
@@ -673,9 +673,9 @@ body.modal-open { overflow: hidden; }
 .event-participants-box .modal-close:hover,
 .event-participants-box .modal-close:focus-visible,
 .event-participants-close:hover,
-.event-participants-close:focus-visible { color: #fff; border-color: var(--sun); background: var(--sun); transform: rotate(90deg); box-shadow: 0 10px 20px -12px rgba(245,130,32,.8); outline: none; }
+.event-participants-close:focus-visible { color: var(--forest); border-color: rgba(11,74,56,.25); background: var(--sage); transform: rotate(90deg); box-shadow: 0 10px 20px -12px rgba(11,74,56,.3); outline: none; }
 .event-participants-box .modal-close:focus-visible,
-.event-participants-close:focus-visible { outline: 3px solid rgba(245,130,32,.28); outline-offset: 2px; }
+.event-participants-close:focus-visible { outline: 3px solid rgba(11,74,56,.2); outline-offset: 2px; }
 .event-participants-heading .tag { display: inline-block; background: var(--peach); color: var(--forest); padding: .3rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
 .event-participant { min-width: 0; }
 .event-participant > div:last-child { min-width: 0; }
@@ -690,6 +690,13 @@ body.modal-open { overflow: hidden; }
 .event-participant b, .event-participant span { display: block; }
 .event-participant b { color: var(--ink); }
 .event-participant span { color: var(--muted); font-size: .82rem; margin-top: .15rem; }
+
+.event-participants-btn:hover,
+.event-participants-btn:focus {
+  background: var(--sage) !important;
+  color: var(--forest) !important;
+  border-color: var(--forest) !important;
+}
 @media (max-width: 575.98px) {
   .event-participants-modal { padding: .65rem; }
   .event-participants-box { width: 100%; padding: 1.25rem; border-radius: 20px; max-height: 94vh; }

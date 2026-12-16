@@ -45,7 +45,7 @@ class LandingController extends Controller
         $umkmQuery = Umkm::with('files')->approved();
 
         $canSeeCalendar = Auth::check() && Auth::user()->canManageAgenda();
-        $allAgendas = Agenda::with(['eventForms' => fn ($q) => $q->where('status', 'published')->with(['submissions.umkm.files'])->orderBy('title')])
+        $allAgendas = Agenda::with(['eventForms' => fn ($q) => $q->where('status', 'published')->with(['submissions' => fn ($subQuery) => $subQuery->approved()->with(['umkm.files'])])->orderBy('title')])
             ->where(function ($query) {
                 $query->where('jenis', '!=', 'kegiatan')->orWhere('status', 'published');
             })
@@ -63,8 +63,6 @@ class LandingController extends Controller
             $upcoming = $publicEvents->filter(fn ($a) => $a->tanggal->format('Y-m-d') >= $today)->values();
             $featuredAgendas = $upcoming->count() >= 3 ? $upcoming->take(6) : ($publicEvents->count() <= 6 ? $publicEvents : $publicEvents->sortByDesc('tanggal')->take(6)->sortBy('tanggal')->values());
             $landingEvents = $featuredAgendas->values()->map(function ($agenda, $index) use ($eventImages) {
-                $img = $eventImages[$index % count($eventImages)];
-
                 return [
                     'id' => $agenda->id,
                     'date' => $agenda->tanggal->format('Y-m-d'),
@@ -73,7 +71,7 @@ class LandingController extends Controller
                     'description' => $agenda->deskripsi ?: null,
                     'loc' => $agenda->lokasi ?: 'Kabupaten Badung',
                     'time' => $agenda->jam ?: '',
-                    'img' => $this->imageUrl($img),
+                    'img' => $agenda->imageUrl() ?: $this->imageUrl($eventImages[$index % count($eventImages)]),
                     'forms' => $agenda->eventForms->map(fn ($form) => [
                         'id' => $form->id,
                         'title' => $form->title,

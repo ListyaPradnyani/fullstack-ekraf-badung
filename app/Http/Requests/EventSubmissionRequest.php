@@ -10,7 +10,7 @@ class EventSubmissionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'user';
+        return $this->user() !== null;
     }
 
     public function rules(): array

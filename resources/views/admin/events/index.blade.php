@@ -11,16 +11,66 @@
 @section('content')
 <div class="container">
   <div class="alert alert-success-subtle border-0 d-flex gap-2 align-items-start mb-4"><i class="bi bi-lightbulb-fill mt-1"></i><div><b>Alur pengelolaan event</b><br><span class="small">Buat event di sini, lalu tambahkan formulir pendaftaran dari tombol <b>Formulir</b>. Event akan otomatis muncul di landing page jika berjenis kegiatan.</span></div></div>
-  <div class="row g-3">
+  
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
     @forelse($events as $event)
-      <div class="col-lg-6">
-        <article class="card h-100 event-admin-card"><div class="card-body p-4 d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-start gap-3"><div><span class="badge rounded-pill text-bg-light border mb-2">{{ $event->tanggal->translatedFormat('d M Y') }}</span>@if($event->kategori)<span class="badge rounded-pill text-bg-light border mb-2 ms-1">{{ $event->kategori }}</span>@endif <span class="badge rounded-pill {{ $event->status === 'published' ? 'text-bg-success' : ($event->status === 'draft' ? 'text-bg-warning' : 'text-bg-secondary') }} mb-2 ms-1">{{ ucfirst($event->status ?: 'published') }}</span><h2 class="h4 mb-1">{{ $event->nama }}</h2></div><i class="bi bi-calendar-event event-admin-icon"></i></div>
-          <div class="small text-muted d-flex flex-wrap gap-3 mb-3"><span><i class="bi bi-clock"></i> {{ $event->jam ?: 'Jam belum diatur' }}</span><span><i class="bi bi-geo-alt"></i> {{ $event->lokasi ?: 'Lokasi belum diatur' }}</span></div>
-          @if($event->deskripsi)<p class="text-muted small">{{ \Illuminate\Support\Str::limit($event->deskripsi, 150) }}</p>@endif
-          <div class="event-admin-forms mt-auto mb-3"><b class="small">Formulir terkait</b>@forelse($event->eventForms as $eventForm)<div class="d-flex justify-content-between align-items-center gap-2 mt-2 p-2 rounded-3 bg-light-subtle"><span class="small text-truncate"><i class="bi bi-ui-checks-grid text-success"></i> {{ $eventForm->title }}</span><span class="badge rounded-pill text-bg-light border">{{ $eventForm->submissions_count }} pendaftar</span></div>@empty<div class="small text-muted mt-2">Belum ada formulir. Tambahkan dari tombol di bawah.</div>@endforelse</div>
-          <div class="d-flex flex-wrap gap-2"><a href="{{ route('admin.events.edit', $event) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Event</a><a href="{{ route('admin.event-forms.create', ['agenda_id' => $event->id]) }}" class="btn btn-sm btn-outline-success"><i class="bi bi-plus-lg"></i> Formulir</a><a href="{{ route('agenda.show', $event) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i> Detail</a><form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="d-inline" onsubmit="return confirm('Hapus event {{ addslashes($event->nama) }} beserta formulirnya?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></div>
-        </div></article>
+      <div class="col">
+        <article class="card h-100 event-admin-card shadow-sm border-0 rounded-4 overflow-hidden">
+          {{-- Gambar Banner Event --}}
+          <div class="bg-light position-relative" style="height: 110px; overflow: hidden;">
+            @if($event->imageUrl())
+              <img src="{{ $event->imageUrl() }}" alt="{{ $event->nama }}" class="w-100 h-100" style="object-fit: cover;">
+            @else
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-gradient text-muted">
+                <i class="bi bi-calendar-event fs-3 opacity-50"></i>
+              </div>
+            @endif
+            <div class="position-absolute top-0 end-0 m-2">
+              <span class="badge rounded-pill {{ $event->status === 'published' ? 'text-bg-success' : ($event->status === 'draft' ? 'text-bg-warning text-dark' : 'text-bg-secondary') }} shadow-sm px-2 py-1" style="font-size: 0.7rem;">
+                {{ ucfirst($event->status ?: 'published') }}
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body p-3 d-flex flex-column">
+            <div class="d-flex flex-wrap gap-1 align-items-center mb-1">
+              <span class="badge rounded-pill text-bg-light border" style="font-size: 0.7rem;"><i class="bi bi-calendar3 me-1"></i> {{ $event->dateRangeLabel() }}</span>
+              @if($event->kategori)<span class="badge rounded-pill text-bg-light border" style="font-size: 0.7rem;">{{ $event->kategori }}</span>@endif
+            </div>
+
+            <h2 class="fs-5 mb-1 fw-bold text-dark text-truncate" title="{{ $event->nama }}">{{ $event->nama }}</h2>
+            <div class="small text-muted d-flex flex-column gap-1 mb-2" style="font-size: 0.78rem;">
+              <span><i class="bi bi-clock text-primary"></i> {{ $event->jam ?: 'Jam belum diatur' }}</span>
+              <span class="text-truncate"><i class="bi bi-geo-alt text-danger"></i> {{ $event->lokasi ?: 'Lokasi belum diatur' }}</span>
+            </div>
+
+            @if($event->deskripsi)
+              <p class="text-muted small mb-2" style="font-size: 0.8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ $event->deskripsi }}</p>
+            @endif
+
+            <div class="event-admin-forms mt-auto mb-2 pt-2 border-top">
+              <b class="d-block mb-1 text-dark" style="font-size: 0.75rem;"><i class="bi bi-ui-checks-grid me-1 text-success"></i> Formulir terkait</b>
+              @forelse($event->eventForms as $eventForm)
+                <div class="d-flex justify-content-between align-items-center gap-2 px-2 py-1 rounded bg-light border mb-1" style="font-size: 0.75rem;">
+                  <span class="text-truncate fw-semibold">{{ $eventForm->title }}</span>
+                  <span class="badge rounded-pill text-bg-light border flex-shrink-0" style="font-size: 0.65rem;">{{ $eventForm->submissions_count }} pendaftar</span>
+                </div>
+              @empty
+                <div class="text-muted italic" style="font-size: 0.75rem;">Belum ada formulir tertaut.</div>
+              @endforelse
+            </div>
+
+            <div class="d-flex flex-wrap gap-1 pt-1">
+              <a href="{{ route('admin.events.edit', $event) }}" class="btn btn-xs btn-outline-primary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-pencil"></i> Edit</a>
+              <a href="{{ route('admin.event-forms.create', ['agenda_id' => $event->id]) }}" class="btn btn-xs btn-outline-success py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-plus-lg"></i> Form</a>
+              <a href="{{ route('agenda.show', $event) }}" class="btn btn-xs btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-eye"></i> Detail</a>
+              <form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="d-inline ms-auto" onsubmit="return confirm('Hapus event {{ addslashes($event->nama) }} beserta formulirnya?')">
+                @csrf @method('DELETE')
+                <button class="btn btn-xs btn-outline-danger py-1 px-2" style="font-size: 0.75rem;" title="Hapus event"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        </article>
       </div>
     @empty
       <div class="col-12"><div class="card"><div class="card-body text-center py-5 text-muted"><i class="bi bi-calendar-x fs-1 d-block mb-2"></i>Belum ada event kegiatan. <a href="{{ route('admin.events.create') }}">Tambah event pertama</a>.</div></div></div>

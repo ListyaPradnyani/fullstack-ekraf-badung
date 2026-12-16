@@ -36,7 +36,7 @@ class EventFormController extends Controller
     {
         $form = DB::transaction(fn () => $this->saveForm(new EventForm, $request));
 
-        return redirect()->route('admin.event-forms.edit', $form)->with('ok', 'Formulir event berhasil dibuat.');
+        return redirect()->route('admin.event-forms.index')->with('ok', 'Formulir event berhasil dibuat.');
     }
 
     public function edit(EventForm $eventForm)
@@ -64,14 +64,36 @@ class EventFormController extends Controller
     {
         DB::transaction(fn () => $this->saveForm($eventForm, $request));
 
-        return redirect()->route('admin.event-forms.edit', $eventForm)->with('ok', 'Formulir event berhasil diperbarui.');
+        return redirect()->route('admin.event-forms.index')->with('ok', 'Formulir event berhasil diperbarui.');
     }
 
-    public function show(EventForm $eventForm)
+    public function show(Request $request, EventForm $eventForm)
     {
         $eventForm->load(['agenda', 'fields', 'submissions.umkm', 'submissions.answers.field']);
 
-        return view('admin.event-forms.show', compact('eventForm'));
+        $submissions = $eventForm->submissions;
+        $search = trim($request->string('q')->toString());
+        $subsektor = trim($request->string('subsektor')->toString());
+
+        if ($search !== '') {
+            $submissions = $submissions->filter(function ($sub) use ($search) {
+                $q = strtolower($search);
+                $brand = strtolower($sub->umkm?->nama_brand ?? '');
+                $pelaku = strtolower($sub->umkm?->nama_pelaku ?? '');
+                $cat = strtolower($sub->umkm?->kategori ?? '');
+                return str_contains($brand, $q) || str_contains($pelaku, $q) || str_contains($cat, $q);
+            });
+        }
+
+        if ($subsektor !== '') {
+            $submissions = $submissions->filter(function ($sub) use ($subsektor) {
+                return strcasecmp(trim($sub->umkm?->kategori ?? ''), $subsektor) === 0;
+            });
+        }
+
+        $subsektorList = $eventForm->submissions->map(fn ($s) => $s->umkm?->kategori)->filter()->unique()->sort()->values();
+
+        return view('admin.event-forms.show', compact('eventForm', 'submissions', 'search', 'subsektor', 'subsektorList'));
     }
 
     public function destroy(EventForm $eventForm)
