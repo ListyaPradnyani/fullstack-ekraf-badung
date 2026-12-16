@@ -212,6 +212,7 @@ body.event-form-body { background: var(--event-paper); }
   transition: background .2s, border-color .2s;
 }
 .event-choice:hover,
+.event-choice:active,
 .event-choice:has(input:checked) {
   border-color: #d8a06f;
   background: #fffaf6;
@@ -243,7 +244,9 @@ body.event-form-body { background: var(--event-paper); }
   border-color: var(--event-orange);
 }
 .event-form-submit .btn-primary:hover,
-.event-form-login-note .btn-sun:hover {
+.event-form-submit .btn-primary:active,
+.event-form-login-note .btn-sun:hover ,
+.event-form-login-note .btn-sun:active {
   color: #fff;
   background: var(--event-orange-dark);
   border-color: var(--event-orange-dark);
