@@ -37,20 +37,6 @@
             <div class="admin-topbar-title text-truncate">@yield('title', $useAdminSidebar ? 'Dashboard Admin' : 'Dashboard')</div>
           </div>
           <div class="admin-topbar-actions">
-            <form method="GET" action="{{ $useAdminSidebar ? route('admin.umkm.index') : route('umkm.index') }}" class="admin-search d-none d-md-flex" role="search">
-              <button type="submit" class="btn btn-link p-0 border-0 text-reset d-inline-flex align-items-center" aria-label="Cari">
-                <i class="bi bi-search"></i>
-              </button>
-              <input
-                type="search"
-                name="q"
-                value="{{ request('q') }}"
-                class="border-0 bg-transparent p-0 w-100"
-                style="outline: none; font-size: inherit; color: inherit;"
-                placeholder="{{ $useAdminSidebar ? 'Cari UMKM di panel admin…' : 'Cari di dashboard…' }}"
-                aria-label="{{ $useAdminSidebar ? 'Cari UMKM di panel admin' : 'Cari di dashboard' }}"
-              >
-            </form>
             <a href="{{ route('home') }}" class="admin-topbar-icon d-none d-sm-grid" aria-label="Buka landing page" title="Landing Page">
               <i class="bi bi-globe2"></i>
             </a>

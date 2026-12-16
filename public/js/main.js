@@ -34,11 +34,11 @@
     ? D.event.map((e, i) => {
         const t = parseISO(e.date);
         const meta = [`<p><i class="bi bi-geo-alt-fill"></i> ${esc(e.loc)}</p>`, e.time ? `<p><i class="bi bi-clock"></i> ${esc(e.time)}</p>` : ""].join("");
-        const formLinks = (e.forms || []).map(f => `<div class="event-form-actions"><a class="e-form-btn" href="${esc(f.url)}" onclick="event.stopPropagation()"><i class="bi bi-ui-checks-grid"></i><span>${esc(f.title)}</span></a><button type="button" class="btn btn-sm btn-outline-primary mt-2 event-participants-btn" data-form-id="${esc(f.id)}"><i class="bi bi-people"></i> Lihat UMKM (${(f.participants || []).length})</button></div>`).join("");
+        const formLinks = (e.forms || []).map(f => `<div class="event-form-actions mt-2"><a class="btn btn-sm btn-sun px-3 py-1" href="${esc(f.url)}" style="font-size: 0.82rem;" onclick="event.stopPropagation()"><i class="bi bi-ui-checks-grid me-1"></i> Daftar</a><button type="button" class="btn btn-sm btn-outline-secondary px-3 py-1 event-participants-btn" data-form-id="${esc(f.id)}" style="font-size: 0.82rem; border-color: rgba(11,74,56,.3); color: var(--forest); background: transparent;"><i class="bi bi-people me-1"></i> Peserta (${(f.participants || []).length})</button></div>`).join("");
         return `<article class="e-card reveal" ${delay(i)} data-date="${esc(e.date)}" aria-label="${esc(e.name)}, ${t.d} ${MONTHS[t.m]}">
           <div class="e-thumb">${photo(e.img, "arch", i, e.name)}<div class="date-badge"><b>${String(t.d).padStart(2, "0")}</b><small>${MONTHS_SHORT[t.m]}</small></div></div>
           <div class="e-body"><span class="tag">${esc(e.kategori || 'Agenda Resmi')}</span><h3>${esc(e.name)}</h3>${e.description ? `<p class="event-description">${esc(e.description)}</p>` : ''}${meta}${formLinks || '<span class="event-no-form">Informasi event</span>'}</div>
-          <a class="e-go" href="#calendar" aria-label="Lihat kalender ${esc(e.name)}"><i class="bi bi-arrow-up-right"></i></a></article>`;
+          </article>`;
       }).join("")
     : `<p class="empty text-center w-100 py-4">Belum ada agenda kegiatan mendatang yang dijadwalkan.</p>`;
 

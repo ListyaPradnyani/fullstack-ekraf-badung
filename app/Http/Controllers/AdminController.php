@@ -91,46 +91,86 @@ class AdminController extends Controller
 
     public function export(Request $request)
     {
-        // Ambil struktur dan urutan kolom resmi langsung dari tabel 'umkms' di database
-        $kolom = Schema::getColumnListing('umkms');
-
-        return response()->streamDownload(function () use ($request, $kolom) {
+        return response()->streamDownload(function () use ($request) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM agar UTF-8 terbaca dengan benar di Excel
+            fwrite($out, "\xEF\xBB\xBF"); // BOM UTF-8 untuk Excel
 
-            // Header baris pertama otomatis persis sesuai nama kolom database
-            fputcsv($out, $kolom);
+            // Header kolom manusiawi dalam Bahasa Indonesia
+            $headers = [
+                'No',
+                'Nama Brand / UMKM',
+                'Subsektor',
+                'Nama Pemilik',
+                'Kecamatan',
+                'No. WhatsApp',
+                'Alamat Usaha',
+                'Status Validasi',
+                'Riwayat Event Diikuti',
+                'NIB / Legalitas',
+                'Tanggal Daftar',
+            ];
+            fputcsv($out, $headers);
 
-            $this->filtered($request)->chunk(200, function ($rows) use ($out, $kolom) {
+            $no = 1;
+            $this->filtered($request)->chunk(200, function ($rows) use ($out, &$no) {
                 foreach ($rows as $u) {
-                    $baris = [];
-                    foreach ($kolom as $k) {
-                        $val = $u->{$k};
+                    // Ambil NIB dari relasi file atau teks
+                    $nibFiles = $u->relationLoaded('files') ? $u->files->where('jenis', 'nib') : $u->filesOf('nib');
+                    $nibText = $nibFiles->isNotEmpty() ? ($nibFiles->first()->nama_asli ?: 'Ada') : '-';
 
-                        if (is_array($val)) {
-                            // Format JSON agar struktur data legalitas & kesiapan tetap valid dan mudah diimpor kembali
-                            $baris[] = json_encode($val, JSON_UNESCAPED_UNICODE);
-                        } elseif (is_bool($val)) {
-                            // Format boolean konsisten 1 atau 0 sesuai tipe tinyint database
-                            $baris[] = $val ? 1 : 0;
-                        } elseif ($val instanceof \DateTimeInterface) {
-                            $baris[] = $val->format('Y-m-d H:i:s');
-                        } else {
-                            $baris[] = $val ?? '';
-                        }
-                    }
+                    // Format no wa agar angka 0 di depan tidak hilang di Excel (diawali tab atau kutip)
+                    $waFormatted = $u->no_wa ? "\t" . (string) $u->no_wa : '-';
+
+                    // Bersihkan enter / newline pada alamat & cerita
+                    $alamatClean = trim(preg_replace('/\s+/', ' ', (string) $u->alamat));
+                    $statusLabel = $u->statusLabel();
+                    $riwayat = $u->hasParticipatedInEvent() ? collect($u->eventParticipationHistory())->pluck('event')->join(', ') : '-';
+                    $tglDaftar = $u->submitted_at ? $u->submitted_at->format('Y-m-d H:i') : '-';
+
+                    $baris = [
+                        $no++,
+                        (string) $u->nama_brand,
+                        (string) $u->kategori,
+                        (string) $u->nama_pelaku,
+                        (string) $u->kecamatan,
+                        $waFormatted,
+                        $alamatClean,
+                        $statusLabel,
+                        $riwayat,
+                        $nibText,
+                        $tglDaftar,
+                    ];
                     fputcsv($out, $baris);
                 }
             });
             fclose($out);
-        }, 'umkm-ekraf-badung-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'data-umkm-ekraf-badung-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function users()
+    public function approve(Request $request, Umkm $umkm)
     {
-        $users = User::withCount('umkms')->orderBy('role')->orderBy('name')->get();
+        $umkm->update([
+            'status' => 'approved',
+            'catatan_admin' => null,
+        ]);
 
-        return view('admin.users', compact('users'));
+        return back()->with('ok', "UMKM \"{$umkm->nama_brand}\" berhasil disetujui dan dipublikasikan.");
+    }
+
+    public function reject(Request $request, Umkm $umkm)
+    {
+        $data = $request->validate([
+            'catatan_admin' => ['required', 'string', 'max:1000'],
+        ], [
+            'catatan_admin.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        $umkm->update([
+            'status' => 'rejected',
+            'catatan_admin' => $data['catatan_admin'],
+        ]);
+
+        return back()->with('ok', "UMKM \"{$umkm->nama_brand}\" ditolak.");
     }
 
     public function updateRole(Request $request, User $user)

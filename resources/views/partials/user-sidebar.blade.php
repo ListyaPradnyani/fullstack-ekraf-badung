@@ -33,7 +33,7 @@
     </a>
 
     <div class="sidebar-section-label sidebar-section-spaced">Portal Publik</div>
-    <a href="{{ route('home') }}" class="sidebar-landing-btn">
+    <a href="{{ route('home') }}" class="sidebar-link">
       <i class="bi bi-globe2"></i><span>Landing Page</span>
       <i class="bi bi-box-arrow-up-right ms-auto small"></i>
     </a>

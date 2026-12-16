@@ -23,6 +23,11 @@ class EventFormController extends Controller
 
     public function store(EventSubmissionRequest $request, EventForm $eventForm)
     {
+        $user = $request->user();
+        if ($user && $user->isAdmin()) {
+            abort(403, 'Administrator hanya dapat melihat preview formulir dan tidak dapat mengirim pendaftaran event atas nama pribadi.');
+        }
+
         $eventForm->load('agenda', 'fields');
         abort_unless($eventForm->isPublished() && ($eventForm->agenda?->status ?: 'published') === 'published', 404);
 
@@ -44,6 +49,7 @@ class EventFormController extends Controller
                 'agenda_id' => $eventForm->agenda_id,
                 'umkm_id' => $umkmId,
                 'user_id' => $request->user()->id,
+                'status' => 'pending',
                 'submitted_at' => now(),
             ]);
 

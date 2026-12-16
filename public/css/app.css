@@ -623,8 +623,9 @@ input[type="password"]::-ms-clear {
 .sidebar-link:hover { background: #f1f6f1; color: var(--forest); transform: translateX(2px); }
 .sidebar-link.active { background: var(--sage); color: var(--forest); }
 .sidebar-link.active::before { content: ""; position: absolute; left: -13px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 5px 5px 0; background: var(--sun); }
-.sidebar-landing-btn { display: flex; align-items: center; gap: .65rem; padding: .65rem .75rem; border-radius: 10px; background: var(--forest); color: #fff; text-decoration: none; font-weight: 700; font-size: .84rem; transition: background .2s, transform .15s; }
-.sidebar-landing-btn:hover { background: var(--forest-2); color: #fff; transform: translateY(-1px); }
+.sidebar-landing-btn { display: flex; align-items: center; gap: .65rem; padding: .65rem .75rem; border-radius: 10px; background: var(--forest); color: #ffffff !important; text-decoration: none; font-weight: 700; font-size: .84rem; transition: background .2s, transform .15s; }
+.sidebar-landing-btn i { color: #ffffff !important; }
+.sidebar-landing-btn:hover { background: var(--forest-2); color: #ffffff !important; transform: translateY(-1px); }
 .admin-sidebar-footer { padding: .85rem .8rem; border-top: 1px solid rgba(11,74,56,.08); background: #fafcf9; min-width: 250px; }
 .sidebar-user-box { display: flex; align-items: center; gap: .6rem; }
 .sidebar-user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--peach); color: var(--sun-deep); display: grid; place-items: center; font-size: 1rem; flex: none; }

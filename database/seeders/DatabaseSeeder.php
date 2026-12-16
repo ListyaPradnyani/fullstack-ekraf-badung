@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             LandingContentSeeder::class,
             MangucitaSeeder::class,
             ArticleSeeder::class,
+            EventParticipationDummySeeder::class,
         ]);
 
         // Data Excel kurasi -> status "menunggu kurasi" sampai disetujui admin

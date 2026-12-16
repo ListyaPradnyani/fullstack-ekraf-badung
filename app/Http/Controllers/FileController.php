@@ -19,10 +19,24 @@ class FileController extends Controller
         }
 
         if (! $file->path) {
-            return $file->url ? redirect()->away($file->url) : abort(404);
+            if ($file->url) {
+                return str_starts_with($file->url, 'http') ? redirect()->away($file->url) : redirect()->asset($file->url);
+            }
+            abort(404);
         }
-        abort_unless(Storage::disk($file->disk())->exists($file->path), 404);
+        
+        $diskName = $file->disk();
+        if (! Storage::disk($diskName)->exists($file->path)) {
+            // Cek fallback jika tersimpan di disk public atau sebaliknya
+            if ($diskName === 'local' && Storage::disk('public')->exists($file->path)) {
+                return Storage::disk('public')->response($file->path, $file->nama_asli);
+            }
+            if ($diskName === 'public' && Storage::disk('local')->exists($file->path)) {
+                return Storage::disk('local')->response($file->path, $file->nama_asli);
+            }
+            abort(404);
+        }
 
-        return Storage::disk($file->disk())->response($file->path, $file->nama_asli);
+        return Storage::disk($diskName)->response($file->path, $file->nama_asli);
     }
 }

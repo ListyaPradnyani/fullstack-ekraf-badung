@@ -13,17 +13,21 @@ class EventController extends Controller
     {
         return [
             'tanggal' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:tanggal'],
             'nama' => [
                 'required', 'string', 'max:150',
                 Rule::unique('agendas', 'nama')->where(fn ($query) => $query->where('jenis', 'kegiatan'))->ignore($agenda?->id),
             ],
             'kategori' => ['nullable', 'string', 'max:80'],
             'status' => ['required', Rule::in(['draft', 'published', 'closed'])],
-            'jam' => ['nullable', 'string', 'max:40'],
+            'jam_mulai' => ['nullable', 'string', 'max:20'],
+            'jam_selesai' => ['nullable', 'string', 'max:20'],
+            'zona_waktu' => ['required', Rule::in(['WITA', 'WIB', 'WIT', 'Auto'])],
             'lokasi' => ['nullable', 'string', 'max:150'],
             'peserta' => ['nullable', 'string', 'max:255'],
             'tautan' => ['nullable', 'url', 'max:255'],
             'deskripsi' => ['nullable', 'string', 'max:3000'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -49,9 +53,23 @@ class EventController extends Controller
         $data = $request->validate($this->rules());
         $data['jenis'] = 'kegiatan';
         $data['user_id'] = $request->user()->id;
+
+        // Gabungkan jam mulai dan selesai
+        $tz = $data['zona_waktu'] ?? 'WITA';
+        if (!empty($data['jam_mulai'])) {
+            $data['jam'] = $data['jam_mulai'] . ' ' . $tz . (!empty($data['jam_selesai']) ? ' - ' . $data['jam_selesai'] . ' ' . $tz : ' - Selesai');
+        } else {
+            $data['jam'] = null;
+        }
+        unset($data['jam_mulai'], $data['jam_selesai']);
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('events', 'public');
+        }
+
         $agenda = Agenda::create($data);
 
-        return redirect()->route('admin.events.edit', $agenda)->with('ok', 'Event berhasil ditambahkan. Sekarang Anda dapat membuat formulir event.');
+        return redirect()->route('admin.events.index')->with('ok', 'Event berhasil ditambahkan.');
     }
 
     public function edit(Agenda $agenda)
@@ -59,15 +77,39 @@ class EventController extends Controller
         abort_unless($agenda->jenis === 'kegiatan', 404);
         $agenda->load(['eventForms' => fn ($query) => $query->withCount('submissions')->orderBy('title')]);
 
-        return view('admin.events.edit', compact('agenda'));
+        // Parse jam kembali untuk time picker
+        $jamMulai = '';
+        $jamSelesai = '';
+        if ($agenda->jam && preg_match('/(\d{2}:\d{2})/', $agenda->jam, $m)) {
+            $jamMulai = $m[1];
+            if (preg_match_all('/(\d{2}:\d{2})/', $agenda->jam, $all) && count($all[1]) > 1) {
+                $jamSelesai = $all[1][1];
+            }
+        }
+
+        return view('admin.events.edit', compact('agenda', 'jamMulai', 'jamSelesai'));
     }
 
     public function update(Request $request, Agenda $agenda)
     {
         abort_unless($agenda->jenis === 'kegiatan', 404);
-        $agenda->update($request->validate($this->rules($agenda)));
+        $data = $request->validate($this->rules($agenda));
 
-        return redirect()->route('admin.events.edit', $agenda)->with('ok', 'Event berhasil diperbarui.');
+        $tz = $data['zona_waktu'] ?? 'WITA';
+        if (!empty($data['jam_mulai'])) {
+            $data['jam'] = $data['jam_mulai'] . ' ' . $tz . (!empty($data['jam_selesai']) ? ' - ' . $data['jam_selesai'] . ' ' . $tz : ' - Selesai');
+        } else {
+            $data['jam'] = null;
+        }
+        unset($data['jam_mulai'], $data['jam_selesai']);
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('events', 'public');
+        }
+
+        $agenda->update($data);
+
+        return redirect()->route('admin.events.index')->with('ok', 'Event berhasil diperbarui.');
     }
 
     public function destroy(Agenda $agenda)
