@@ -209,7 +209,7 @@ h3 { font-size: 1.08rem; font-weight: 600; }
 .sticker-cloud { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip-s {
   position: relative; overflow: hidden; isolation: isolate; opacity: 0; cursor: default;
-  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 50px;
   background: var(--paper); border: 1px solid rgba(11, 74, 56, .1); font-weight: 600; font-size: .88rem; box-shadow: 0 4px 14px -8px rgba(11,74,56,.4);
   transition: transform .4s cubic-bezier(.2,.9,.3,1.4), color .35s, box-shadow .35s;
 }
@@ -1319,6 +1319,7 @@ body { overflow-x: hidden; overflow-x: clip; }
 .chip-s.filter-chip {
   cursor: pointer;
   border: 1.5px solid rgba(11, 74, 56, .12);
+  border-radius: 50px;
   font-family: inherit;
   color: var(--ink);
 }
