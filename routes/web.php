@@ -17,6 +17,11 @@ use App\Http\Controllers\UmkmController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::get('/profil-komite', [LandingController::class, 'profil'])->name('profil.index');
+Route::get('/program', [LandingController::class, 'program'])->name('program.index');
+Route::get('/program/go-ekraf', [LandingController::class, 'goEkraf'])->name('program.go-ekraf');
+Route::get('/ekosistem/pelaku-ekraf', [LandingController::class, 'pelakuEkraf'])->name('ekosistem.pelaku');
+Route::get('/ekosistem/komunitas-ekraf', [LandingController::class, 'komunitasEkraf'])->name('ekosistem.komunitas');
 
 // Halaman Artikel & Berita Publik (LIFO + Pagination)
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');

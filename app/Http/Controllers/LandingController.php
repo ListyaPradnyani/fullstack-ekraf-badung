@@ -14,6 +14,47 @@ class LandingController extends Controller
 {
     public function index()
     {
+        $data = $this->buildLandingData();
+
+        $latestArticles = Schema::hasTable('articles')
+            ? Article::published()->lifo()->take(3)->get()
+            : collect();
+
+        return view('pages.home', compact('data', 'latestArticles'));
+    }
+
+    public function profil()
+    {
+        $data = $this->buildLandingData();
+        return view('pages.profil', compact('data'));
+    }
+
+    public function program()
+    {
+        $data = $this->buildLandingData();
+        return view('pages.program', compact('data'));
+    }
+
+    public function goEkraf()
+    {
+        $data = $this->buildLandingData();
+        return view('pages.go-ekraf', compact('data'));
+    }
+
+    public function pelakuEkraf()
+    {
+        $data = $this->buildLandingData();
+        return view('pages.pelaku-ekraf', compact('data'));
+    }
+
+    public function komunitasEkraf()
+    {
+        $data = $this->buildLandingData();
+        return view('pages.komunitas-ekraf', compact('data'));
+    }
+
+    private function buildLandingData(): array
+    {
         $c = config('ekraf');
         $defaults = LandingContentDefaults::all();
         $sections = Schema::hasTable('landing_sections')
@@ -127,11 +168,7 @@ class LandingController extends Controller
             ],
         ];
 
-        $latestArticles = Schema::hasTable('articles')
-            ? Article::published()->lifo()->take(3)->get()
-            : collect();
-
-        return view('landing', compact('data', 'latestArticles'));
+        return $data;
     }
 
     private function imageUrl(?string $path): ?string

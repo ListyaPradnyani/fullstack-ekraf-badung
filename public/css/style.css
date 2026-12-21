@@ -1491,3 +1491,374 @@ body { overflow-x: hidden; overflow-x: clip; }
   .wiz-step-btn { justify-content: center; padding: 8px 4px; }
   .wiz-step-btn .wiz-label { display: none; }
 }
+
+
+/* =========================================================================
+   FLOATING CONTACT STACK (TELEPON & 2 WHATSAPP)
+   ========================================================================= */
+.floating-contact-stack {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 990;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.floating-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #0b4a38;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(11, 74, 56, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.floating-contact-btn:hover {
+  background: #08382a;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(11, 74, 56, 0.34);
+}
+
+.floating-wa-btn {
+  background: #198754;
+}
+
+.floating-wa-btn:hover {
+  background: #146c43;
+}
+
+.floating-phone-btn {
+  background: #0b4a38;
+}
+
+.to-top {
+  bottom: 184px;
+}
+
+@media (max-width: 576px) {
+  .floating-contact-stack {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .floating-contact-btn {
+    padding: 9px 14px;
+    font-size: 0.85rem;
+  }
+
+  .to-top {
+    bottom: 166px;
+    right: 16px;
+  }
+}
+
+
+/* =========================================================================
+   NAVBAR ACCOUNT ICON (BULAT)
+   ========================================================================= */
+.nav-cta .nav-login {
+  width: 42px;
+  height: 42px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* =========================================================================
+   FLOATING WHATSAPP POPUP WIDGET
+   ========================================================================= */
+.floating-wa-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 990;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.floating-wa-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  padding: 10px;
+  border-radius: 18px;
+  box-shadow: 0 16px 36px rgba(11, 74, 56, 0.22);
+  border: 1px solid rgba(11, 74, 56, 0.1);
+}
+
+.floating-wa-popup[hidden] {
+  display: none !important;
+}
+
+.floating-wa-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #198754;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.floating-wa-option:hover {
+  background: #146c43;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.floating-wa-btn {
+  border: 0;
+  cursor: pointer;
+}
+
+.to-top {
+  bottom: 84px;
+}
+
+@media (max-width: 576px) {
+  .floating-wa-widget {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .to-top {
+    bottom: 72px;
+    right: 16px;
+  }
+}
+
+
+/* =========================================================================
+   POLISH TIPOGRAFI & KENYAMANAN BACA (TARGET USIA 30+ TAHUN)
+   ========================================================================= */
+body {
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: #1d2d26;
+}
+
+main section {
+  padding-top: 84px;
+  padding-bottom: 84px;
+}
+
+.section-head h2,
+.hero-copy h1,
+.go-ekraf-head h1 {
+  letter-spacing: -0.015em;
+  line-height: 1.24;
+}
+
+.lead,
+.section-head p,
+.subline-card p,
+.program-story-copy p {
+  font-size: 1.06rem;
+  line-height: 1.78;
+  color: #3d4d46;
+}
+
+.card,
+.subline-card,
+.program-story-card {
+  border-radius: 20px;
+  border: 1px solid rgba(11, 74, 56, 0.1);
+  box-shadow: 0 10px 28px rgba(11, 74, 56, 0.06);
+}
+
+.card .card-body {
+  padding: 24px;
+}
+
+.card h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  color: #0b4a38;
+  margin-bottom: 8px;
+}
+
+.points li {
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(11, 74, 56, 0.035);
+  border: 1px solid rgba(11, 74, 56, 0.07);
+}
+
+.points li + li {
+  margin-top: 12px;
+}
+
+.points h3 {
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+  color: #0b4a38;
+}
+
+.points p {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #3d4d46;
+  margin: 0;
+}
+
+
+/* =========================================================================
+   GO EKRAF HIGHLIGHTS & CARD POLISH
+   ========================================================================= */
+.go-ekraf-hero {
+  padding: 120px 0 64px;
+}
+
+.go-ekraf-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.go-highlight-item {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 14px 20px;
+  min-width: 170px;
+}
+
+.go-highlight-item strong {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.go-highlight-item span {
+  font-size: 0.9rem;
+  color: #cde8da;
+}
+
+.subline-card {
+  position: relative;
+  border-top: 4px solid #0b4a38;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.subline-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 42px rgba(11, 74, 56, 0.12);
+}
+
+
+.go-quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.go-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.go-quick-pill:hover {
+  background: #fff;
+  color: #0b4a38;
+  transform: translateY(-2px);
+}
+
+
+/* =========================================================================
+   GO EKRAF SCROLL SECTIONS
+   ========================================================================= */
+.go-scroll-section {
+  scroll-margin-top: 90px;
+}
+
+.go-visual-box {
+  background: #fff;
+  border-radius: 24px;
+  padding: 40px 32px;
+  border: 1px solid rgba(11, 74, 56, 0.1);
+  box-shadow: 0 18px 40px rgba(11, 74, 56, 0.08);
+  text-align: center;
+  position: relative;
+}
+
+.go-visual-num {
+  font-family: 'Fraunces', serif;
+  font-size: 3rem;
+  font-weight: 700;
+  color: rgba(11, 74, 56, 0.12);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.go-visual-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: #0b4a38;
+  color: #fff;
+  font-size: 2rem;
+  margin-bottom: 18px;
+}
+
+.go-visual-box h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.45rem;
+  color: #0b4a38;
+  margin-bottom: 10px;
+}
+
+.go-visual-box p {
+  color: #3d4d46;
+  margin: 0;
+  line-height: 1.7;
+}
+
+
+/* =========================================================================
+   SMOOTH SCROLL & GLOBAL SCROLL-MARGIN UNTUK NAVBAR MELAYANG
+   ========================================================================= */
+html {
+  scroll-behavior: smooth;
+}
+
+section[id],
+[id^="subline-"] {
+  scroll-margin-top: 96px;
+}

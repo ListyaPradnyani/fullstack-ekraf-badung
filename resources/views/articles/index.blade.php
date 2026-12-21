@@ -7,6 +7,7 @@
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/logo-ekraf-badung.jpg') }}">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=6">
   <style>
     :root {
       --ekraf-forest: #1f4d36;
@@ -28,6 +29,7 @@
     }
     .article-hero {
       background: linear-gradient(135deg, var(--ekraf-forest) 0%, var(--ekraf-forest-dark) 100%);
+      padding-top: 110px !important;
       color: #ffffff;
       padding: 3.5rem 0 3rem;
       position: relative;
@@ -130,7 +132,7 @@
   </style>
 </head>
 <body>
-@include('partials.public-topbar')
+  @include('partials.navbar')
 
   <section class="article-hero">
     <div class="container position-relative" style="z-index: 1;">
@@ -268,5 +270,6 @@
       });
     })();
   </script>
+  <script src="{{ asset('js/main.js') }}?v=4"></script>
 </body>
 </html>
