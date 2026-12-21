@@ -16,7 +16,8 @@ class FormSubmission extends Model
 
     protected $fillable = [
         'event_form_id', 'agenda_id', 'umkm_id', 'user_id', 
-        'submitted_at', 'status', 'rejection_reason', 'reviewed_by', 'reviewed_at'
+        'submitted_at', 'status', 'rejection_reason', 'reviewed_by', 'reviewed_at',
+        'registration_code', 'applicant_type', 'applicant_name', 'applicant_email', 'applicant_phone'
     ];
 
     protected function casts(): array

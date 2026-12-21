@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Agenda;
 use App\Models\EventForm;
 use App\Models\FormSubmission;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EventSubmissionController extends Controller
 {
@@ -48,31 +50,62 @@ class EventSubmissionController extends Controller
 
     public function approve(Request $request, FormSubmission $submission)
     {
+        $userCreated = false;
+        $email = $submission->applicant_email;
+
+        if (!$submission->user_id && $email) {
+            $existingUser = User::where('email', $email)->first();
+            if ($existingUser) {
+                $submission->user_id = $existingUser->id;
+            } else {
+                $newUser = User::create([
+                    'name' => $submission->applicant_name ?: 'Pelaku Usaha',
+                    'email' => $email,
+                    'password' => Hash::make(Str::random(16)),
+                    'role' => 'user',
+                ]);
+                $submission->user_id = $newUser->id;
+                $userCreated = true;
+            }
+        }
+
         $submission->update([
             'status' => 'approved',
+            'user_id' => $submission->user_id,
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
             'rejection_reason' => null,
         ]);
 
-        return back()->with('ok', 'Pengajuan peserta event berhasil disetujui.');
+        $msg = 'Pengajuan peserta event berhasil disetujui.';
+        if ($userCreated) {
+            $msg .= " Akun Pelaku Usaha otomatis dibuat untuk {$email} (password sementara digenerate, peserta dapat menggunakan Lupa Password untuk akses).";
+        }
+
+        return back()->with('ok', $msg);
     }
 
-    public function reject(Request $request, FormSubmission $submission)
+    public function exportExcel(Request $request)
     {
-        $data = $request->validate([
-            'rejection_reason' => ['required', 'string', 'max:1000'],
-        ], [
-            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
-        ]);
+        $formId = $request->integer('event_form_id');
+        $eventForm = null;
+        if ($formId) {
+            $eventForm = EventForm::with('fields')->find($formId);
+        }
+        if (!$eventForm) {
+            $eventForm = EventForm::with('fields')->latest()->first();
+        }
+        if (!$eventForm) {
+            return back()->withErrors('Belum ada formulir event untuk diexport.');
+        }
 
-        $submission->update([
-            'status' => 'rejected',
-            'rejection_reason' => $data['rejection_reason'],
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
+        $query = FormSubmission::with(['form.fields', 'umkm.files', 'answers.field'])->where('event_form_id', $eventForm->id)->latest('submitted_at');
+        if ($status = $request->string('status')->toString()) {
+            $query->where('status', $status);
+        }
 
-        return back()->with('ok', 'Pengajuan peserta event ditolak.');
+        $submissions = $query->get();
+
+        return new \App\Exports\EventSubmissionsExcelExport($eventForm, $submissions);
     }
 }

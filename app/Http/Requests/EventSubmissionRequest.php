@@ -10,7 +10,7 @@ class EventSubmissionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true; // Bisa diakses publik (guest maupun user login)
     }
 
     public function rules(): array
@@ -20,9 +20,19 @@ class EventSubmissionRequest extends FormRequest
             return [];
         }
 
-        $rules = [
-            'umkm_id' => ['required', 'integer', Rule::exists('umkms', 'id')->where(fn ($query) => $query->where('user_id', $this->user()->id)->where('status', 'approved'))],
-        ];
+        $user = $this->user();
+
+        $rules = [];
+
+        if ($user) {
+            $rules['umkm_id'] = ['required', 'integer', Rule::exists('umkms', 'id')->where(fn ($query) => $query->where('user_id', $user->id)->where('status', 'approved'))];
+        } else {
+            $rules['applicant_type'] = ['required', Rule::in(['pelaku_usaha', 'komunitas'])];
+            $rules['applicant_name'] = ['required', 'string', 'max:150'];
+            $rules['applicant_email'] = ['required', 'email', 'max:150'];
+            $rules['applicant_phone'] = ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s]{9,20}$/'];
+            $rules['umkm_id'] = ['nullable', 'integer'];
+        }
 
         foreach ($form->fields as $field) {
             $rule = $field->is_required ? ['required'] : ['nullable'];
@@ -40,11 +50,33 @@ class EventSubmissionRequest extends FormRequest
             }
             if ($field->type === 'checkbox') {
                 $rule[] = 'max:50';
-                $rule[] = Rule::forEach(fn ($value) => Rule::in($field->optionList()));
+                $rule[] = function ($attribute, $value, $fail) use ($field) {
+                    if (is_array($value)) {
+                        $allowed = $field->optionList();
+                        foreach ($value as $item) {
+                            if (!empty($allowed) && ! in_array($item, $allowed, true)) {
+                                $fail("Pilihan pada {$field->label} tidak valid.");
+                            }
+                        }
+                    }
+                };
             }
             $rules['answers.'.$field->field_key] = $rule;
         }
 
         return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'applicant_name.required' => 'Nama lengkap wajib diisi.',
+            'applicant_email.required' => 'Email aktif wajib diisi.',
+            'applicant_email.email' => 'Format email tidak valid.',
+            'applicant_phone.required' => 'Nomor WhatsApp wajib diisi.',
+            'applicant_phone.regex' => 'Format nomor WhatsApp tidak valid.',
+            'applicant_type.required' => 'Tipe pendaftar wajib dipilih.',
+            'umkm_id.required' => 'Silakan pilih UMKM yang terdaftar dan disetujui.',
+        ];
     }
 }

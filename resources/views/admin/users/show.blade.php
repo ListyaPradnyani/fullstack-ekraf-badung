@@ -11,12 +11,14 @@
     </div>
     <div class="d-flex gap-2">
       <a href="{{ route('admin.users') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Kembali</a>
-      <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit Data / Role</a>
-      @if($user->id !== auth()->id())
-        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun {{ addslashes($user->name) }}?')">
-          @csrf @method('DELETE')
-          <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button>
-        </form>
+      @if(auth()->user()?->canEdit())
+        <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit Data / Role</a>
+        @if($user->id !== auth()->id())
+          <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun {{ addslashes($user->name) }}?')">
+            @csrf @method('DELETE')
+            <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button>
+          </form>
+        @endif
       @endif
     </div>
   </div>

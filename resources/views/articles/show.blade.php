@@ -60,22 +60,7 @@
   </style>
 </head>
 <body>
-  <header class="article-topbar py-2">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
-      <a href="{{ route('home') }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark fw-bold">
-        <img src="{{ asset('assets/images/logo-ekraf-badung.jpg') }}" alt="Logo EKRAF BADUNG" width="38" height="38" class="rounded-circle object-fit-cover">
-        <span>EKRAF BADUNG</span>
-      </a>
-      <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('articles.index') }}" class="btn btn-sm btn-outline-secondary">
-          <i class="bi bi-arrow-left me-1"></i>Semua Artikel
-        </a>
-        @auth
-          <a href="{{ route('dashboard') }}" class="btn btn-sm btn-ekraf">Dashboard</a>
-        @endauth
-      </div>
-    </div>
-  </header>
+@include('partials.public-topbar')
 
   <main class="py-5">
     <div class="container">

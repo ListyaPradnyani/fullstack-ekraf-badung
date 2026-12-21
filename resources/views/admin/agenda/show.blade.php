@@ -11,7 +11,9 @@
     </div>
     <div class="d-flex gap-2">
       <a href="{{ route('agenda.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Kembali ke Kalender</a>
-      <a href="{{ route('agenda.edit', $agenda) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+      @if(auth()->user()?->canEdit())
+        <a href="{{ route('agenda.edit', $agenda) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+      @endif
     </div>
   </div>
 </div>
@@ -78,13 +80,15 @@
           @if($agenda->user) ({{ $agenda->user->roleLabel() }}) @endif
           · Diperbarui {{ $agenda->updated_at->translatedFormat('d M Y, H:i') }}
         </div>
-        <div class="d-flex gap-2">
-          <a href="{{ route('agenda.edit', $agenda) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Agenda</a>
-          <form method="POST" action="{{ route('agenda.destroy', $agenda) }}" onsubmit="return confirm('Hapus meeting / agenda ini?')">
-            @csrf @method('DELETE')
-            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button>
-          </form>
-        </div>
+        @if(auth()->user()?->canEdit())
+          <div class="d-flex gap-2">
+            <a href="{{ route('agenda.edit', $agenda) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Agenda</a>
+            <form method="POST" action="{{ route('agenda.destroy', $agenda) }}" onsubmit="return confirm('Hapus meeting / agenda ini?')">
+              @csrf @method('DELETE')
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button>
+            </form>
+          </div>
+        @endif
       </div>
     </div>
   </div>

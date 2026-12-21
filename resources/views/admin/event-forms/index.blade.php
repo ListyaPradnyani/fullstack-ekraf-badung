@@ -9,7 +9,9 @@
         <button type="button" class="btn btn-light px-3 py-1 active" data-view-mode="grid" id="btnGrid"><i class="bi bi-grid-3x3-gap"></i> Grid</button>
         <button type="button" class="btn btn-light px-3 py-1" data-view-mode="list" id="btnList"><i class="bi bi-list-ul"></i> List</button>
       </div>
-      <a href="{{ route('admin.event-forms.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Buat Formulir</a>
+      @if(auth()->user()?->canEdit())
+        <a href="{{ route('admin.event-forms.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Buat Formulir</a>
+      @endif
     </div>
   </div>
 </div>
@@ -53,17 +55,19 @@
 
             <div class="d-flex flex-wrap gap-1 mt-auto pt-2 border-top">
               <a href="{{ route('admin.event-forms.show', $form) }}" class="btn btn-xs btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-eye"></i> Detail</a>
-              <a href="{{ route('admin.event-forms.edit', $form) }}" class="btn btn-xs btn-outline-primary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-pencil"></i> Edit</a>
-              <form method="POST" action="{{ route('admin.event-forms.destroy', $form) }}" class="d-inline ms-auto" onsubmit="return confirm('Hapus formulir ini beserta jawabannya?')">
-                @csrf @method('DELETE')
-                <button class="btn btn-xs btn-outline-danger py-1 px-2" style="font-size: 0.75rem;" title="Hapus"><i class="bi bi-trash"></i></button>
-              </form>
+              @if(auth()->user()?->canEdit())
+                <a href="{{ route('admin.event-forms.edit', $form) }}" class="btn btn-xs btn-outline-primary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-pencil"></i> Edit</a>
+                <form method="POST" action="{{ route('admin.event-forms.destroy', $form) }}" class="d-inline ms-auto" onsubmit="return confirm('Hapus formulir ini beserta jawabannya?')">
+                  @csrf @method('DELETE')
+                  <button class="btn btn-xs btn-outline-danger py-1 px-2" style="font-size: 0.75rem;" title="Hapus"><i class="bi bi-trash"></i></button>
+                </form>
+              @endif
             </div>
           </div>
         </article>
       </div>
     @empty
-      <div class="col-12"><div class="card"><div class="card-body text-center py-5 text-muted"><i class="bi bi-ui-checks-grid fs-1 d-block mb-2"></i>Belum ada formulir event. <a href="{{ route('admin.event-forms.create') }}">Buat formulir pertama</a>.</div></div></div>
+      <div class="col-12"><div class="card"><div class="card-body text-center py-5 text-muted"><i class="bi bi-ui-checks-grid fs-1 d-block mb-2"></i>Belum ada formulir event. @if(auth()->user()?->canEdit())<a href="{{ route('admin.event-forms.create') }}">Buat formulir pertama</a>@endif.</div></div></div>
     @endforelse
   </div>
 
@@ -98,11 +102,13 @@
             <td><span class="badge text-bg-light border">{{ $form->submissions_count }} pendaftar</span></td>
             <td class="text-end text-nowrap">
               <a href="{{ route('admin.event-forms.show', $form) }}" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i> Detail</a>
-              <a href="{{ route('admin.event-forms.edit', $form) }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
-              <form method="POST" action="{{ route('admin.event-forms.destroy', $form) }}" class="d-inline" onsubmit="return confirm('Hapus formulir ini beserta jawabannya?')">
-                @csrf @method('DELETE')
-                <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
-              </form>
+              @if(auth()->user()?->canEdit())
+                <a href="{{ route('admin.event-forms.edit', $form) }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+                <form method="POST" action="{{ route('admin.event-forms.destroy', $form) }}" class="d-inline" onsubmit="return confirm('Hapus formulir ini beserta jawabannya?')">
+                  @csrf @method('DELETE')
+                  <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              @endif
             </td>
           </tr>
         @empty

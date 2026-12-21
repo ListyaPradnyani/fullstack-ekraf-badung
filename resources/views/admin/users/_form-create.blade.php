@@ -24,7 +24,7 @@
         <option value="{{ $rk }}" @selected(old('role', $user->role ?: 'user') === $rk)>{{ $rlabel }}</option>
       @endforeach
     </select>
-    <div class="form-text">Sekretaris/Ibu, Tim Internal, dan Admin memiliki akses Kalender Agenda Internal.</div>
+    <div class="form-text">Support Admin memiliki akses penuh, Admin bersifat Read-Only, Pelaku Usaha mengelola UMKM sendiri.</div>
     @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
   </div>
 

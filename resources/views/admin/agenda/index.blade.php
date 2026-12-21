@@ -9,9 +9,11 @@
       <h1>Kalender Agenda Internal</h1>
       <p class="text-muted mb-0">Kelola jadwal meeting, rapat koordinasi, dan kegiatan</p>
     </div>
-    <div class="d-flex gap-2">
-      <a href="{{ route('agenda.create') }}" class="btn btn-primary"><i class="bi bi-calendar-plus"></i> Tambah Meeting / Agenda</a>
-    </div>
+    @if(auth()->user()?->canEdit())
+      <div class="d-flex gap-2">
+        <a href="{{ route('agenda.create') }}" class="btn btn-primary"><i class="bi bi-calendar-plus"></i> Tambah Meeting / Agenda</a>
+      </div>
+    @endif
   </div>
 </div>
 @endsection
@@ -58,12 +60,14 @@
   </div>
 
   {{-- Form Tambah Cepat Meeting / Agenda --}}
-  <div class="card mb-4" id="form-tambah-agenda">
-    <div class="card-body p-4">
-      <h2 class="h4 mb-3"><i class="bi bi-plus-circle text-success me-1"></i> Tambah meeting / agenda baru</h2>
-      @include('admin.agenda._form', ['action' => route('agenda.store'), 'method' => 'POST'])
+  @if(auth()->user()?->canEdit())
+    <div class="card mb-4" id="form-tambah-agenda">
+      <div class="card-body p-4">
+        <h2 class="h4 mb-3"><i class="bi bi-plus-circle text-success me-1"></i> Tambah meeting / agenda baru</h2>
+        @include('admin.agenda._form', ['action' => route('agenda.store'), 'method' => 'POST'])
+      </div>
     </div>
-  </div>
+  @endif
 
   {{-- Filter & Tabel Lengkap --}}
   <form method="GET" class="row g-2 mb-3 align-items-end">
@@ -117,15 +121,17 @@
             <td>{{ $a->lokasi ?: '—' }}</td>
             <td>{{ $a->peserta ? \Illuminate\Support\Str::limit($a->peserta, 40) : '—' }}</td>
             <td class="text-end text-nowrap">
-              @if($a->jenis === 'kegiatan')
+              @if($a->jenis === 'kegiatan' && auth()->user()?->canEdit())
                 <a href="{{ route('admin.event-forms.create', ['agenda_id' => $a->id]) }}" class="btn btn-xs btn-outline-success" title="Buat formulir event"><i class="bi bi-ui-checks-grid"></i> Form</a>
               @endif
               <a href="{{ route('agenda.show', $a) }}" class="btn btn-xs btn-outline-secondary" title="Lihat detail"><i class="bi bi-eye"></i> Detail</a>
-              <a href="{{ route('agenda.edit', $a) }}" class="btn btn-xs btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i> Edit</a>
-              <form method="POST" action="{{ route('agenda.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus agenda {{ addslashes($a->nama) }}?')">
-                @csrf @method('DELETE')
-                <button class="btn btn-xs btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
-              </form>
+              @if(auth()->user()?->canEdit())
+                <a href="{{ route('agenda.edit', $a) }}" class="btn btn-xs btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i> Edit</a>
+                <form method="POST" action="{{ route('agenda.destroy', $a) }}" class="d-inline" onsubmit="return confirm('Hapus agenda {{ addslashes($a->nama) }}?')">
+                  @csrf @method('DELETE')
+                  <button class="btn btn-xs btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                </form>
+              @endif
             </td>
           </tr>
         @empty
@@ -143,6 +149,7 @@
 <script>
 (function () {
   const events = @json($calendarEvents);
+  const canEdit = @json(auth()->user()?->canEdit());
   const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -217,7 +224,7 @@
                 </div>
                 <div class="d-flex gap-1 flex-shrink-0">
                   <a href="${esc(ev.show_url)}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Lihat detail"><i class="bi bi-eye"></i></a>
-                  <a href="${esc(ev.edit_url)}" class="btn btn-sm btn-outline-primary py-0 px-2" title="Edit"><i class="bi bi-pencil"></i></a>
+                  ${canEdit ? `<a href="${esc(ev.edit_url)}" class="btn btn-sm btn-outline-primary py-0 px-2" title="Edit"><i class="bi bi-pencil"></i></a>` : ''}
                 </div>
               </div>
             </div>`;

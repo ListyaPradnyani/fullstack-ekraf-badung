@@ -8,9 +8,11 @@
       <h1>Kelola Pengguna</h1>
       <p class="text-muted mb-0">{{ $users->total() }} pengguna terdaftar. Tambah, lihat detail, ubah data/role, atau hapus akun.</p>
     </div>
-    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
-      <i class="bi bi-person-plus"></i> Tambah Pengguna
-    </a>
+    @if(auth()->user()?->canEdit())
+      <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Tambah Pengguna
+      </a>
+    @endif
   </div>
 </div>
 @endsection
@@ -62,17 +64,21 @@
             </td>
             <td>{{ $u->email }}</td>
             <td>
-              <form method="POST" action="{{ route('admin.users.role', $u) }}" class="d-flex gap-2 align-items-center">
-                @csrf @method('PATCH')
-                <select name="role" class="form-select form-select-sm w-auto" @disabled($u->id === auth()->id()) aria-label="Role {{ $u->name }}">
-                  @foreach(\App\Models\User::ROLES as $rk => $rlabel)
-                    <option value="{{ $rk }}" @selected($u->role === $rk)>{{ $rlabel }}</option>
-                  @endforeach
-                </select>
-                @if($u->id !== auth()->id())
-                  <button class="btn btn-sm btn-outline-primary" title="Simpan perubahan role">Simpan</button>
-                @endif
-              </form>
+              @if(auth()->user()?->canEdit())
+                <form method="POST" action="{{ route('admin.users.role', $u) }}" class="d-flex gap-2 align-items-center">
+                  @csrf @method('PATCH')
+                  <select name="role" class="form-select form-select-sm w-auto" @disabled($u->id === auth()->id()) aria-label="Role {{ $u->name }}">
+                    @foreach(\App\Models\User::ROLES as $rk => $rlabel)
+                      <option value="{{ $rk }}" @selected($u->role === $rk)>{{ $rlabel }}</option>
+                    @endforeach
+                  </select>
+                  @if($u->id !== auth()->id())
+                    <button class="btn btn-sm btn-outline-primary" title="Simpan perubahan role">Simpan</button>
+                  @endif
+                </form>
+              @else
+                <span class="badge bg-light text-dark border">{{ $u->roleLabel() }}</span>
+              @endif
             </td>
             <td>{{ $u->umkms_count }}</td>
             <td class="text-nowrap text-muted">{{ $u->created_at?->translatedFormat('d M Y') ?: '—' }}</td>
@@ -80,14 +86,16 @@
               <a href="{{ route('admin.users.show', $u) }}" class="btn btn-xs btn-outline-secondary" title="Lihat detail">
                 <i class="bi bi-eye"></i> Detail
               </a>
-              <a href="{{ route('admin.users.edit', $u) }}" class="btn btn-xs btn-outline-primary" title="Edit data pengguna">
-                <i class="bi bi-pencil"></i> Edit
-              </a>
-              @if($u->id !== auth()->id())
-                <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($u->name) }}? Data UMKM terkait akan dilepas dari akun ini.')">
-                  @csrf @method('DELETE')
-                  <button class="btn btn-xs btn-outline-danger" title="Hapus pengguna"><i class="bi bi-trash"></i></button>
-                </form>
+              @if(auth()->user()?->canEdit())
+                <a href="{{ route('admin.users.edit', $u) }}" class="btn btn-xs btn-outline-primary" title="Edit data pengguna">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+                @if($u->id !== auth()->id())
+                  <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($u->name) }}? Data UMKM terkait akan dilepas dari akun ini.')">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-xs btn-outline-danger" title="Hapus pengguna"><i class="bi bi-trash"></i></button>
+                  </form>
+                @endif
               @endif
             </td>
           </tr>

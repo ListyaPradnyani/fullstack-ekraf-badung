@@ -51,23 +51,19 @@
         <button type="button" class="btn btn-sm btn-outline-primary" id="addField"><i class="bi bi-plus-lg"></i> Tambah pertanyaan</button>
       </div>
       <div id="fieldList"></div>
-      <div id="fieldTemplate" hidden>
+      <div id="fieldTemplate" class="d-none">
         <div class="event-field border rounded-3 p-3 mb-3 bg-light-subtle" data-field-index="__INDEX__">
           <div class="d-flex justify-content-between align-items-center mb-3"><b class="field-number">Pertanyaan</b><button type="button" class="btn btn-sm btn-outline-danger remove-field" title="Hapus pertanyaan"><i class="bi bi-trash"></i> Hapus</button></div>
           <input type="hidden" name="fields[__INDEX__][id]" value="">
           <input type="hidden" name="fields[__INDEX__][options]" value="" class="field-options">
+          <input type="hidden" name="fields[__INDEX__][field_key]" value="" class="field-key">
           <div class="row g-2">
-            <div class="col-md-5">
+            <div class="col-md-7">
               <label class="form-label req">Pertanyaan untuk pengisi</label>
               <input name="fields[__INDEX__][label]" class="form-control field-label" placeholder="Contoh: Kategori usaha" required>
-              <div class="form-text">Tulisan ini akan dilihat oleh pengisi formulir.</div>
+              <div class="form-text">Tulisan ini akan dilihat oleh pengisi formulir. Key internal digenerate otomatis.</div>
             </div>
-            <div class="col-md-3">
-              <label class="form-label req">Key internal</label>
-              <input name="fields[__INDEX__][field_key]" class="form-control field-key" placeholder="contoh: kategori" required>
-              <div class="form-text">Gunakan huruf, angka, atau tanda - / _.</div>
-            </div>
-            <div class="col-md-4">
+            <div class="col-md-5">
               <label class="form-label req">Jenis jawaban</label>
               <select name="fields[__INDEX__][type]" class="form-select field-type" required>@foreach($fieldTypes as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select>
             </div>
@@ -81,7 +77,7 @@
               </div>
             </div>
             <div class="col-md-8"><label class="form-label">Petunjuk tambahan <span class="text-muted fw-normal">(opsional)</span></label><input name="fields[__INDEX__][help_text]" class="form-control field-help" placeholder="Contoh: Pilih satu jawaban yang paling sesuai."></div>
-            <div class="col-md-4 d-flex align-items-end"><label class="form-check mb-2"><input type="hidden" name="fields[__INDEX__][is_required]" value="0"><input type="checkbox" name="fields[__INDEX__][is_required]" value="1" class="form-check-input field-required"> Wajib diisi pengisi</label></div>
+            <div class="col-md-4 d-flex align-items-end"><label class="form-check mb-2"><input type="hidden" name="fields[__INDEX__][is_required]" value="0"><input type="checkbox" name="fields[__INDEX__][is_required]" value="1" class="form-check-input field-required" checked> Wajib diisi pengisi</label></div>
           </div>
         </div>
       </div>
@@ -241,6 +237,12 @@
 
   @foreach($fields as $field) add(@json($field)); @endforeach
   updatePreview();
+
+  // Otomatis aktifkan mode preview jika parameter ?mode=preview terdeteksi
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('mode') === 'preview') {
+    switchMode('preview');
+  }
 })();
 </script>
 @endpush

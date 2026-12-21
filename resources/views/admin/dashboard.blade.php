@@ -8,9 +8,13 @@
       <p class="text-muted mb-0">Ringkasan kurasi UMKM Directory, kalender internal, dan manajemen pengguna.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <a href="{{ route('admin.articles.create') }}" class="btn btn-outline-primary"><i class="bi bi-newspaper"></i> Tambah Artikel</a>
+      @if(auth()->user()?->canEdit())
+        <a href="{{ route('admin.articles.create') }}" class="btn btn-outline-primary"><i class="bi bi-newspaper"></i> Tambah Artikel</a>
+      @endif
       <a href="{{ route('admin.articles.index') }}" class="btn btn-outline-secondary"><i class="bi bi-journal-text"></i> Kelola Artikel</a>
-      <a href="{{ route('admin.users.create') }}" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+      @if(auth()->user()?->canEdit())
+        <a href="{{ route('admin.users.create') }}" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+      @endif
       <a href="{{ route('agenda.index') }}" class="btn btn-primary"><i class="bi bi-calendar3"></i> Kalender Agenda</a>
     </div>
   </div>
@@ -43,7 +47,9 @@
             <div><b>{{ $u->nama_brand }}</b><div class="small text-muted">{{ $u->nama_pelaku }} · {{ $u->kecamatan ?: '—' }}</div></div>
             <div class="d-flex gap-2">
               <a href="{{ route('umkm.show', $u) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
-              <a href="{{ route('umkm.edit', $u) }}" class="btn btn-sm btn-outline-primary">Tinjau</a>
+              @if(auth()->user()?->canEdit())
+                <a href="{{ route('umkm.edit', $u) }}" class="btn btn-sm btn-outline-primary">Tinjau</a>
+              @endif
             </div>
           </div>
         @empty
@@ -73,11 +79,13 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
           <h2 class="h4 mb-0">Manajemen Pengguna</h2>
-          <div class="small text-muted">{{ $stat['internal_users'] }} akun internal (Admin/Sekretaris/Tim) · {{ $stat['users'] }} akun pelaku usaha</div>
+          <div class="small text-muted">{{ $stat['internal_users'] }} akun internal (Support Admin/Admin) · {{ $stat['users'] }} akun pelaku usaha</div>
         </div>
         <div class="d-flex gap-2">
           <a href="{{ route('admin.users') }}" class="btn btn-sm btn-outline-primary">Lihat Semua Pengguna</a>
-          <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+          @if(auth()->user()?->canEdit())
+            <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+          @endif
         </div>
       </div>
 
@@ -102,12 +110,14 @@
                 <td>{{ $pu->umkms_count }}</td>
                 <td class="text-end text-nowrap">
                   <a href="{{ route('admin.users.show', $pu) }}" class="btn btn-xs btn-outline-secondary">Lihat</a>
-                  <a href="{{ route('admin.users.edit', $pu) }}" class="btn btn-xs btn-outline-primary">Edit</a>
-                  @if($pu->id !== auth()->id())
-                    <form method="POST" action="{{ route('admin.users.destroy', $pu) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($pu->name) }}?')">
-                      @csrf @method('DELETE')
-                      <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
-                    </form>
+                  @if(auth()->user()?->canEdit())
+                    <a href="{{ route('admin.users.edit', $pu) }}" class="btn btn-xs btn-outline-primary">Edit</a>
+                    @if($pu->id !== auth()->id())
+                      <form method="POST" action="{{ route('admin.users.destroy', $pu) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($pu->name) }}?')">
+                        @csrf @method('DELETE')
+                        <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
+                      </form>
+                    @endif
                   @endif
                 </td>
               </tr>

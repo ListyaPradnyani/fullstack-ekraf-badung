@@ -15,6 +15,13 @@
     <button type="button" class="btn-close d-lg-none" id="adminSidebarClose" aria-label="Tutup menu"></button>
   </div>
 
+  @if(auth()->user()->isReadOnlyAdmin())
+    <div class="px-3 py-2 mx-3 mb-2 rounded-3 bg-warning-subtle text-warning-emphasis small fw-bold d-flex align-items-center gap-2">
+      <i class="bi bi-shield-lock-fill"></i>
+      <span>Mode Read-Only (Lihat Saja)</span>
+    </div>
+  @endif
+
   <nav class="admin-sidebar-nav">
     <div class="sidebar-section-label">Menu Utama</div>
     <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">

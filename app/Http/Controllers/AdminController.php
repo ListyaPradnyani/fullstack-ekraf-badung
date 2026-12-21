@@ -89,62 +89,155 @@ class AdminController extends Controller
         return back()->with('ok', $pesan);
     }
 
-    public function export(Request $request)
+    public function exportExcel(Request $request)
     {
-        return response()->streamDownload(function () use ($request) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM UTF-8 untuk Excel
+        $umkms = $this->filtered($request)->with('files')->get();
+        return new \App\Exports\UmkmExcelExport($request, $umkms);
+    }
 
-            // Header kolom manusiawi dalam Bahasa Indonesia
-            $headers = [
-                'No',
-                'Nama Brand / UMKM',
-                'Subsektor',
-                'Nama Pemilik',
-                'Kecamatan',
-                'No. WhatsApp',
-                'Alamat Usaha',
-                'Status Validasi',
-                'Riwayat Event Diikuti',
-                'NIB / Legalitas',
-                'Tanggal Daftar',
-            ];
-            fputcsv($out, $headers);
+    public function importTemplate()
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Template Import UMKM');
 
-            $no = 1;
-            $this->filtered($request)->chunk(200, function ($rows) use ($out, &$no) {
-                foreach ($rows as $u) {
-                    // Ambil NIB dari relasi file atau teks
-                    $nibFiles = $u->relationLoaded('files') ? $u->files->where('jenis', 'nib') : $u->filesOf('nib');
-                    $nibText = $nibFiles->isNotEmpty() ? ($nibFiles->first()->nama_asli ?: 'Ada') : '-';
+        $headers = [
+            'Nama Pelaku',
+            'Nama Brand',
+            'Kecamatan',
+            'No. WhatsApp',
+            'Alamat Usaha',
+            'Jam Operasional',
+            'Media Sosial',
+            'Produk yang Diajukan',
+            'Cerita Usaha',
+            'Subsektor (Kategori)',
+            'Status (pending/approved/rejected)',
+        ];
 
-                    // Format no wa agar angka 0 di depan tidak hilang di Excel (diawali tab atau kutip)
-                    $waFormatted = $u->no_wa ? "\t" . (string) $u->no_wa : '-';
+        $sheet->fromArray($headers, null, 'A1');
+        $sheet->getStyle('A1:K1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:K1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+        $sheet->getStyle('A1:K1')->getFill()->getStartColor()->setARGB('D9E1F2');
 
-                    // Bersihkan enter / newline pada alamat & cerita
-                    $alamatClean = trim(preg_replace('/\s+/', ' ', (string) $u->alamat));
-                    $statusLabel = $u->statusLabel();
-                    $riwayat = $u->hasParticipatedInEvent() ? collect($u->eventParticipationHistory())->pluck('event')->join(', ') : '-';
-                    $tglDaftar = $u->submitted_at ? $u->submitted_at->format('Y-m-d H:i') : '-';
+        // Contoh baris data dummy
+        $sheet->fromArray([
+            'Wayan Sudana',
+            'Kopi Kintamani Bali',
+            'Kuta',
+            '081234567890',
+            'Jl. Raya Kuta No. 12',
+            '08.00 - 22.00',
+            '@kopibali',
+            'Kopi Bubuk Arabika',
+            'Usaha kopi lokal khas Bali yang berdiri sejak 2018.',
+            'Kuliner',
+            'approved',
+        ], null, 'A2');
 
-                    $baris = [
-                        $no++,
-                        (string) $u->nama_brand,
-                        (string) $u->kategori,
-                        (string) $u->nama_pelaku,
-                        (string) $u->kecamatan,
-                        $waFormatted,
-                        $alamatClean,
-                        $statusLabel,
-                        $riwayat,
-                        $nibText,
-                        $tglDaftar,
-                    ];
-                    fputcsv($out, $baris);
-                }
-            });
-            fclose($out);
-        }, 'data-umkm-ekraf-badung-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        foreach (range('A', 'K') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 'template-import-umkm.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function importExcel(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:5120'],
+        ], [
+            'file.required' => 'Berkas Excel / CSV wajib diunggah.',
+            'file.mimes' => 'Format berkas harus .xlsx atau .csv.',
+        ]);
+
+        $file = $request->file('file');
+        $path = $file->getRealPath();
+
+        try {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($path);
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray(null, true, true, true);
+        } catch (\Exception $e) {
+            return back()->withErrors(['file' => 'Gagal membaca berkas Excel: ' . $e->getMessage()]);
+        }
+
+        if (count($rows) <= 1) {
+            return back()->withErrors(['file' => 'Berkas Excel kosong atau tidak memiliki baris data.']);
+        }
+
+        $headerSkipped = false;
+        $importedCount = 0;
+        $duplicateCount = 0;
+
+        foreach ($rows as $index => $row) {
+            // Lewati baris pertama (header)
+            if (!$headerSkipped) {
+                $headerSkipped = true;
+                continue;
+            }
+
+            // Ambil kolom sesuai urutan template
+            $namaPelaku = trim($row['A'] ?? '');
+            $namaBrand = trim($row['B'] ?? '');
+            $kecamatan = trim($row['C'] ?? '');
+            $noWa = trim($row['D'] ?? '');
+            $alamat = trim($row['E'] ?? '');
+            $jamBuka = trim($row['F'] ?? '');
+            $mediaSosial = trim($row['G'] ?? '');
+            $produk = trim($row['H'] ?? '');
+            $ceritaUsaha = trim($row['I'] ?? '');
+            $kategori = trim($row['J'] ?? '');
+            $status = strtolower(trim($row['K'] ?? 'pending'));
+
+            // Abaikan baris kosong total
+            if (!$namaPelaku && !$namaBrand) {
+                continue;
+            }
+
+            if (!in_array($status, ['pending', 'approved', 'rejected'])) {
+                $status = 'pending';
+            }
+
+            // Cek duplikasi berdasarkan kesamaan nama_brand (case-insensitive)
+            $exists = Umkm::whereRaw('LOWER(nama_brand) = ?', [strtolower($namaBrand)])->exists();
+            if ($exists) {
+                $duplicateCount++;
+                continue;
+            }
+
+            Umkm::create([
+                'user_id' => auth()->id(),
+                'nama_pelaku' => $namaPelaku ?: 'Pelaku Usaha',
+                'nama_brand' => $namaBrand ?: 'Brand UMKM',
+                'kecamatan' => $kecamatan ?: null,
+                'no_wa' => $noWa ?: null,
+                'alamat' => $alamat ?: null,
+                'jam_buka' => $jamBuka ?: null,
+                'media_sosial' => $mediaSosial ?: null,
+                'produk' => $produk ?: null,
+                'cerita_usaha' => $ceritaUsaha ?: null,
+                'kategori' => $kategori ?: null,
+                'status' => $status,
+                'submitted_at' => now(),
+                'setuju_data' => true,
+                'tampilkan_kontak' => true,
+            ]);
+
+            $importedCount++;
+        }
+
+        $msg = "Berhasil mengimpor {$importedCount} data UMKM.";
+        if ($duplicateCount > 0) {
+            $msg .= " {$duplicateCount} data dilewati karena duplikat brand.";
+        }
+
+        return back()->with('ok', $msg);
     }
 
     public function approve(Request $request, Umkm $umkm)

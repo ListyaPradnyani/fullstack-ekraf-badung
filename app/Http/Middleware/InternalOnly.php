@@ -10,7 +10,12 @@ class InternalOnly
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->canManageAgenda(), 403, 'Halaman kalender agenda hanya untuk sekretaris, tim, dan admin.');
+        $user = $request->user();
+        abort_unless($user && $user->isAdmin(), 403, 'Halaman kalender agenda hanya untuk Support Admin.');
+
+        if ($user->isReadOnlyAdmin() && !in_array($request->method(), ['GET', 'HEAD'], true)) {
+            abort(403, 'Akses terbatas: akun Admin hanya memiliki hak lihat (read-only) pada kalender agenda.');
+        }
 
         return $next($request);
     }

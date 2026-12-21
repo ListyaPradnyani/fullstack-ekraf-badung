@@ -6,19 +6,38 @@ use App\Models\Umkm;
 use App\Models\User;
 use App\Support\UmkmCsvImporter;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun admin (ubah lewat ADMIN_EMAIL / ADMIN_PASSWORD di .env sebelum seeding)
+        // 3 Akun Dummy Testing Utama
         User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@ekrafbadung.test')],
-            ['name' => 'Admin Ekraf Badung', 'password' => env('ADMIN_PASSWORD', 'ganti-password-ini'), 'role' => 'admin'],
+            ['email' => 'superadmin@gmail.com'],
+            [
+                'name' => 'Support Admin Ekraf',
+                'password' => Hash::make('superadmin123'),
+                'role' => 'support_admin',
+            ]
         );
+
         User::updateOrCreate(
-            ['email' => 'user@ekrafbadung.test'],
-            ['name' => 'Pelaku Usaha Contoh', 'password' => 'password123', 'role' => 'user'],
+            ['email' => 'admin@gmail.com'],
+            [
+                'name' => 'Admin Ekraf (View Only)',
+                'password' => Hash::make('admin123'),
+                'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'user@gmail.com'],
+            [
+                'name' => 'Pelaku Usaha Contoh',
+                'password' => Hash::make('user123'),
+                'role' => 'user',
+            ]
         );
 
         $this->seedContoh();

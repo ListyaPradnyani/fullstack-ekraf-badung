@@ -10,8 +10,11 @@
       <p class="text-muted mb-0">{{ $eventForm->agenda?->nama ?? 'Event / Agenda' }} · Total {{ $eventForm->submissions->count() }} Pengajuan</p>
     </div>
     <div class="d-flex gap-2">
+      <a href="{{ route('admin.event-forms.edit', ['eventForm' => $eventForm->id, 'mode' => 'preview']) }}" class="btn btn-outline-success"><i class="bi bi-eye"></i> Preview Pengisi</a>
       <a href="{{ route('admin.event-forms.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Kembali</a>
-      <a href="{{ route('admin.event-forms.edit', $eventForm) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit Formulir</a>
+      @if(auth()->user()?->canEdit())
+        <a href="{{ route('admin.event-forms.edit', $eventForm) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit Formulir</a>
+      @endif
     </div>
   </div>
 </div>
@@ -73,10 +76,10 @@
             @forelse($submissions as $submission)
               <tr>
                 <td class="ps-4">
-                  <div class="fw-bold text-dark">{{ $submission->umkm?->nama_brand ?? '—' }}</div>
-                  <div class="small text-muted">{{ $submission->umkm?->kategori ?: 'Subsektor belum diisi' }}</div>
+                  <div class="fw-bold text-dark">{{ $submission->umkm?->nama_brand ?? $submission->applicant_name ?? '—' }}</div>
+                  <div class="small text-muted">{{ $submission->umkm?->kategori ?: ($submission->applicant_type === 'komunitas' ? 'Komunitas' : 'Pelaku Usaha') }}</div>
                 </td>
-                <td>{{ $submission->umkm?->nama_pelaku ?? '—' }}</td>
+                <td>{{ $submission->umkm?->nama_pelaku ?? $submission->applicant_name ?? '—' }}</td>
                 <td class="text-nowrap small text-muted">{{ optional($submission->submitted_at)->translatedFormat('d M Y, H:i') }}</td>
                 @foreach($eventForm->fields as $field)
                   @php($answer = $submission->answers->firstWhere('form_field_id', $field->id))

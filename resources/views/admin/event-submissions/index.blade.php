@@ -6,7 +6,10 @@
   <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div>
       <h1>Pengajuan Peserta Event</h1>
-      <p class="text-muted mb-0">Kelola dan tinjau pendaftaran UMKM untuk seluruh event/formulir aktif.</p>
+      <p class="text-muted mb-0">Kelola dan tinjau pendaftaran UMKM maupun pendaftar umum untuk seluruh event/formulir aktif.</p>
+    </div>
+    <div>
+      <a href="{{ route('admin.event-submissions.export-excel', request()->query()) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)</a>
     </div>
   </div>
 </div>
@@ -22,50 +25,47 @@
     </a>
     <a href="{{ route('admin.event-submissions.index', array_filter(['status' => 'pending', 'event_form_id' => request('event_form_id'), 'agenda_id' => request('agenda_id')])) }}"
        class="status-pill-link is-pending {{ request('status') === 'pending' ? 'active' : '' }}">
-      <i class="bi bi-clock-history"></i> <span>Menunggu Review</span> <b>{{ $stats['pending'] }}</b>
+      <span>Menunggu</span> <b>{{ $stats['pending'] }}</b>
     </a>
     <a href="{{ route('admin.event-submissions.index', array_filter(['status' => 'approved', 'event_form_id' => request('event_form_id'), 'agenda_id' => request('agenda_id')])) }}"
        class="status-pill-link is-approved {{ request('status') === 'approved' ? 'active' : '' }}">
-      <i class="bi bi-check-circle"></i> <span>Disetujui</span> <b>{{ $stats['approved'] }}</b>
+      <span>Disetujui</span> <b>{{ $stats['approved'] }}</b>
     </a>
     <a href="{{ route('admin.event-submissions.index', array_filter(['status' => 'rejected', 'event_form_id' => request('event_form_id'), 'agenda_id' => request('agenda_id')])) }}"
        class="status-pill-link is-rejected {{ request('status') === 'rejected' ? 'active' : '' }}">
-      <i class="bi bi-x-circle"></i> <span>Ditolak</span> <b>{{ $stats['rejected'] }}</b>
+      <span>Ditolak</span> <b>{{ $stats['rejected'] }}</b>
     </a>
   </div>
 
-  {{-- Filter Pencarian & Event + Toggle Mode Grid / List --}}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 bg-white p-3 rounded-4 border shadow-sm">
-    <form method="GET" class="row g-2 align-items-center flex-grow-1">
+  {{-- Filter Bar & View Toggle --}}
+  <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 d-flex flex-wrap flex-row align-items-center gap-3">
+    <form method="GET" action="{{ route('admin.event-submissions.index') }}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
       @if(request('status'))
         <input type="hidden" name="status" value="{{ request('status') }}">
       @endif
-      <div class="col-md-5">
-        <select name="agenda_id" id="agenda_id" class="form-select">
-          <option value="">Semua Event (Kegiatan)</option>
-          @foreach($agendas ?? [] as $agenda)
-            <option value="{{ $agenda->id }}" {{ request('agenda_id') == $agenda->id ? 'selected' : '' }}>
-              {{ $agenda->nama }} ({{ optional($agenda->tanggal)->format('d/m/Y') }})
-            </option>
-          @endforeach
-        </select>
-      </div>
-      <div class="col-md-4">
-        <select name="event_form_id" id="event_form_id" class="form-select">
+      <div class="flex-grow-1" style="min-width: 220px;">
+        <select name="event_form_id" class="form-select form-select-sm" onchange="this.form.submit()">
           <option value="">Semua Formulir Event</option>
           @foreach($forms as $form)
-            <option value="{{ $form->id }}" {{ request('event_form_id') == $form->id ? 'selected' : '' }}>
-              {{ $form->agenda?->nama ?? 'Event' }} — {{ $form->title }}
+            <option value="{{ $form->id }}" @selected(request('event_form_id') == $form->id)>
+              {{ $form->agenda?->nama ? '[' . $form->agenda->nama . '] ' : '' }}{{ $form->title }}
             </option>
           @endforeach
         </select>
       </div>
-      <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-filter"></i> Filter</button>
-        @if(request('event_form_id') || request('agenda_id') || request('status'))
-          <a href="{{ route('admin.event-submissions.index') }}" class="btn btn-outline-secondary" title="Reset Filter"><i class="bi bi-x-lg"></i></a>
-        @endif
+
+      <div style="min-width: 200px;">
+        <select name="agenda_id" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">Semua Agenda Kegiatan</option>
+          @foreach($agendas as $agenda)
+            <option value="{{ $agenda->id }}" @selected(request('agenda_id') == $agenda->id)>{{ $agenda->nama }}</option>
+          @endforeach
+        </select>
       </div>
+
+      @if(request('event_form_id') || request('agenda_id') || request('status'))
+        <a href="{{ route('admin.event-submissions.index') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg me-1"></i> Reset</a>
+      @endif
     </form>
 
     <div class="view-mode-switch ms-auto" role="group" aria-label="Mode tampilan pengajuan">
@@ -81,11 +81,15 @@
   {{-- MODE GRID --}}
   <div id="submissionGridView" class="admin-umkm-grid mb-4">
     @forelse($submissions as $submission)
-      @php($foto = $submission->umkm?->filesOf('produk')->map->imageUrl()->filter()->first())
+      @php
+        $foto = $submission->umkm?->filesOf('produk')->map->imageUrl()->filter()->first();
+        $brandOrName = $submission->umkm?->nama_brand ?? $submission->applicant_name ?? '—';
+        $personOrType = $submission->umkm?->nama_pelaku ?? ($submission->applicant_type === 'komunitas' ? 'Komunitas / Perorangan' : 'Pelaku Usaha');
+      @endphp
       <article class="admin-u-card">
         <div class="admin-u-media">
           @if($foto)
-            <img src="{{ $foto }}" alt="{{ $submission->umkm?->nama_brand }}" loading="lazy" onerror="this.style.display='none'">
+            <img src="{{ $foto }}" alt="{{ $brandOrName }}" loading="lazy" onerror="this.style.display='none'">
           @else
             <div class="admin-u-placeholder"><i class="bi bi-shop"></i></div>
           @endif
@@ -103,9 +107,14 @@
         </div>
 
         <div class="admin-u-body">
-          <h2 class="admin-u-title" title="{{ $submission->umkm?->nama_brand }}">{{ $submission->umkm?->nama_brand ?? '—' }}</h2>
+          <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
+            <h2 class="admin-u-title mb-0" title="{{ $brandOrName }}">{{ $brandOrName }}</h2>
+            @if($submission->registration_code)
+              <span class="badge bg-light text-secondary font-monospace" style="font-size: 0.7rem;">{{ $submission->registration_code }}</span>
+            @endif
+          </div>
           <div class="admin-u-meta mb-2">
-            <span><i class="bi bi-person"></i> {{ $submission->umkm?->nama_pelaku ?? $submission->user?->name }}</span>
+            <span><i class="bi bi-person"></i> {{ $personOrType }}</span>
             <span><i class="bi bi-calendar3"></i> {{ optional($submission->submitted_at)->translatedFormat('d M Y') }}</span>
           </div>
           <div class="small text-muted mb-3 text-truncate">
@@ -134,7 +143,8 @@
           <thead class="table-light">
             <tr>
               <th class="ps-3">Event / Formulir</th>
-              <th>UMKM &amp; Pemilik</th>
+              <th>Pendaftar / UMKM</th>
+              <th>Kode Registrasi</th>
               <th>Waktu Kirim</th>
               <th>Status Review</th>
               <th>Reviewer</th>
@@ -143,14 +153,25 @@
           </thead>
           <tbody>
             @forelse($submissions as $submission)
+              @php
+                $brandOrName = $submission->umkm?->nama_brand ?? $submission->applicant_name ?? '—';
+                $personOrType = $submission->umkm?->nama_pelaku ?? ($submission->applicant_type === 'komunitas' ? 'Komunitas / Perorangan' : 'Pelaku Usaha');
+              @endphp
               <tr>
                 <td class="ps-3">
                   <div class="fw-bold text-dark">{{ $submission->form?->agenda?->nama ?? 'Event' }}</div>
                   <div class="text-muted small">{{ $submission->form?->title }}</div>
                 </td>
                 <td>
-                  <div class="fw-semibold text-primary">{{ $submission->umkm?->nama_brand ?? '—' }}</div>
-                  <div class="text-muted small">{{ $submission->umkm?->nama_pelaku ?? $submission->user?->name }}</div>
+                  <div class="fw-semibold text-primary">{{ $brandOrName }}</div>
+                  <div class="text-muted small">{{ $personOrType }}</div>
+                </td>
+                <td>
+                  @if($submission->registration_code)
+                    <span class="badge bg-light text-dark font-monospace">{{ $submission->registration_code }}</span>
+                  @else
+                    <span class="text-muted small">—</span>
+                  @endif
                 </td>
                 <td class="text-nowrap small text-muted">
                   {{ optional($submission->submitted_at)->translatedFormat('d M Y H:i') }}
@@ -175,7 +196,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="6" class="text-center text-muted py-5">
+                <td colspan="7" class="text-center text-muted py-5">
                   <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
                   Belum ada pengajuan peserta event yang ditemukan.
                 </td>
@@ -187,9 +208,10 @@
     </div>
   </div>
 
+  {{-- Pagination --}}
   @if($submissions->hasPages())
-    <div class="mt-4">
-      {{ $submissions->links('pagination::bootstrap-5') }}
+    <div class="d-flex justify-content-center mt-4">
+      {{ $submissions->links() }}
     </div>
   @endif
 </div>
@@ -197,35 +219,30 @@
 
 @push('scripts')
 <script>
-(function () {
-  const STORE_KEY = 'ekraf_admin_submissions_view';
-  const gridView = document.getElementById('submissionGridView');
-  const listView = document.getElementById('submissionListView');
-  const modeBtns = document.querySelectorAll('[data-view-mode]');
+  document.addEventListener('DOMContentLoaded', () => {
+    const gridView = document.getElementById('submissionGridView');
+    const listView = document.getElementById('submissionListView');
+    const viewButtons = document.querySelectorAll('.view-mode-btn');
 
-  let currentMode = localStorage.getItem(STORE_KEY) || 'grid';
-  if (currentMode !== 'grid' && currentMode !== 'list') currentMode = 'grid';
+    viewButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-view-mode');
+        viewButtons.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
 
-  function applyMode(mode) {
-    currentMode = mode;
-    localStorage.setItem(STORE_KEY, mode);
-
-    const isGrid = mode === 'grid';
-    gridView?.classList.toggle('d-none', !isGrid);
-    listView?.classList.toggle('d-none', isGrid);
-
-    modeBtns.forEach(b => {
-      const on = b.dataset.viewMode === mode;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (mode === 'grid') {
+          gridView.classList.remove('d-none');
+          listView.classList.add('d-none');
+        } else {
+          listView.classList.remove('d-none');
+          gridView.classList.add('d-none');
+        }
+      });
     });
-  }
-
-  modeBtns.forEach(b => {
-    b.addEventListener('click', () => applyMode(b.dataset.viewMode));
   });
-
-  applyMode(currentMode);
-})();
 </script>
 @endpush

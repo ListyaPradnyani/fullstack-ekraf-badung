@@ -12,13 +12,12 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLES = [
-        'admin' => 'Admin',
-        'sekretaris' => 'Sekretaris',
-        'tim' => 'Tim Internal',
+        'support_admin' => 'Support Admin',
+        'admin' => 'Admin (Read-Only)',
         'user' => 'Pelaku Usaha',
     ];
 
-    public const INTERNAL_ROLES = ['admin', 'sekretaris', 'tim'];
+    public const INTERNAL_ROLES = ['support_admin', 'admin'];
 
     protected $fillable = ['name', 'email', 'password', 'role', 'avatar'];
 
@@ -32,9 +31,24 @@ class User extends Authenticatable
         ];
     }
 
+    public function isSupportAdmin(): bool
+    {
+        return $this->role === 'support_admin';
+    }
+
     public function isAdmin(): bool
     {
+        return in_array($this->role, ['support_admin', 'admin'], true);
+    }
+
+    public function isReadOnlyAdmin(): bool
+    {
         return $this->role === 'admin';
+    }
+
+    public function canEdit(): bool
+    {
+        return $this->isSupportAdmin();
     }
 
     public function isInternal(): bool
@@ -44,7 +58,7 @@ class User extends Authenticatable
 
     public function canManageAgenda(): bool
     {
-        return $this->isInternal();
+        return $this->isSupportAdmin();
     }
 
     public function roleLabel(): string
@@ -56,9 +70,6 @@ class User extends Authenticatable
     {
         if ($this->isAdmin()) {
             return 'admin.dashboard';
-        }
-        if ($this->canManageAgenda()) {
-            return 'agenda.index';
         }
 
         return 'umkm.index';

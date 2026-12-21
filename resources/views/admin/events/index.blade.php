@@ -4,7 +4,9 @@
 <div class="page-head">
   <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div><h1>Daftar Event</h1><p class="text-muted mb-0">Tambah, ubah, dan kelola event yang tampil di Agenda Kegiatan landing page.</p></div>
-    <a href="{{ route('admin.events.create') }}" class="btn btn-primary"><i class="bi bi-calendar-plus"></i> Tambah Event</a>
+    @if(auth()->user()?->canEdit())
+      <a href="{{ route('admin.events.create') }}" class="btn btn-primary"><i class="bi bi-calendar-plus"></i> Tambah Event</a>
+    @endif
   </div>
 </div>
 @endsection
@@ -61,19 +63,21 @@
             </div>
 
             <div class="d-flex flex-wrap gap-1 pt-1">
-              <a href="{{ route('admin.events.edit', $event) }}" class="btn btn-xs btn-outline-primary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-pencil"></i> Edit</a>
-              <a href="{{ route('admin.event-forms.create', ['agenda_id' => $event->id]) }}" class="btn btn-xs btn-outline-success py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-plus-lg"></i> Form</a>
               <a href="{{ route('agenda.show', $event) }}" class="btn btn-xs btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-eye"></i> Detail</a>
-              <form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="d-inline ms-auto" onsubmit="return confirm('Hapus event {{ addslashes($event->nama) }} beserta formulirnya?')">
-                @csrf @method('DELETE')
-                <button class="btn btn-xs btn-outline-danger py-1 px-2" style="font-size: 0.75rem;" title="Hapus event"><i class="bi bi-trash"></i></button>
-              </form>
+              @if(auth()->user()?->canEdit())
+                <a href="{{ route('admin.events.edit', $event) }}" class="btn btn-xs btn-outline-primary py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-pencil"></i> Edit</a>
+                <a href="{{ route('admin.event-forms.create', ['agenda_id' => $event->id]) }}" class="btn btn-xs btn-outline-success py-1 px-2" style="font-size: 0.75rem;"><i class="bi bi-plus-lg"></i> Form</a>
+                <form method="POST" action="{{ route('admin.events.destroy', $event) }}" class="d-inline ms-auto" onsubmit="return confirm('Hapus event {{ addslashes($event->nama) }} beserta formulirnya?')">
+                  @csrf @method('DELETE')
+                  <button class="btn btn-xs btn-outline-danger py-1 px-2" style="font-size: 0.75rem;" title="Hapus event"><i class="bi bi-trash"></i></button>
+                </form>
+              @endif
             </div>
           </div>
         </article>
       </div>
     @empty
-      <div class="col-12"><div class="card"><div class="card-body text-center py-5 text-muted"><i class="bi bi-calendar-x fs-1 d-block mb-2"></i>Belum ada event kegiatan. <a href="{{ route('admin.events.create') }}">Tambah event pertama</a>.</div></div></div>
+      <div class="col-12"><div class="card"><div class="card-body text-center py-5 text-muted"><i class="bi bi-calendar-x fs-1 d-block mb-2"></i>Belum ada event kegiatan. @if(auth()->user()?->canEdit())<a href="{{ route('admin.events.create') }}">Tambah event pertama</a>@endif.</div></div></div>
     @endforelse
   </div>
   <div class="mt-4">{{ $events->links('pagination::bootstrap-5') }}</div>

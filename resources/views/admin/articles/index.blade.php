@@ -8,9 +8,11 @@
     <h1 class="h3 fw-bold mb-1">Artikel &amp; Berita</h1>
     <p class="text-muted mb-0">Kelola berita dan artikel publik (urutan terbaru muncul lebih dulu / LIFO).</p>
   </div>
-  <a href="{{ route('admin.articles.create') }}" class="btn btn-primary">
-    <i class="bi bi-plus-lg me-1"></i> Tambah Artikel
-  </a>
+  @if(auth()->user()?->canEdit())
+    <a href="{{ route('admin.articles.create') }}" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i> Tambah Artikel
+    </a>
+  @endif
 </div>
 
 <div class="card border-0 shadow-sm mb-4">
@@ -86,23 +88,25 @@
                 <a href="{{ route('articles.show', $article) }}" target="_blank" class="btn btn-outline-secondary" title="Lihat Detail">
                   <i class="bi bi-eye"></i>
                 </a>
-                <a href="{{ route('admin.articles.edit', $article) }}" class="btn btn-outline-primary" title="Edit">
-                  <i class="bi bi-pencil"></i>
-                </a>
-                <form method="POST" action="{{ route('admin.articles.destroy', $article) }}" onsubmit="return confirm('Hapus artikel ini?');">
-                  @csrf
-                  @method('DELETE')
-                  <button type="submit" class="btn btn-outline-danger" title="Hapus">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </form>
+                @if(auth()->user()?->canEdit())
+                  <a href="{{ route('admin.articles.edit', $article) }}" class="btn btn-outline-primary" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form method="POST" action="{{ route('admin.articles.destroy', $article) }}" onsubmit="return confirm('Hapus artikel ini?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline-danger" title="Hapus">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                @endif
               </div>
             </td>
           </tr>
         @empty
           <tr>
             <td colspan="6" class="text-center py-4 text-muted">
-              Belum ada artikel. Klik <strong>Tambah Artikel</strong> untuk membuat berita baru.
+              Belum ada artikel. @if(auth()->user()?->canEdit())Klik <strong>Tambah Artikel</strong> untuk membuat berita baru.@endif
             </td>
           </tr>
         @endforelse

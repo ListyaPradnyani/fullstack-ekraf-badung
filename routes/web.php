@@ -38,6 +38,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/event-forms/{eventForm}', [EventFormController::class, 'show'])->name('event-forms.show');
+Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->name('event-forms.store');
+Route::get('/event-submissions/{submission}/success', [EventFormController::class, 'success'])->name('event-forms.success');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -63,8 +65,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{eventForm}', [AdminEventFormController::class, 'destroy'])->name('destroy');
     });
 
-    Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->middleware('auth')->name('event-forms.store');
-    Route::get('/event-submissions/{submission}/success', [EventFormController::class, 'success'])->name('event-forms.success');
+    // Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->middleware('auth')->name('event-forms.store');
+    // Route::get('/event-submissions/{submission}/success', [EventFormController::class, 'success'])->name('event-forms.success');
 
     Route::get('/dashboard', fn () => redirect()->route(auth()->user()->homeRouteName()))
         ->name('dashboard');
@@ -82,13 +84,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/umkm', [AdminController::class, 'umkm'])->name('umkm.index');
-        Route::get('/umkm/export', [AdminController::class, 'export'])->name('umkm.export');
+        Route::get('/umkm/export-excel', [AdminController::class, 'exportExcel'])->name('umkm.export-excel');
+        Route::get('/umkm/import-template', [AdminController::class, 'importTemplate'])->name('umkm.import-template');
+        Route::post('/umkm/import-excel', [AdminController::class, 'importExcel'])->name('umkm.import-excel');
         Route::post('/umkm/bulk', [AdminController::class, 'bulk'])->name('umkm.bulk');
         Route::patch('/umkm/{umkm}/approve', [AdminController::class, 'approve'])->name('umkm.approve');
         Route::patch('/umkm/{umkm}/reject', [AdminController::class, 'reject'])->name('umkm.reject');
 
         // Pengajuan Peserta Event oleh Admin
         Route::get('/event-submissions', [App\Http\Controllers\Admin\EventSubmissionController::class, 'index'])->name('event-submissions.index');
+        Route::get('/event-submissions/export-excel', [App\Http\Controllers\Admin\EventSubmissionController::class, 'exportExcel'])->name('event-submissions.export-excel');
         Route::get('/event-submissions/{submission}', [App\Http\Controllers\Admin\EventSubmissionController::class, 'show'])->name('event-submissions.show');
         Route::patch('/event-submissions/{submission}/approve', [App\Http\Controllers\Admin\EventSubmissionController::class, 'approve'])->name('event-submissions.approve');
         Route::patch('/event-submissions/{submission}/reject', [App\Http\Controllers\Admin\EventSubmissionController::class, 'reject'])->name('event-submissions.reject');
