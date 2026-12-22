@@ -64,6 +64,7 @@ class UmkmRequest extends FormRequest
             'foto_legalitas.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
             'hapus_file' => ['nullable', 'array'],
             'hapus_file.*' => ['integer'],
+            'extra' => ['nullable', 'array'],
         ];
 
         if ($admin) {
@@ -113,10 +114,31 @@ class UmkmRequest extends FormRequest
     public function dataUmkm(): array
     {
         $d = $this->validated();
+        
+        // Handle extra dynamic answers & file uploads
+        $extraInput = $this->input('extra', []);
+        $extraAnswers = [];
+        $extraFields = \App\Models\UmkmFormField::where('form_type', 'umkm')->active()->get();
+
+        foreach ($extraFields as $field) {
+            if ($field->field_type === 'file') {
+                if ($this->hasFile("extra.{$field->name}")) {
+                    $path = $this->file("extra.{$field->name}")->store('umkm/extra', 'public');
+                    $extraAnswers[$field->name] = $path;
+                } else {
+                    // retain existing if editing
+                    $extraAnswers[$field->name] = $this->input("old_extra.{$field->name}");
+                }
+            } else {
+                $extraAnswers[$field->name] = $extraInput[$field->name] ?? null;
+            }
+        }
+        $d['extra_answers'] = $extraAnswers;
+
         $d = array_intersect_key($d, array_flip([
             'nama_pelaku', 'nama_brand', 'kategori', 'kecamatan', 'no_wa', 'alamat', 'media_sosial',
             'produk', 'cerita_usaha', 'jam_buka', 'legalitas', 'kesiapan', 'tampilkan_kontak',
-            'status', 'catatan_admin',
+            'status', 'catatan_admin', 'extra_answers',
         ]));
         $d['legalitas'] = array_values($d['legalitas'] ?? []);
         $d['kesiapan'] = array_values($d['kesiapan'] ?? []);

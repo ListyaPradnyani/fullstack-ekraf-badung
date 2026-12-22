@@ -49,6 +49,9 @@
     <a href="{{ route('admin.umkm.index') }}" class="sidebar-link {{ request()->routeIs('admin.umkm.*', 'umkm.*') ? 'active' : '' }}">
       <i class="bi bi-shop"></i><span>Data UMKM</span>
     </a>
+    <a href="{{ route('admin.umkm-form-fields.index') }}" class="sidebar-link {{ request()->routeIs('admin.umkm-form-fields.*') ? 'active' : '' }}">
+      <i class="bi bi-ui-checks"></i><span>Form Data UMKM</span>
+    </a>
     <a href="{{ route('admin.communities.index') }}" class="sidebar-link {{ request()->routeIs('admin.communities.*') ? 'active' : '' }}">
       <i class="bi bi-people-fill"></i><span>Data Komunitas</span>
     </a>
