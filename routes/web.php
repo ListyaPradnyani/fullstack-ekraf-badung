@@ -121,6 +121,7 @@ Route::middleware('auth')->group(function () {
 
         // CRUD Artikel & Berita
         Route::resource('articles', AdminArticleController::class)->except(['show']);
+        Route::post('/articles/upload-image', [AdminArticleController::class, 'uploadInlineImage'])->name('articles.upload-image');
 
         // CMS konten landing page
         Route::prefix('landing')->name('landing.')->group(function () {
