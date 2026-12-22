@@ -11,16 +11,6 @@
           <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
           Pusat Pemerintahan (Puspem) Kabupaten Badung, Mangupraja Mandala, Jl. Raya Sempidi, Mengwi, Kabupaten Badung, Bali 80351
         </p>
-        <div class="footer-callcenter" style="margin-top: 10px; font-size: 0.92rem; opacity: 0.95; display: flex; flex-direction: column; gap: 4px;">
-          <div>
-            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
-            <strong>Sekre:</strong> <a href="tel:+623619009200" style="color: inherit; text-decoration: none;">(0361) 9009200</a>
-          </div>
-          <div>
-            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
-            <strong>Bidang 1:</strong> <a href="tel:+623619009201" style="color: inherit; text-decoration: none;">(0361) 9009201</a>
-          </div>
-        </div>
         <div class="footer-social" aria-label="Media Sosial Ekraf Badung">
           <a href="https://www.instagram.com/ekrafbadung/" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="Instagram" title="Instagram">
             <i class="bi bi-instagram" aria-hidden="true"></i>

@@ -35,6 +35,14 @@ class EventSubmissionRequest extends FormRequest
         }
 
         foreach ($form->fields as $field) {
+            if ($field->type === 'image') {
+                $rules['answers.'.$field->field_key] = array_merge(
+                    [$field->is_required ? 'required' : 'nullable'],
+                    ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
+                );
+                continue;
+            }
+
             $rule = $field->is_required ? ['required'] : ['nullable'];
             $rule[] = match ($field->type) {
                 'number' => 'numeric',

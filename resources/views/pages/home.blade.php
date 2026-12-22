@@ -62,6 +62,51 @@
     </div>
   </section>
 
+  <!-- ===== SCROLL 2B: AGENDA KEGIATAN & EVENT MENDATANG ===== -->
+  <section id="event" class="band-sage" data-menu="program">
+    <div class="container">
+      <div class="section-head reveal d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="eyebrow">Agenda Kegiatan</span>
+          <h2>Event &amp; Kegiatan Ekraf Badung</h2>
+          <p class="lead">Pilih kegiatan untuk melihat detail, ketentuan UMKM, daftar peserta, dan formulir pendaftaran tanpa login.</p>
+        </div>
+        <span class="home-event-count"><i class="bi bi-calendar-event me-1"></i> {{ $featuredEvents->count() }} Kegiatan</span>
+      </div>
+
+      @if($featuredEvents->isNotEmpty())
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+          @foreach($featuredEvents as $index => $event)
+            @php($eventImage = $event->coverImageUrl() ?: asset('assets/images/event/event-' . (($index % 3) + 1) . '.jpg'))
+            <div class="col">
+              <a href="{{ route('events.show', $event) }}" class="home-event-card d-block h-100 reveal" style="--d:{{ $index * 90 }}ms">
+                <div class="home-event-media">
+                  <img src="{{ $eventImage }}" alt="{{ $event->nama }}" loading="lazy" onerror="this.remove()">
+                  <span class="home-event-date"><b>{{ $event->tanggal->format('d') }}</b><small>{{ $event->tanggal->translatedFormat('M') }}</small></span>
+                </div>
+                <div class="home-event-body">
+                  <span class="home-event-tag">{{ $event->kategori ?: 'Agenda Resmi' }}</span>
+                  <h3>{{ $event->nama }}</h3>
+                  <ul class="home-event-meta">
+                    <li><i class="bi bi-calendar3"></i> {{ $event->dateRangeLabel() }}</li>
+                    @if($event->lokasi)<li><i class="bi bi-geo-alt"></i> {{ $event->lokasi }}</li>@endif
+                    @if($event->jam)<li><i class="bi bi-clock"></i> {{ $event->jam }}</li>@endif
+                  </ul>
+                  <div class="home-event-footer">
+                    <span><i class="bi bi-people me-1"></i> {{ $event->publishedForms->sum('approved_count') }} UMKM terdaftar</span>
+                    <span class="home-event-go"><i class="bi bi-arrow-right"></i></span>
+                  </div>
+                </div>
+              </a>
+            </div>
+          @endforeach
+        </div>
+      @else
+        <p class="text-muted text-center mb-0">Belum ada agenda kegiatan yang dipublikasikan.</p>
+      @endif
+    </div>
+  </section>
+
   <!-- ===== SCROLL 3: VIDEO PROFIL EKRAF BADUNG ===== -->
   <section id="video-ekraf" class="band-sage" data-menu="home">
     <div class="container">

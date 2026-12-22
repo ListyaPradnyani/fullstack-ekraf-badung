@@ -368,7 +368,11 @@
                       </td>
                       <td>
                         @php($val = $ans->value)
-                        @if(is_array($val))
+                        @if($ans->field?->type === 'image' && is_array($val) && !empty($val[0]))
+                          <a href="{{ str_starts_with($val[0], 'http') ? $val[0] : asset('storage/'.$val[0]) }}" target="_blank">
+                            <img src="{{ str_starts_with($val[0], 'http') ? $val[0] : asset('storage/'.$val[0]) }}" alt="Foto formulir" class="img-thumbnail" style="max-height: 140px;">
+                          </a>
+                        @elseif(is_array($val))
                           {{ implode(', ', $val) }}
                         @elseif(filter_var($val, FILTER_VALIDATE_URL) && (str_contains($val, '/storage/') || str_contains($val, 'http')))
                           <a href="{{ $val }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i> Unduh / Lihat Berkas</a>

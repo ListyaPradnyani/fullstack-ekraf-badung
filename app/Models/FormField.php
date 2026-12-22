@@ -17,6 +17,7 @@ class FormField extends Model
         'select' => 'Pilihan dropdown',
         'radio' => 'Pilihan tunggal',
         'checkbox' => 'Pilihan ganda',
+        'image' => 'Foto / Gambar',
     ];
 
     protected $fillable = [

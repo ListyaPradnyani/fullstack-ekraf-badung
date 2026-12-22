@@ -12,6 +12,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Admin\LandingContentController;
+use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\PublicUmkmController;
 use App\Http\Controllers\UmkmController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,9 @@ Route::get('/ekosistem/komunitas-ekraf', [LandingController::class, 'komunitasEk
 // Halaman Artikel & Berita Publik (LIFO + Pagination)
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/artikel/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
+
+// Halaman detail kegiatan publik (detail, ketentuan UMKM, peserta, dan pendaftaran tanpa login)
+Route::get('/event/{agenda}', [PublicEventController::class, 'show'])->name('events.show');
 
 // Form pendaftaran UMKM di landing page
 Route::post('/umkm/daftar', [PublicUmkmController::class, 'store'])->middleware('throttle:20,1')->name('umkm.daftar');

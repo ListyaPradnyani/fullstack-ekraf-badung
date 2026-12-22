@@ -107,6 +107,13 @@
     <textarea name="deskripsi" rows="3" placeholder="Jelaskan kegiatan, tujuan, dan informasi penting untuk pengunjung." class="form-control form-control-sm @error('deskripsi') is-invalid @enderror">{{ old('deskripsi', $agenda->deskripsi) }}</textarea>
     @error('deskripsi')<div class="invalid-feedback">{{ $message }}</div>@enderror
   </div>
+
+  <div class="col-12">
+    <label class="form-label small fw-semibold">Ketentuan UMKM untuk event ini <small class="text-muted fw-normal">(satu ketentuan per baris)</small></label>
+    <textarea name="ketentuan_umkm" rows="4" placeholder="Contoh:&#10;UMKM wajib memiliki produk siap jual&#10;Membawa perlengkapan stan sendiri&#10;Mengikuti arahan panitia" class="form-control form-control-sm @error('ketentuan_umkm') is-invalid @enderror">{{ old('ketentuan_umkm', $agenda->ketentuan_umkm) }}</textarea>
+    <div class="form-text small">Ketentuan ini akan tampil pada halaman detail event sebelum formulir pendaftaran UMKM. Kosongkan untuk memakai ketentuan bawaan.</div>
+    @error('ketentuan_umkm')<div class="invalid-feedback">{{ $message }}</div>@enderror
+  </div>
   
   <div class="col-12 d-flex justify-content-end gap-2 pt-2">
     <a href="{{ route('admin.events.index') }}" class="btn btn-sm btn-outline-secondary">Batal</a>
