@@ -46,12 +46,14 @@
 
       <div class="nav-cta">
         @auth
-          <a class="btn btn-forest nav-login" href="{{ route('dashboard') }}" title="{{ auth()->user()->isAdmin() ? 'Panel Administrator' : (auth()->user()->canManageAgenda() ? 'Kalender Internal' : 'Akun Saya') }}" aria-label="Akun Saya">
-            <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+          <a class="btn btn-forest nav-login" href="{{ route('dashboard') }}" title="{{ auth()->user()->isAdmin() ? 'Panel Administrator' : (auth()->user()->canManageAgenda() ? 'Kalender Internal' : 'Akun Saya') }}">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="nav-login-label">{{ auth()->user()->isAdmin() ? 'Admin' : 'Akun' }}</span>
           </a>
         @else
-          <a class="btn btn-forest nav-login" href="{{ route('login') }}" title="Masuk Akun" aria-label="Masuk Akun">
-            <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+          <a class="btn btn-forest nav-login" href="{{ route('login') }}" title="Masuk Akun">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="nav-login-label">Masuk</span>
           </a>
         @endauth
       </div>

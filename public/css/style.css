@@ -772,6 +772,7 @@ body.modal-open { overflow: hidden; }
   .dropdown.open { display: block !important; }
   .nav-cta { margin: 8px 0 0; } .nav-cta .btn { width: 100%; }
   .hero-grid, .split, .split.flip, .vm-grid, .cal { grid-template-columns: 1fr; }
+  .go-scroll-section .split .go-visual-box { order: -1; }
   .split .tall { max-width: 360px; margin: 0 auto; }
   .duo { max-width: 460px; margin: 0 auto; }
   .org-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 16px; align-items: start; }
@@ -864,10 +865,12 @@ body { overflow-x: hidden; overflow-x: clip; }
 .hero-stats li { color: var(--ink); font-size: .9rem; }
 
 /* -- Tombol Masuk / Akun di navbar ------------------------------------- */
-.nav-login { padding: 10px 22px; font-size: .98rem; white-space: nowrap; }
+.nav-login { padding: 10px 18px; font-size: .94rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.nav-login .bi { font-size: 1.15rem; line-height: 1; }
+.nav-login-label { font-weight: 700; line-height: 1; }
 @media (min-width: 960px) and (max-width: 1139px) {
   .nav-link, .nav-btn { padding: 9px 10px; font-size: .92rem; }
-  .nav-login { padding: 9px 16px; }
+  .nav-login { padding: 9px 14px; font-size: .88rem; gap: 6px; }
   .nav-cta { margin-left: 4px; }
 }
 
@@ -1568,17 +1571,19 @@ a.chip-s:hover .chip-arrow { opacity: 1; transform: translate(2px, -2px); }
 
 
 /* =========================================================================
-   NAVBAR ACCOUNT ICON (BULAT)
+   NAVBAR ACCOUNT BUTTON
    ========================================================================= */
 .nav-cta .nav-login {
-  width: 42px;
-  height: 42px;
-  padding: 0 !important;
-  border-radius: 50% !important;
+  min-height: 42px;
+  padding: 9px 16px !important;
+  border-radius: 999px !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
 }
+.nav-cta .nav-login .bi { font-size: 1.1rem; line-height: 1; }
+.nav-cta .nav-login-label { font-size: .9rem; font-weight: 700; line-height: 1; }
 
 
 /* =========================================================================
