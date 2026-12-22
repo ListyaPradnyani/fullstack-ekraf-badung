@@ -21,6 +21,10 @@ class EventSubmissionController extends Controller
             $query->where('status', $status);
         }
 
+        if ($type = $request->string('applicant_type')->toString()) {
+            $query->where('applicant_type', $type);
+        }
+
         if ($formId = $request->integer('event_form_id')) {
             $query->where('event_form_id', $formId);
         } elseif ($agendaId = $request->integer('agenda_id')) {
@@ -59,7 +63,7 @@ class EventSubmissionController extends Controller
                 $submission->user_id = $existingUser->id;
             } else {
                 $newUser = User::create([
-                    'name' => $submission->applicant_name ?: 'Pelaku Usaha',
+                    'name' => $submission->applicant_name ?: 'Pelaku Usaha / Pendaftar',
                     'email' => $email,
                     'password' => Hash::make(Str::random(16)),
                     'role' => 'user',
@@ -79,7 +83,7 @@ class EventSubmissionController extends Controller
 
         $msg = 'Pengajuan peserta event berhasil disetujui.';
         if ($userCreated) {
-            $msg .= " Akun Pelaku Usaha otomatis dibuat untuk {$email} (password sementara digenerate, peserta dapat menggunakan Lupa Password untuk akses).";
+            $msg .= " Akun sistem otomatis dibuat untuk {$email} (password sementara digenerate, peserta dapat menggunakan Lupa Password untuk akses).";
         }
 
         return back()->with('ok', $msg);
@@ -102,6 +106,9 @@ class EventSubmissionController extends Controller
         $query = FormSubmission::with(['form.fields', 'umkm.files', 'answers.field'])->where('event_form_id', $eventForm->id)->latest('submitted_at');
         if ($status = $request->string('status')->toString()) {
             $query->where('status', $status);
+        }
+        if ($type = $request->string('applicant_type')->toString()) {
+            $query->where('applicant_type', $type);
         }
 
         $submissions = $query->get();

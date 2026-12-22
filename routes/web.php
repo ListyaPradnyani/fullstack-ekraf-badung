@@ -96,12 +96,15 @@ Route::middleware('auth')->group(function () {
         Route::patch('/umkm/{umkm}/approve', [AdminController::class, 'approve'])->name('umkm.approve');
         Route::patch('/umkm/{umkm}/reject', [AdminController::class, 'reject'])->name('umkm.reject');
 
-        // Pengajuan Peserta Event oleh Admin
         Route::get('/event-submissions', [App\Http\Controllers\Admin\EventSubmissionController::class, 'index'])->name('event-submissions.index');
         Route::get('/event-submissions/export-excel', [App\Http\Controllers\Admin\EventSubmissionController::class, 'exportExcel'])->name('event-submissions.export-excel');
         Route::get('/event-submissions/{submission}', [App\Http\Controllers\Admin\EventSubmissionController::class, 'show'])->name('event-submissions.show');
         Route::patch('/event-submissions/{submission}/approve', [App\Http\Controllers\Admin\EventSubmissionController::class, 'approve'])->name('event-submissions.approve');
         Route::patch('/event-submissions/{submission}/reject', [App\Http\Controllers\Admin\EventSubmissionController::class, 'reject'])->name('event-submissions.reject');
+
+        // Data Komunitas Ekraf
+        Route::get('/communities', [App\Http\Controllers\Admin\CommunityController::class, 'index'])->name('communities.index');
+        Route::get('/communities/{submission}', [App\Http\Controllers\Admin\CommunityController::class, 'show'])->name('communities.show');
 
         // Redirect rute agenda lama agar tetap kompatibel
         Route::get('/agenda', fn () => redirect()->route('agenda.index'))->name('agenda.index');

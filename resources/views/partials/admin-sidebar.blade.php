@@ -23,35 +23,49 @@
   @endif
 
   <nav class="admin-sidebar-nav">
+    {{-- MENU UTAMA --}}
     <div class="sidebar-section-label">Menu Utama</div>
     <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
       <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
     </a>
-    <a href="{{ route('admin.umkm.index') }}" class="sidebar-link {{ request()->routeIs('admin.umkm.*', 'umkm.*') ? 'active' : '' }}">
-      <i class="bi bi-shop"></i><span>Data UMKM</span>
-    </a>
+
+    {{-- EVENT & PENDAFTARAN --}}
+    <div class="sidebar-section-label sidebar-section-spaced">Event &amp; Pendaftaran</div>
     <a href="{{ route('admin.events.index') }}" class="sidebar-link {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
       <i class="bi bi-calendar-event"></i><span>Daftar Event</span>
     </a>
     <a href="{{ route('admin.event-forms.index') }}" class="sidebar-link {{ request()->routeIs('admin.event-forms.*') ? 'active' : '' }}">
       <i class="bi bi-ui-checks-grid"></i><span>Formulir Event</span>
     </a>
-    <a href="{{ route('admin.event-submissions.index') }}" class="sidebar-link {{ request()->routeIs('admin.event-submissions.*') ? 'active' : '' }}">
+    <a href="{{ route('admin.event-submissions.index', ['applicant_type' => null]) }}" class="sidebar-link {{ request()->routeIs('admin.event-submissions.*') && !request('applicant_type') ? 'active' : '' }}">
       <i class="bi bi-clipboard-check"></i><span>Pengajuan Peserta</span>
     </a>
     <a href="{{ route('agenda.index') }}" class="sidebar-link {{ request()->routeIs('agenda.*', 'admin.agenda.*') ? 'active' : '' }}">
       <i class="bi bi-calendar3"></i><span>Kalender Agenda</span>
     </a>
+
+    {{-- DATA EKOSISTEM --}}
+    <div class="sidebar-section-label sidebar-section-spaced">Data Ekosistem</div>
+    <a href="{{ route('admin.umkm.index') }}" class="sidebar-link {{ request()->routeIs('admin.umkm.*', 'umkm.*') ? 'active' : '' }}">
+      <i class="bi bi-shop"></i><span>Data UMKM</span>
+    </a>
+    <a href="{{ route('admin.communities.index') }}" class="sidebar-link {{ request()->routeIs('admin.communities.*') ? 'active' : '' }}">
+      <i class="bi bi-people-fill"></i><span>Data Komunitas</span>
+    </a>
+
+    {{-- KONTEN & PENGATURAN --}}
+    <div class="sidebar-section-label sidebar-section-spaced">Konten &amp; Pengaturan</div>
     <a href="{{ route('admin.landing.index') }}" class="sidebar-link {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
       <i class="bi bi-window-stack"></i><span>Konten Landing</span>
-    </a>
-    <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-      <i class="bi bi-people"></i><span>Pengguna</span>
     </a>
     <a href="{{ route('admin.articles.index') }}" class="sidebar-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
       <i class="bi bi-newspaper"></i><span>Artikel &amp; Berita</span>
     </a>
+    <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
+      <i class="bi bi-people"></i><span>Pengguna</span>
+    </a>
 
+    {{-- PORTAL PUBLIK --}}
     <div class="sidebar-section-label sidebar-section-spaced">Portal Publik</div>
     <a href="{{ route('home') }}" class="sidebar-link" target="_blank" rel="noopener">
       <i class="bi bi-globe2"></i><span>Lihat Landing Page</span>
