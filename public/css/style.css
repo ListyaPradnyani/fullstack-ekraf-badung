@@ -1323,7 +1323,11 @@ body { overflow-x: hidden; overflow-x: clip; }
   font-family: inherit;
   color: var(--ink);
 }
-.chip-s.filter-chip .chip-count {
+a.chip-s { text-decoration: none; color: var(--ink); cursor: pointer; }
+a.chip-s:hover, a.chip-s:focus-visible { color: #fff; text-decoration: none; }
+.chip-s .chip-arrow { font-size: .72rem; opacity: .5; transition: transform .3s, opacity .3s; }
+a.chip-s:hover .chip-arrow { opacity: 1; transform: translate(2px, -2px); }
+.chip-s .chip-count {
   display: inline-grid;
   place-items: center;
   min-width: 22px;
@@ -1346,7 +1350,7 @@ body { overflow-x: hidden; overflow-x: clip; }
   background: var(--sun);
   color: #fff;
 }
-.chip-s.filter-chip.active .chip-count {
+.chip-s.active .chip-count {
   background: rgba(255, 255, 255, .2);
   color: #fff;
 }

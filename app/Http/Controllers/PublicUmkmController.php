@@ -8,6 +8,7 @@ use App\Models\Umkm;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** Menerima form UMKM dari landing page; tamu otomatis dibuatkan akun lalu langsung masuk. */
 class PublicUmkmController extends Controller
@@ -42,8 +43,20 @@ class PublicUmkmController extends Controller
             $request->session()->regenerate();
         }
 
-        return redirect()->route($user->isAdmin() ? 'admin.umkm.index' : 'umkm.index')
-            ->with('ok', "Terima kasih! Data \"{$umkm->nama_brand}\" terkirim dan menunggu kurasi admin. ".
-                ($baruLogin ? 'Akunmu sudah dibuat dan kamu sudah masuk.' : ''));
+        $pesan = "Terima kasih! Data \"{$umkm->nama_brand}\" terkirim dan menunggu kurasi admin. ".
+            ($baruLogin ? 'Akunmu sudah dibuat dan kamu sudah masuk.' : '');
+
+        $referer = $request->headers->get('referer') ?: '';
+        if ($request->boolean('from_subsektor') || Str::contains($referer, '/subsektor/')) {
+            $slug = Str::slug(Umkm::normalisasiKategori($umkm->kategori, $umkm->produk, $umkm->nama_brand));
+            $valid = collect(config('ekraf.subsektor', []))
+                ->contains(fn (array $item) => ($item['slug'] ?? Str::slug($item['name'])) === $slug);
+
+            if ($valid) {
+                return redirect()->to(route('subsektor.show', $slug) . '#daftar-umkm')->with('ok', $pesan);
+            }
+        }
+
+        return redirect()->route($user->isAdmin() ? 'admin.umkm.index' : 'umkm.index')->with('ok', $pesan);
     }
 }

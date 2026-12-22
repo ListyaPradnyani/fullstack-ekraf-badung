@@ -109,19 +109,11 @@
   let currentPage = 1;
   const PER_PAGE = 6; // 6 UMKM per halaman (2 baris x 3 kolom di desktop)
 
-  const countBySubsektor = {};
-  D.umkm.forEach(u => {
-    const c = (u.cat || "").toLowerCase();
-    countBySubsektor[c] = (countBySubsektor[c] || 0) + 1;
-  });
-
-  if (subsektorGrid) {
-    const allChip = `<button type="button" class="chip-s filter-chip active" data-cat="Semua" aria-pressed="true" style="--i:0"><span class="ico"><i class="bi bi-grid-fill"></i></span><span class="chip-t">Semua Subsektor</span><span class="chip-count">${D.umkm.length}</span></button>`;
-    const subChips = D.subsektor.map((s, i) => {
-      const n = countBySubsektor[s.name.toLowerCase()] || 0;
-      const badge = n > 0 ? `<span class="chip-count">${n}</span>` : "";
-      return `<button type="button" class="chip-s filter-chip" data-cat="${esc(s.name)}" aria-pressed="false" style="--i:${i + 1}"><span class="ico">${s.ico}</span><span class="chip-t">${esc(s.name)}</span>${badge}</button>`;
-    }).join("");
+  if (subsektorGrid && !subsektorGrid.dataset.static) {
+    const allChip = `<button type="button" class="chip-s filter-chip active" data-cat="Semua" aria-pressed="true" style="--i:0"><span class="ico"><i class="bi bi-grid-fill"></i></span><span class="chip-t">Semua Subsektor</span></button>`;
+    const subChips = D.subsektor.map((s, i) =>
+      `<button type="button" class="chip-s filter-chip" data-cat="${esc(s.name)}" aria-pressed="false" style="--i:${i + 1}"><span class="ico">${s.ico}</span><span class="chip-t">${esc(s.name)}</span></button>`
+    ).join("");
     subsektorGrid.innerHTML = allChip + subChips;
   }
 

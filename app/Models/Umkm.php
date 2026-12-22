@@ -167,15 +167,11 @@ class Umkm extends Model
         return null;
     }
 
-    /** Bentuk data yang dibaca js/main.js di landing page. */
-    public function toLanding(): array
+    public static function normalisasiKategori(?string $kategori, ?string $produk = null, ?string $namaBrand = null): string
     {
-        $img = $this->filesOf('produk')->map->imageUrl()->filter()->first();
-
-        // 1. Ambil kategori subsektor dari database; jika kosong deteksi otomatis dari produk/brand
-        $cat = trim((string) $this->kategori);
+        $cat = trim((string) $kategori);
         if ($cat === '') {
-            $keyword = strtolower($this->produk . ' ' . $this->nama_brand);
+            $keyword = strtolower(($produk ?? '') . ' ' . ($namaBrand ?? ''));
             if (preg_match('/(kopi|kuliner|jajan|makanan|minuman|kue|klepon|snack|catering|warung)/', $keyword)) {
                 $cat = 'Kuliner';
             } elseif (preg_match('/(endek|batik|pakaian|kebaya|tas|sandal|kaos|songket|busana|aksesoris|collection|fashion|fesyen)/', $keyword)) {
@@ -189,7 +185,6 @@ class Umkm extends Model
             }
         }
 
-        // 2. Normalisasi nama subsektor lama ke standar 21 subsektor terbaru
         $aliases = [
             'fesyen' => 'Fashion',
             'fashion' => 'Fashion',
@@ -199,7 +194,27 @@ class Umkm extends Model
             'dkv' => 'Desain Komunikasi Visual',
             'pasar seni' => 'Seni Rupa',
         ];
-        $cat = $aliases[mb_strtolower($cat)] ?? $cat;
+
+        return $aliases[mb_strtolower($cat)] ?? $cat;
+    }
+
+    /** Hitungan seluruh UMKM terdaftar per subsektor (key = nama subsektor huruf kecil). */
+    public static function countsBySubsektor(): array
+    {
+        $counts = [];
+        foreach (static::query()->get(['kategori', 'produk', 'nama_brand']) as $umkm) {
+            $cat = mb_strtolower(static::normalisasiKategori($umkm->kategori, $umkm->produk, $umkm->nama_brand));
+            $counts[$cat] = ($counts[$cat] ?? 0) + 1;
+        }
+
+        return $counts;
+    }
+
+    /** Bentuk data yang dibaca js/main.js di landing page. */
+    public function toLanding(): array
+    {
+        $img = $this->filesOf('produk')->map->imageUrl()->filter()->first();
+        $cat = static::normalisasiKategori($this->kategori, $this->produk, $this->nama_brand);
 
         return [
             'id' => $this->id,

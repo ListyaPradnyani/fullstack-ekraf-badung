@@ -14,6 +14,9 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Admin\LandingContentController;
 use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\PublicUmkmController;
+use App\Http\Controllers\KomunitasController;
+use App\Http\Controllers\PublicKomunitasController;
+use App\Http\Controllers\SubsektorController;
 use App\Http\Controllers\UmkmController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,7 +25,10 @@ Route::get('/profil-komite', [LandingController::class, 'profil'])->name('profil
 Route::get('/program', [LandingController::class, 'program'])->name('program.index');
 Route::get('/program/go-ekraf', [LandingController::class, 'goEkraf'])->name('program.go-ekraf');
 Route::get('/ekosistem/pelaku-ekraf', [LandingController::class, 'pelakuEkraf'])->name('ekosistem.pelaku');
+Route::get('/subsektor/{slug}', [SubsektorController::class, 'show'])->name('subsektor.show');
 Route::get('/ekosistem/komunitas-ekraf', [LandingController::class, 'komunitasEkraf'])->name('ekosistem.komunitas');
+Route::get('/komunitas/{slug}', [KomunitasController::class, 'show'])->name('komunitas.show');
+Route::post('/komunitas/daftar', [PublicKomunitasController::class, 'store'])->middleware('throttle:20,1')->name('komunitas.daftar');
 
 // Halaman Artikel & Berita Publik (LIFO + Pagination)
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');

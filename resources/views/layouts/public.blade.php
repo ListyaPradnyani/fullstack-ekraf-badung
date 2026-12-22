@@ -21,6 +21,14 @@
   @include('partials.navbar')
 
   <main>
+    @if(session('ok'))
+      <div class="container mt-3">
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+          <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>{{ session('ok') }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+      </div>
+    @endif
     @yield('content')
   </main>
 

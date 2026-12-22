@@ -176,7 +176,7 @@
   const wizTabs = [...form.querySelectorAll("[data-wiz-tab]")];
   const wizPrev = form.querySelector("[data-wiz-prev]");
   const wizNext = form.querySelector("[data-wiz-next]");
-  const wizSubmit = form.querySelector("[data-submit]");
+  const wizSubmit = form.querySelector("[data-wiz-submit]");
   let wizCurrent = 1;
 
   const showWizStep = step => {
@@ -247,7 +247,7 @@
       first.reportValidity?.();
       return;
     }
-    const b = form.querySelector("[data-submit]");
-    b.disabled = true; b.innerHTML = "Mengirim…";
+    const b = form.querySelector("[data-wiz-submit]");
+    if (b) { b.disabled = true; b.innerHTML = "Mengirim…"; }
   });
 })();

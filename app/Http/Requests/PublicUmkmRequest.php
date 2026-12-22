@@ -7,8 +7,13 @@ use Illuminate\Validation\Rules\Password;
 /** Form pendaftaran UMKM di landing page. Tamu sekaligus membuat akun (email + password). */
 class PublicUmkmRequest extends UmkmRequest
 {
-    /** Bila validasi gagal, kembali ke form di landing page. */
-    protected $redirect = '/#daftar-umkm';
+    /** Bila validasi gagal, kembali ke halaman asal dengan fokus ke form. */
+    protected function getRedirectUrl()
+    {
+        $referer = $this->headers->get('referer') ?: url('/');
+
+        return preg_replace('/#.*$/', '', $referer) . '#daftar-umkm';
+    }
 
     public function authorize(): bool
     {
