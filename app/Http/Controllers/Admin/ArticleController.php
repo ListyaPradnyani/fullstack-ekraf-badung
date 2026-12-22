@@ -155,6 +155,22 @@ class ArticleController extends Controller
             ->with('success', 'Artikel berhasil dihapus.');
     }
 
+    public function uploadInlineImage(Request $request)
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('articles/inline', 'public');
+            return response()->json([
+                'url' => asset('storage/' . $path),
+            ]);
+        }
+
+        return response()->json(['message' => 'Gagal mengunggah gambar.'], 422);
+    }
+
     private function generateUniqueSlug(string $title, ?int $ignoreId = null): string
     {
         $base = Str::slug($title) ?: 'artikel';

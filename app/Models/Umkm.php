@@ -18,7 +18,7 @@ class Umkm extends Model
     protected $fillable = [
         'user_id', 'nama_pelaku', 'nama_brand', 'kecamatan', 'no_wa', 'alamat',
         'media_sosial', 'cerita_usaha', 'legalitas', 'produk', 'kesiapan', 'kategori',
-        'jam_buka', 'setuju_data', 'tampilkan_kontak', 'status', 'catatan_admin', 'submitted_at',
+        'jam_buka', 'setuju_data', 'tampilkan_kontak', 'status', 'catatan_admin', 'submitted_at', 'extra_answers',
     ];
 
     protected function casts(): array
@@ -29,6 +29,7 @@ class Umkm extends Model
             'setuju_data' => 'boolean',
             'tampilkan_kontak' => 'boolean',
             'submitted_at' => 'datetime',
+            'extra_answers' => 'array',
         ];
     }
 

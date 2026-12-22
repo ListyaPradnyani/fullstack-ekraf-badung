@@ -39,7 +39,20 @@
       font-size: 1.05rem;
       line-height: 1.8;
       color: #374151;
-      white-space: pre-line;
+    }
+    .article-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: .75rem;
+      margin: 1rem 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+    .article-body iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      border-radius: .75rem;
+      margin: 1rem 0;
     }
     .related-card {
       border: 1px solid rgba(0, 0, 0, .06);
@@ -106,7 +119,7 @@
               <p class="lead fw-medium text-secondary mb-4">{{ $article->excerpt }}</p>
             @endif
 
-            <div class="article-body">{{ $article->content }}</div>
+            <div class="article-body">{!! $article->content !!}</div>
           </article>
 
           @if($relatedArticles->isNotEmpty())

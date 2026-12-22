@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\Admin\UmkmFormFieldController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\EventFormController;
 use App\Http\Controllers\Admin\EventFormController as AdminEventFormController;
@@ -99,6 +99,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/umkm', [AdminController::class, 'umkm'])->name('umkm.index');
+        Route::get('/umkm-form-fields', [UmkmFormFieldController::class, 'index'])->name('umkm-form-fields.index');
+        Route::put('/umkm-form-fields', [UmkmFormFieldController::class, 'updateAll'])->name('umkm-form-fields.update-all');
         Route::get('/umkm/export-excel', [AdminController::class, 'exportExcel'])->name('umkm.export-excel');
         Route::get('/umkm/import-template', [AdminController::class, 'importTemplate'])->name('umkm.import-template');
         Route::post('/umkm/import-excel', [AdminController::class, 'importExcel'])->name('umkm.import-excel');
@@ -131,6 +133,7 @@ Route::middleware('auth')->group(function () {
 
         // CRUD Artikel & Berita
         Route::resource('articles', AdminArticleController::class)->except(['show']);
+        Route::post('/articles/upload-image', [AdminArticleController::class, 'uploadInlineImage'])->name('articles.upload-image');
 
         // CMS konten landing page
         Route::prefix('landing')->name('landing.')->group(function () {

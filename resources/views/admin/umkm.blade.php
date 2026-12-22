@@ -9,6 +9,7 @@
       <p class="text-muted mb-0">{{ $umkms->total() }} data ditemukan. Cek dalam mode Grid atau List, termasuk UMKM yang sudah dipublikasikan.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+      <a href="{{ route('admin.umkm-form-fields.index') }}" class="btn btn-outline-success"><i class="bi bi-ui-checks"></i> Kelola Pertanyaan Form</a>
       <a href="{{ route('admin.umkm.export-excel', request()->query()) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel"></i> Export Excel (.xlsx)</a>
       @if(auth()->user()?->canEdit())
         <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#importModal"><i class="bi bi-file-earmark-arrow-up"></i> Import Excel</button>

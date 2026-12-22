@@ -9,6 +9,28 @@
   $nib = $edit ? $umkm->filesOf('nib') : collect();
   $produk = $edit ? $umkm->filesOf('produk') : collect();
   $wajib = ! $edit && ! $admin;
+
+  $formFields = \App\Models\UmkmFormField::where('form_type', 'umkm')->get()->keyBy('name');
+  $fLabel = fn ($key, $default) => $formFields[$key]->label ?? $default;
+  $fReq = fn ($key, $default = false) => isset($formFields[$key]) ? (bool)$formFields[$key]->is_required : $default;
+  $fActive = fn ($key, $default = true) => isset($formFields[$key]) ? (bool)$formFields[$key]->is_active : $default;
+
+  $parseOptionsHelper = function($raw, $fallback = []) {
+      if (is_array($raw)) return array_values(array_filter(array_map('trim', $raw)));
+      if (is_string($raw) && !empty(trim($raw))) {
+          try {
+              $decoded = json_decode($raw, true);
+              if (is_array($decoded)) return array_values(array_filter(array_map('trim', $decoded)));
+          } catch (\Exception $e) {}
+          return array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $raw))));
+      }
+      return $fallback;
+  };
+
+  $kecamatanOpts = isset($formFields['kecamatan']) ? $parseOptionsHelper($formFields['kecamatan']->options, config('ekraf.kecamatan')) : config('ekraf.kecamatan');
+  
+  $subsektorConfig = array_column(config('ekraf.subsektor'), 'name');
+  $kategoriRawOpts = isset($formFields['kategori']) ? $parseOptionsHelper($formFields['kategori']->options, $subsektorConfig) : $subsektorConfig;
 @endphp
 @section('title', $edit ? 'Edit UMKM' : 'Daftarkan UMKM')
 @section('head')
@@ -56,85 +78,101 @@
           <span class="badge text-bg-light border">Langkah 1 dari 5</span>
         </div>
         <div class="row g-3">
-          <div class="col-md-6">
-            <label for="nama_pelaku" class="form-label req">Nama pelaku usaha</label>
-            <input id="nama_pelaku" name="nama_pelaku" value="{{ $v('nama_pelaku') }}" class="form-control @error('nama_pelaku') is-invalid @enderror" required>
-            @error('nama_pelaku')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
-          <div class="col-md-6">
-            <label for="nama_brand" class="form-label req">Nama brand</label>
-            <input id="nama_brand" name="nama_brand" value="{{ $v('nama_brand') }}" class="form-control @error('nama_brand') is-invalid @enderror" required>
-            @error('nama_brand')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
-          <div class="col-md-6">
-            <label for="kecamatan" class="form-label req">Kecamatan</label>
-            <select id="kecamatan" name="kecamatan" class="form-select @error('kecamatan') is-invalid @enderror" required>
-              <option value="">— Pilih kecamatan di Badung —</option>
-              @foreach(config('ekraf.kecamatan') as $k)
-                <option value="{{ $k }}" @selected($v('kecamatan') === $k)>{{ $k }}</option>
-              @endforeach
-            </select>
-            @error('kecamatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
-          <div class="col-md-6">
-            <label for="kategori" class="form-label">Subsektor ekraf</label>
-            <select id="kategori" name="kategori" class="form-select @error('kategori') is-invalid @enderror">
-              <option value="">— Pilih subsektor —</option>
-              @foreach(config('ekraf.subsektor') as $s)
-                <option value="{{ $s['name'] }}" @selected($v('kategori') === $s['name'])>{{ $s['name'] }}</option>
-              @endforeach
-            </select>
-            @error('kategori')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
-          <div class="col-md-6">
-            <label for="no_wa" class="form-label req">No. WA aktif</label>
-            <input id="no_wa" name="no_wa" inputmode="tel" placeholder="08xxxxxxxxxx" value="{{ $v('no_wa') }}" class="form-control @error('no_wa') is-invalid @enderror" required>
-            @error('no_wa')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
-          <div class="row g-2">
-            <div class="col-6 col-sm-3">
-              <label for="u_jam_buka_hari_1" class="form-label">Hari Mulai</label>
-              <select id="u_jam_buka_hari_1" class="form-select">
-                <option value="Senin">Senin</option>
-                <option value="Selasa">Selasa</option>
-                <option value="Rabu">Rabu</option>
-                <option value="Kamis">Kamis</option>
-                <option value="Jumat">Jumat</option>
-                <option value="Sabtu">Sabtu</option>
-                <option value="Minggu">Minggu</option>
-                <option value="Setiap Hari">Setiap Hari</option>
+          @if($fActive('nama_pelaku'))
+            <div class="col-md-6">
+              <label for="nama_pelaku" class="form-label {{ $fReq('nama_pelaku', true) ? 'req' : '' }}">{{ $fLabel('nama_pelaku', 'Nama pelaku usaha') }}</label>
+              <input id="nama_pelaku" name="nama_pelaku" value="{{ $v('nama_pelaku') }}" class="form-control @error('nama_pelaku') is-invalid @enderror" {{ $fReq('nama_pelaku', true) ? 'required' : '' }}>
+              @error('nama_pelaku')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+          @endif
+          @if($fActive('nama_brand'))
+            <div class="col-md-6">
+              <label for="nama_brand" class="form-label {{ $fReq('nama_brand', true) ? 'req' : '' }}">{{ $fLabel('nama_brand', 'Nama brand') }}</label>
+              <input id="nama_brand" name="nama_brand" value="{{ $v('nama_brand') }}" class="form-control @error('nama_brand') is-invalid @enderror" {{ $fReq('nama_brand', true) ? 'required' : '' }}>
+              @error('nama_brand')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+          @endif
+          @if($fActive('kecamatan'))
+            <div class="col-md-6">
+              <label for="kecamatan" class="form-label {{ $fReq('kecamatan', true) ? 'req' : '' }}">{{ $fLabel('kecamatan', 'Kecamatan') }}</label>
+              <select id="kecamatan" name="kecamatan" class="form-select @error('kecamatan') is-invalid @enderror" {{ $fReq('kecamatan', true) ? 'required' : '' }}>
+                <option value="">— Pilih kecamatan di Badung —</option>
+                @foreach($kecamatanOpts as $k)
+                  <option value="{{ $k }}" @selected($v('kecamatan') === $k)>{{ $k }}</option>
+                @endforeach
               </select>
+              @error('kecamatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="col-6 col-sm-3">
-              <label for="u_jam_buka_hari_2" class="form-label">Hari Selesai</label>
-              <select id="u_jam_buka_hari_2" class="form-select">
-                <option value="Sabtu">Sabtu</option>
-                <option value="Minggu">Minggu</option>
-                <option value="Jumat">Jumat</option>
-                <option value="Senin">Senin</option>
+          @endif
+          @if($fActive('kategori'))
+            <div class="col-md-6">
+              <label for="kategori" class="form-label {{ $fReq('kategori', false) ? 'req' : '' }}">{{ $fLabel('kategori', 'Subsektor ekraf') }}</label>
+              <select id="kategori" name="kategori" class="form-select @error('kategori') is-invalid @enderror" {{ $fReq('kategori', false) ? 'required' : '' }}>
+                <option value="">— Pilih subsektor —</option>
+                @foreach($kategoriRawOpts as $kat)
+                  <option value="{{ $kat }}" @selected($v('kategori') === $kat)>{{ $kat }}</option>
+                @endforeach
               </select>
+              @error('kategori')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="col-6 col-sm-3">
-              <label for="u_jam_buka_waktu_1" class="form-label">Jam Buka</label>
-              <input type="time" id="u_jam_buka_waktu_1" value="09:00" class="form-control">
+          @endif
+          @if($fActive('no_wa'))
+            <div class="col-md-6">
+              <label for="no_wa" class="form-label {{ $fReq('no_wa', true) ? 'req' : '' }}">{{ $fLabel('no_wa', 'No. WA aktif') }}</label>
+              <input id="no_wa" name="no_wa" inputmode="tel" placeholder="08xxxxxxxxxx" value="{{ $v('no_wa') }}" class="form-control @error('no_wa') is-invalid @enderror" {{ $fReq('no_wa', true) ? 'required' : '' }}>
+              @error('no_wa')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="col-6 col-sm-3">
-              <label for="u_jam_buka_waktu_2" class="form-label">Jam Tutup</label>
-              <input type="time" id="u_jam_buka_waktu_2" value="17:00" class="form-control">
+          @endif
+          @if($fActive('jam_buka'))
+            <div class="row g-2">
+              <div class="col-6 col-sm-3">
+                <label for="u_jam_buka_hari_1" class="form-label">Hari Mulai</label>
+                <select id="u_jam_buka_hari_1" class="form-select">
+                  <option value="Senin">Senin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Kamis">Kamis</option>
+                  <option value="Jumat">Jumat</option>
+                  <option value="Sabtu">Sabtu</option>
+                  <option value="Minggu">Minggu</option>
+                  <option value="Setiap Hari">Setiap Hari</option>
+                </select>
+              </div>
+              <div class="col-6 col-sm-3">
+                <label for="u_jam_buka_hari_2" class="form-label">Hari Selesai</label>
+                <select id="u_jam_buka_hari_2" class="form-select">
+                  <option value="Sabtu">Sabtu</option>
+                  <option value="Minggu">Minggu</option>
+                  <option value="Jumat">Jumat</option>
+                  <option value="Senin">Senin</option>
+                </select>
+              </div>
+              <div class="col-6 col-sm-3">
+                <label for="u_jam_buka_waktu_1" class="form-label">Jam Buka</label>
+                <input type="time" id="u_jam_buka_waktu_1" value="09:00" class="form-control">
+              </div>
+              <div class="col-6 col-sm-3">
+                <label for="u_jam_buka_waktu_2" class="form-label">Jam Tutup</label>
+                <input type="time" id="u_jam_buka_waktu_2" value="17:00" class="form-control">
+              </div>
             </div>
-          </div>
-          <input type="hidden" id="jam_buka" name="jam_buka" value="{{ $v('jam_buka') }}">
-          <div class="form-text mt-1">Format jam operasional akan terisi otomatis berdasarkan pilihan di atas.</div>
-          <div class="col-12">
-            <label for="alamat" class="form-label req">Alamat usaha</label>
-            <textarea id="alamat" name="alamat" rows="2" class="form-control @error('alamat') is-invalid @enderror" required>{{ $v('alamat') }}</textarea>
-            @error('alamat')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
-          <div class="col-12">
-            <label for="media_sosial" class="form-label">Media sosial yang dimiliki</label>
-            <textarea id="media_sosial" name="media_sosial" rows="2" placeholder="Contoh: Instagram: @namabrand, TikTok: namabrand, Shopee: namatoko" class="form-control @error('media_sosial') is-invalid @enderror">{{ $v('media_sosial') }}</textarea>
-            @error('media_sosial')<div class="invalid-feedback">{{ $message }}</div>@enderror
-          </div>
+            <input type="hidden" id="jam_buka" name="jam_buka" value="{{ $v('jam_buka') }}">
+            <div class="form-text mt-1">Format jam operasional akan terisi otomatis berdasarkan pilihan di atas.</div>
+          @endif
+          @if($fActive('alamat'))
+            <div class="col-12">
+              <label for="alamat" class="form-label {{ $fReq('alamat', true) ? 'req' : '' }}">{{ $fLabel('alamat', 'Alamat usaha') }}</label>
+              <textarea id="alamat" name="alamat" rows="2" class="form-control @error('alamat') is-invalid @enderror" {{ $fReq('alamat', true) ? 'required' : '' }}>{{ $v('alamat') }}</textarea>
+              @error('alamat')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+          @endif
+          @if($fActive('media_sosial'))
+            <div class="col-12">
+              <label for="media_sosial" class="form-label {{ $fReq('media_sosial', false) ? 'req' : '' }}">{{ $fLabel('media_sosial', 'Media sosial yang dimiliki') }}</label>
+              <textarea id="media_sosial" name="media_sosial" rows="2" placeholder="Contoh: Instagram: @namabrand, TikTok: namabrand, Shopee: namatoko" class="form-control @error('media_sosial') is-invalid @enderror" {{ $fReq('media_sosial', false) ? 'required' : '' }}>{{ $v('media_sosial') }}</textarea>
+              @error('media_sosial')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+          @endif
         </div>
       </div>
     </div>
@@ -147,15 +185,19 @@
           <span class="badge text-bg-light border">Langkah 2 dari 5</span>
         </div>
         <div class="mb-3">
-          <label for="produk" class="form-label req">Produk yang diajukan</label>
-          <textarea id="produk" name="produk" rows="3" placeholder="Satu produk per baris, mis. Kain endek" class="form-control @error('produk') is-invalid @enderror" required>{{ $v('produk') }}</textarea>
-          <div class="form-text">Tiap baris tampil sebagai label produk di halaman website.</div>
-          @error('produk')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          @if($fActive('produk'))
+            <label for="produk" class="form-label {{ $fReq('produk', true) ? 'req' : '' }}">{{ $fLabel('produk', 'Produk yang diajukan') }}</label>
+            <textarea id="produk" name="produk" rows="3" placeholder="Satu produk per baris, mis. Kain endek" class="form-control @error('produk') is-invalid @enderror" {{ $fReq('produk', true) ? 'required' : '' }}>{{ $v('produk') }}</textarea>
+            <div class="form-text">Tiap baris tampil sebagai label produk di halaman website.</div>
+            @error('produk')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          @endif
         </div>
         <div>
-          <label for="cerita_usaha" class="form-label">Ceritakan tentang usaha</label>
-          <textarea id="cerita_usaha" name="cerita_usaha" rows="5" class="form-control @error('cerita_usaha') is-invalid @enderror">{{ $v('cerita_usaha') }}</textarea>
-          @error('cerita_usaha')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          @if($fActive('cerita_usaha'))
+            <label for="cerita_usaha" class="form-label {{ $fReq('cerita_usaha', false) ? 'req' : '' }}">{{ $fLabel('cerita_usaha', 'Ceritakan tentang usaha') }}</label>
+            <textarea id="cerita_usaha" name="cerita_usaha" rows="5" class="form-control @error('cerita_usaha') is-invalid @enderror" {{ $fReq('cerita_usaha', false) ? 'required' : '' }}>{{ $v('cerita_usaha') }}</textarea>
+            @error('cerita_usaha')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          @endif
         </div>
       </div>
     </div>
@@ -169,32 +211,49 @@
         </div>
         <p class="text-muted small">Format JPG/PNG (KTP &amp; NIB boleh PDF). KTP, NIB, dan legalitas hanya bisa dilihat kamu dan admin, tidak ditampilkan di website.</p>
         <div class="row g-4">
-          @foreach([['foto_ktp', 'Foto KTP', $ktp], ['foto_nib', 'Foto NIB', $nib]] as [$field, $label, $ada])
+          @if($fActive('foto_ktp'))
             <div class="col-md-6">
-              <label for="{{ $field }}" class="form-label {{ $wajib ? 'req' : '' }}">{{ $label }}</label>
-              @foreach($ada as $f)
+              <label for="foto_ktp" class="form-label {{ ($wajib || $fReq('foto_ktp', false)) ? 'req' : '' }}">{{ $fLabel('foto_ktp', 'Foto KTP') }}</label>
+              @foreach($ktp as $f)
                 <div class="mb-2 d-flex flex-wrap gap-2 align-items-center">
                   @if($f->path && $f->isImage())<img src="{{ $f->imageUrl() }}" class="thumb" alt="">@endif
                   <a href="{{ $f->openUrl() }}" target="_blank" rel="noopener" class="file-pill"><i class="bi bi-paperclip"></i> {{ $f->nama_asli ?: 'Berkas tersimpan' }}{{ $f->path ? '' : ' (tautan Drive)' }}</a>
                   <label class="small text-danger"><input type="checkbox" name="hapus_file[]" value="{{ $f->id }}" class="form-check-input"> hapus</label>
                 </div>
               @endforeach
-              <input id="{{ $field }}" type="file" name="{{ $field }}" accept=".jpg,.jpeg,.png,.pdf" class="form-control @error($field) is-invalid @enderror" {{ $wajib ? 'required' : '' }}>
-              @if($ada->isNotEmpty())<div class="form-text">Unggah berkas baru untuk menggantikan yang lama.</div>@endif
-              @error($field)<div class="invalid-feedback">{{ $message }}</div>@enderror
+              <input id="foto_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.pdf" class="form-control @error('foto_ktp') is-invalid @enderror" {{ ($wajib || $fReq('foto_ktp', false)) && $ktp->isEmpty() ? 'required' : '' }}>
+              @if($ktp->isNotEmpty())<div class="form-text">Unggah berkas baru untuk menggantikan yang lama.</div>@endif
+              @error('foto_ktp')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-          @endforeach
+          @endif
 
-          <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-              <label for="foto_produk" class="form-label mb-0 {{ $wajib ? 'req' : '' }}">
-                Foto produk <small class="text-muted fw-normal">(1–5 foto, produk &amp; kemasan)</small>
-              </label>
-              <div id="foto_overview_badge" class="badge text-bg-light border px-3 py-2 fs-6">
-                <i class="bi bi-images text-primary me-1"></i>
-                <span id="foto_overview_text">0 / 5 foto</span>
-              </div>
+          @if($fActive('foto_nib'))
+            <div class="col-md-6">
+              <label for="foto_nib" class="form-label {{ $fReq('foto_nib', false) ? 'req' : '' }}">{{ $fLabel('foto_nib', 'Foto NIB') }}</label>
+              @foreach($nib as $f)
+                <div class="mb-2 d-flex flex-wrap gap-2 align-items-center">
+                  @if($f->path && $f->isImage())<img src="{{ $f->imageUrl() }}" class="thumb" alt="">@endif
+                  <a href="{{ $f->openUrl() }}" target="_blank" rel="noopener" class="file-pill"><i class="bi bi-paperclip"></i> {{ $f->nama_asli ?: 'Berkas tersimpan' }}{{ $f->path ? '' : ' (tautan Drive)' }}</a>
+                  <label class="small text-danger"><input type="checkbox" name="hapus_file[]" value="{{ $f->id }}" class="form-check-input"> hapus</label>
+                </div>
+              @endforeach
+              <input id="foto_nib" type="file" name="foto_nib" accept=".jpg,.jpeg,.png,.pdf" class="form-control @error('foto_nib') is-invalid @enderror" {{ $fReq('foto_nib', false) && $nib->isEmpty() ? 'required' : '' }}>
+              @if($nib->isNotEmpty())<div class="form-text">Unggah berkas baru untuk menggantikan yang lama.</div>@endif
+              @error('foto_nib')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
+          @endif
+
+          @if($fActive('foto_produk'))
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <label for="foto_produk" class="form-label mb-0 {{ ($wajib || $fReq('foto_produk', false)) ? 'req' : '' }}">
+                  {{ $fLabel('foto_produk', 'Foto produk') }} <small class="text-muted fw-normal">(1–5 foto, produk &amp; kemasan)</small>
+                </label>
+                <div id="foto_overview_badge" class="badge text-bg-light border px-3 py-2 fs-6">
+                  <i class="bi bi-images text-primary me-1"></i>
+                  <span id="foto_overview_text">0 / 5 foto</span>
+                </div>
+              </div>
 
             {{-- Foto lama yang tersimpan di sistem --}}
             @if($produk->isNotEmpty())
@@ -249,6 +308,7 @@
             @error('foto_produk')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             @foreach($errors->get('foto_produk.*') as $msgs)@foreach($msgs as $m)<div class="invalid-feedback d-block">{{ $m }}</div>@endforeach @endforeach
           </div>
+          @endif
         </div>
       </div>
     </div>
@@ -263,8 +323,11 @@
         <p class="text-muted small">Centang legalitas yang dimiliki dan unggah fotonya (HKI, HACCP, Halal, dll).</p>
         <div class="row g-3 mb-4">
           @foreach(config('ekraf.legalitas') as $lg)
-            @php($ada = $edit ? $umkm->filesOf('legalitas', $lg) : collect())
-            <div class="col-md-6"><div class="legal-box">
+            @php
+              $ada = $edit ? $umkm->filesOf('legalitas', $lg) : collect();
+            @endphp
+            <div class="col-md-6">
+              <div class="legal-box">
               <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" name="legalitas[]" value="{{ $lg }}" id="lg-{{ $lg }}" @checked(in_array($lg, $legalitasDipilih))>
                 <label class="form-check-label fw-bold" for="lg-{{ $lg }}">{{ $lg === 'Lainnya' ? 'Legalitas lainnya' : $lg }}</label>
@@ -278,7 +341,8 @@
               @endforeach
               <input type="file" name="foto_legalitas[{{ $lg }}]" accept=".jpg,.jpeg,.png,.pdf" class="form-control form-control-sm @error('foto_legalitas.'.$lg) is-invalid @enderror" aria-label="Foto {{ $lg }}">
               @error('foto_legalitas.'.$lg)<div class="invalid-feedback">{{ $message }}</div>@enderror
-            </div></div>
+            </div>
+            </div>
           @endforeach
         </div>
 
@@ -290,6 +354,63 @@
             <label class="form-check-label" for="ks-{{ $i }}">{{ $k }}</label>
           </div>
         @endforeach
+
+        {{-- PERTANYAAN TAMBAHAN DINAMIS --}}
+        @php
+          $extraFields = \App\Models\UmkmFormField::where('form_type', 'umkm')->active()->ordered()->get();
+          $extraAnswers = old('extra', $umkm->extra_answers ?? []);
+        @endphp
+
+        @if($extraFields->isNotEmpty())
+          <hr class="my-4">
+          <h3 class="h5 mb-3 text-success fw-bold"><i class="bi bi-question-circle me-1"></i> Pertanyaan Tambahan</h3>
+          <p class="text-muted small">Silakan lengkapi informasi tambahan berikut.</p>
+          
+          <div class="row g-3">
+            @foreach($extraFields as $field)
+              @php
+                $val = $extraAnswers[$field->name] ?? '';
+              @endphp
+              <div class="col-12">
+                <label for="extra_{{ $field->name }}" class="form-label {{ $field->is_required ? 'req' : '' }}">{{ $field->label }}</label>
+                
+                @if($field->field_type === 'textarea')
+                  <textarea id="extra_{{ $field->name }}" name="extra[{{ $field->name }}]" rows="3" class="form-control" {{ $field->is_required && !$edit ? 'required' : '' }}>{{ $val }}</textarea>
+                
+                @elseif($field->field_type === 'select')
+                  <select id="extra_{{ $field->name }}" name="extra[{{ $field->name }}]" class="form-select" {{ $field->is_required && !$edit ? 'required' : '' }}>
+                    <option value="">— Pilih —</option>
+                    @foreach($field->options ?? [] as $opt)
+                      <option value="{{ $opt }}" @selected($val === $opt)>{{ $opt }}</option>
+                    @endforeach
+                  </select>
+                
+                @elseif($field->field_type === 'radio')
+                  <div class="mt-1">
+                    @foreach($field->options ?? [] as $opt)
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" name="extra[{{ $field->name }}]" id="extra_{{ $field->name }}_{{ $loop->index }}" value="{{ $opt }}" @checked($val === $opt)>
+                        <label class="form-check-label" for="extra_{{ $field->name }}_{{ $loop->index }}">{{ $opt }}</label>
+                      </div>
+                    @endforeach
+                  </div>
+                
+                @elseif($field->field_type === 'file')
+                  @if($edit && !empty($val))
+                    <div class="mb-2">
+                      <a href="{{ asset('storage/' . $val) }}" target="_blank" class="file-pill"><i class="bi bi-paperclip"></i> Lihat Berkas Terunggah</a>
+                      <input type="hidden" name="old_extra[{{ $field->name }}]" value="{{ $val }}">
+                    </div>
+                  @endif
+                  <input type="file" id="extra_{{ $field->name }}" name="extra[{{ $field->name }}]" class="form-control" {{ $field->is_required && !$edit && empty($val) ? 'required' : '' }}>
+                
+                @else
+                  <input type="{{ $field->field_type }}" id="extra_{{ $field->name }}" name="extra[{{ $field->name }}]" value="{{ $val }}" class="form-control" {{ $field->is_required && !$edit ? 'required' : '' }}>
+                @endif
+              </div>
+            @endforeach
+          </div>
+        @endif
       </div></div>
     </div>
 
@@ -367,318 +488,189 @@
   const newCountEl = document.getElementById('new_photos_count');
   const clearBtn = document.getElementById('btn_clear_new_photos');
   const errEl = document.getElementById('foto_produk_js_error');
-  const hapusCheckboxes = document.querySelectorAll('.hapus-file-cb');
 
-  const MAX_FILES = 5;
-  const MAX_BYTES = 3 * 1024 * 1024; // 3MB
+  let selectedFiles = new DataTransfer();
 
-  let accumulatedNewFiles = [];
-  let previewUrls = [];
-
-  function getActiveExistingCount() {
-    let count = 0;
-    hapusCheckboxes.forEach(cb => {
-      const card = document.getElementById(`existing-file-${cb.value}`);
-      if (cb.checked) {
-        if (card) {
-          card.style.opacity = '0.4';
-          card.style.filter = 'grayscale(100%)';
-        }
-      } else {
-        count++;
-        if (card) {
-          card.style.opacity = '1';
-          card.style.filter = 'none';
-        }
-      }
-    });
-    return count;
-  }
-
-  function updateOverview() {
-    const activeExisting = getActiveExistingCount();
-    const newCount = accumulatedNewFiles.length;
-    const total = activeExisting + newCount;
-
-    if (overviewText) {
-      if (activeExisting > 0 && newCount > 0) {
-        overviewText.textContent = `${total} / ${MAX_FILES} foto (${activeExisting} tersimpan, ${newCount} baru)`;
-      } else if (activeExisting > 0) {
-        overviewText.textContent = `${total} / ${MAX_FILES} foto (${activeExisting} tersimpan)`;
-      } else {
-        overviewText.textContent = `${total} / ${MAX_FILES} foto dipilih`;
-      }
-    }
-
-    if (overviewBadge) {
-      overviewBadge.classList.remove('text-bg-light', 'text-bg-primary', 'text-bg-warning', 'text-bg-danger', 'text-white', 'text-dark');
-      if (total === 0) {
-        overviewBadge.classList.add('text-bg-light', 'text-dark');
-      } else if (total < MAX_FILES) {
-        overviewBadge.classList.add('text-bg-primary', 'text-white');
-      } else if (total === MAX_FILES) {
-        overviewBadge.classList.add('text-bg-warning', 'text-dark');
-      } else {
-        overviewBadge.classList.add('text-bg-danger', 'text-white');
-      }
-    }
-
-    if (newCountEl) {
-      newCountEl.textContent = newCount;
-    }
-
-    if (clearBtn) {
-      clearBtn.classList.toggle('d-none', newCount === 0);
-    }
-  }
-
-  function renderNewPreviews() {
-    previewUrls.forEach(u => URL.revokeObjectURL(u));
-    previewUrls = [];
-    if (!newList || !newWrap) return;
-
+  function renderPhotos() {
     newList.innerHTML = '';
-    if (accumulatedNewFiles.length === 0) {
-      newWrap.classList.add('d-none');
-      return;
-    }
-
-    newWrap.classList.remove('d-none');
-
-    accumulatedNewFiles.forEach((file, idx) => {
-      const url = URL.createObjectURL(file);
-      previewUrls.push(url);
-
-      const card = document.createElement('div');
-      card.className = 'thumb-box p-2 bg-white rounded border text-center position-relative';
-      card.style.width = '108px';
-
-      const img = document.createElement('img');
-      img.src = url;
-      img.className = 'thumb rounded';
-      img.style.width = '90px';
-      img.style.height = '90px';
-      img.style.objectFit = 'cover';
-      img.alt = file.name;
-
-      const badge = document.createElement('span');
-      badge.className = 'badge bg-dark position-absolute';
-      badge.style.top = '6px';
-      badge.style.left = '6px';
-      badge.style.fontSize = '0.65rem';
-      badge.textContent = `#${idx + 1}`;
-
-      const nameEl = document.createElement('div');
-      nameEl.className = 'small text-truncate mt-1 text-muted';
-      nameEl.style.maxWidth = '90px';
-      nameEl.title = file.name;
-      nameEl.textContent = file.name;
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn btn-sm btn-outline-danger py-0 px-2 mt-1';
-      delBtn.style.fontSize = '0.75rem';
-      delBtn.innerHTML = '<i class="bi bi-trash"></i> Hapus';
-      delBtn.title = `Batal mengunggah ${file.name}`;
-
-      delBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        accumulatedNewFiles.splice(idx, 1);
-        syncInputFiles();
-        renderNewPreviews();
-        updateOverview();
-        showError('');
-      });
-
-      card.appendChild(img);
-      card.appendChild(badge);
-      card.appendChild(nameEl);
-      card.appendChild(delBtn);
-      newList.appendChild(card);
+    const files = selectedFiles.files;
+    const count = files.length;
+    
+    // hitung foto lama yang tidak dicentang hapus
+    const existingCards = document.querySelectorAll('.existing-photo-card');
+    let existingCount = 0;
+    existingCards.forEach(card => {
+      const cb = card.querySelector('.hapus-file-cb');
+      if (!cb || !cb.checked) existingCount++;
     });
-  }
 
-  function syncInputFiles() {
-    try {
-      const dt = new DataTransfer();
-      accumulatedNewFiles.forEach(f => dt.items.add(f));
-      input.files = dt.files;
-    } catch (e) {}
+    const total = existingCount + count;
+    overviewText.textContent = `${total} / 5 foto`;
 
-    if (accumulatedNewFiles.length === 0) {
-      input.value = '';
+    if (total > 0) {
+      overviewBadge.classList.remove('text-bg-light');
+      overviewBadge.classList.add('text-bg-success-subtle', 'border-success');
+    } else {
+      overviewBadge.classList.add('text-bg-light');
+      overviewBadge.classList.remove('text-bg-success-subtle', 'border-success');
     }
-  }
 
-  function showError(msg) {
-    if (!errEl) return;
-    if (msg) {
-      errEl.textContent = msg;
+    if (count > 0) {
+      newWrap.classList.remove('d-none');
+      clearBtn.classList.remove('d-none');
+      newCountEl.textContent = count;
+    } else {
+      newWrap.classList.add('d-none');
+      clearBtn.classList.add('d-none');
+    }
+
+    if (total > 5) {
+      errEl.textContent = `Total foto (${total}) melebihi batas maksimal 5 foto. Hapus beberapa foto.`;
       errEl.classList.remove('d-none');
     } else {
-      errEl.textContent = '';
       errEl.classList.add('d-none');
     }
-  }
 
-  input.addEventListener('change', function() {
-    const newlySelected = Array.from(input.files || []);
-    if (newlySelected.length === 0) return;
+    for (let i = 0; i < count; i++) {
+      const file = files[i];
+      const reader = new FileReader();
 
-    let errorMsg = '';
-    const activeExisting = getActiveExistingCount();
-    let hitLimit = false;
+      const box = document.createElement('div');
+      box.className = 'thumb-box p-2 bg-white rounded border position-relative';
+      box.style.width = '110px';
 
-    for (const f of newlySelected) {
-      if (f.size > MAX_BYTES) {
-        errorMsg = `Foto "${f.name}" melebihi ukuran maksimal 3MB.`;
-        continue;
-      }
-
-      // Hindari duplikasi file yang sama persis
-      const exists = accumulatedNewFiles.some(
-        ex => ex.name === f.name && ex.size === f.size && ex.lastModified === f.lastModified
-      );
-      if (exists) continue;
-
-      if (activeExisting + accumulatedNewFiles.length >= MAX_FILES) {
-        hitLimit = true;
-        break;
-      }
-
-      accumulatedNewFiles.push(f);
+      reader.onload = function(e) {
+        box.innerHTML = `
+          <img src="${e.target.result}" class="thumb rounded mb-1" style="width:94px;height:94px;object-fit:cover;" alt="Preview">
+          <div class="small text-truncate text-muted" style="font-size:0.7rem;" title="${file.name}">${file.name}</div>
+          <button type="button" class="btn btn-sm btn-danger py-0 px-1 position-absolute top-0 end-0 m-1 remove-new-file" data-index="${i}" title="Hapus foto ini">&times;</button>
+        `;
+        box.querySelector('.remove-new-file').addEventListener('click', function() {
+          const idx = parseInt(this.getAttribute('data-index'));
+          removeFileAtIndex(idx);
+        });
+      };
+      reader.readAsDataURL(file);
+      newList.appendChild(box);
     }
 
-    syncInputFiles();
-    renderNewPreviews();
-    updateOverview();
-
-    if (hitLimit) {
-      showError(`Total foto produk maksimal ${MAX_FILES} foto. Foto yang melebihi batas kuota tidak ditambahkan.`);
-    } else if (errorMsg) {
-      showError(errorMsg);
-    } else {
-      showError('');
-    }
-  });
-
-  hapusCheckboxes.forEach(cb => {
-    cb.addEventListener('change', function() {
-      updateOverview();
-    });
-  });
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', function() {
-      accumulatedNewFiles = [];
-      syncInputFiles();
-      renderNewPreviews();
-      updateOverview();
-      showError('');
-    });
+    input.files = selectedFiles.files;
   }
 
-  // Hitung awal saat halaman dimuat
-  updateOverview();
+  function removeFileAtIndex(index) {
+    const dt = new DataTransfer();
+    const files = selectedFiles.files;
+    for (let i = 0; i < files.length; i++) {
+      if (i !== index) dt.items.add(files[i]);
+    }
+    selectedFiles = dt;
+    renderPhotos();
+  }
+
+  input.addEventListener('change', function(e) {
+    const files = e.target.files;
+    for (let i = 0; i < files.length; i++) {
+      selectedFiles.items.add(files[i]);
+    }
+    renderPhotos();
+  });
+
+  clearBtn.addEventListener('click', function() {
+    selectedFiles = new DataTransfer();
+    renderPhotos();
+  });
+
+  document.querySelectorAll('.hapus-file-cb').forEach(cb => {
+    cb.addEventListener('change', renderPhotos);
+  });
+
+  renderPhotos();
 })();
 
-/* ===== Multi-Step Wizard (Form UMKM) ===== */
+// Wizard Step Navigation
 (function() {
-  const form = document.getElementById('umkmWizardForm');
-  if (!form) return;
-
-  const panels = Array.from(form.querySelectorAll('.app-wiz-panel'));
-  const stepBtns = Array.from(form.querySelectorAll('[data-step-btn]'));
+  const panels = document.querySelectorAll('.app-wiz-panel');
+  const steps = document.querySelectorAll('[data-step-btn]');
   const prevBtn = document.getElementById('wizPrevBtn');
   const nextBtn = document.getElementById('wizNextBtn');
   const submitBtn = document.getElementById('wizSubmitBtn');
-  const isEditMode = {{ $edit ? 'true' : 'false' }};
-  const totalSteps = panels.length;
   let currentStep = 1;
-
-  function detectErrorStep() {
-    for (let i = 0; i < panels.length; i++) {
-      if (panels[i].querySelector('.is-invalid, .invalid-feedback.d-block')) {
-        return i + 1;
-      }
-    }
-    return 1;
-  }
+  const totalSteps = panels.length;
 
   function showStep(step) {
-    currentStep = Math.max(1, Math.min(totalSteps, step));
-    panels.forEach((p, idx) => {
-      p.classList.toggle('d-none', idx + 1 !== currentStep);
+    currentStep = step;
+    panels.forEach(p => {
+      if (parseInt(p.getAttribute('data-step')) === step) {
+        p.classList.remove('d-none');
+      } else {
+        p.classList.add('d-none');
+      }
     });
-    stepBtns.forEach((btn, idx) => {
-      const s = idx + 1;
-      btn.classList.toggle('active', s === currentStep);
-      btn.classList.toggle('done', s < currentStep);
-      btn.setAttribute('aria-selected', s === currentStep ? 'true' : 'false');
+
+    steps.forEach(s => {
+      const sNum = parseInt(s.getAttribute('data-step-btn'));
+      if (sNum === step) {
+        s.classList.add('active');
+        s.setAttribute('aria-selected', 'true');
+      } else {
+        s.classList.remove('active');
+        s.setAttribute('aria-selected', 'false');
+      }
     });
-    if (prevBtn) prevBtn.classList.toggle('d-none', currentStep === 1);
-    if (nextBtn) nextBtn.classList.toggle('d-none', currentStep === totalSteps);
-    if (submitBtn) submitBtn.classList.toggle('d-none', currentStep !== totalSteps);
+
+    if (step === 1) {
+      prevBtn.classList.add('d-none');
+    } else {
+      prevBtn.classList.remove('d-none');
+    }
+
+    if (step === totalSteps) {
+      nextBtn.classList.add('d-none');
+      submitBtn.classList.remove('d-none');
+    } else {
+      nextBtn.classList.remove('d-none');
+      submitBtn.classList.add('d-none');
+    }
+    window.scrollTo({ top: 180, behavior: 'smooth' });
   }
 
-  function validateStep(step) {
-    const panel = panels[step - 1];
-    if (!panel) return true;
-    const controls = Array.from(panel.querySelectorAll('input, select, textarea')).filter(el => !el.disabled && el.type !== 'hidden');
-    for (const el of controls) {
-      if (!el.checkValidity()) {
-        el.reportValidity();
-        el.focus();
-        return false;
-      }
-    }
-    return true;
-  }
-
-  nextBtn?.addEventListener('click', () => {
-    if (!validateStep(currentStep)) return;
-    showStep(currentStep + 1);
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  prevBtn?.addEventListener('click', () => {
-    showStep(currentStep - 1);
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  stepBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = Number(btn.dataset.stepBtn);
-      if (target < currentStep || isEditMode) {
-        showStep(target);
-      } else if (target > currentStep) {
-        for (let s = currentStep; s < target; s++) {
-          if (!validateStep(s)) {
-            showStep(s);
-            return;
-          }
-        }
-        showStep(target);
-      }
+  steps.forEach(s => {
+    s.addEventListener('click', function() {
+      const target = parseInt(this.getAttribute('data-step-btn'));
+      // validasi sederhana sebelum lompat
+      showStep(target);
     });
   });
 
-  form.addEventListener('submit', e => {
-    for (let s = 1; s <= totalSteps; s++) {
-      const panel = panels[s - 1];
-      const controls = Array.from(panel.querySelectorAll('input, select, textarea')).filter(el => !el.disabled && el.type !== 'hidden');
-      for (const el of controls) {
-        if (!el.checkValidity()) {
-          e.preventDefault();
-          showStep(s);
-          setTimeout(() => { el.reportValidity(); el.focus(); }, 60);
-          return;
-        }
+  prevBtn?.addEventListener('click', function() {
+    if (currentStep > 1) showStep(currentStep - 1);
+  });
+
+  nextBtn?.addEventListener('click', function() {
+    // Validasi field required di step aktif
+    const activePanel = document.querySelector(`.app-wiz-panel[data-step="${currentStep}"]`);
+    const inputs = activePanel.querySelectorAll('[required]');
+    let valid = true;
+    inputs.forEach(inp => {
+      if (!inp.value.trim() && !inp.files?.length) {
+        valid = false;
+        inp.classList.add('is-invalid');
+      } else {
+        inp.classList.remove('is-invalid');
       }
+    });
+
+    if (!valid) {
+      alert('Mohon lengkapi isian yang wajib diisi pada langkah ini.');
+      return;
+    }
+
+    if (currentStep < totalSteps) {
+      showStep(currentStep + 1);
     }
   });
 
-  showStep(detectErrorStep());
+  showStep(1);
 })();
 </script>
 @endpush

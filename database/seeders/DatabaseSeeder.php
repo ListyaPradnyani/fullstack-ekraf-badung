@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
             MangucitaSeeder::class,
             ArticleSeeder::class,
             EventParticipationDummySeeder::class,
+            UmkmFormFieldSeeder::class,
         ]);
 
         // Data Excel kurasi -> status "menunggu kurasi" sampai disetujui admin

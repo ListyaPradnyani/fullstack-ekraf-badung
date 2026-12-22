@@ -213,6 +213,38 @@
               <b>Publikasi Nomor WhatsApp:</b> {{ $umkm->tampilkan_kontak ? 'Diizinkan tampil di publik' : 'Tidak ditampilkan di publik' }}
             </div>
           </div>
+
+          {{-- JAWABAN PERTANYAAN TAMBAHAN (EXTRA ANSWERS) --}}
+          @php
+            $extraFields = \App\Models\UmkmFormField::where('form_type', 'umkm')->active()->ordered()->get();
+            $extraAnswers = $umkm->extra_answers ?? [];
+          @endphp
+
+          @if($extraFields->isNotEmpty() && !empty($extraAnswers))
+            <div class="mt-4 pt-3 border-top">
+              <h3 class="h6 text-success fw-bold mb-3"><i class="bi bi-question-circle me-1"></i> Jawaban Pertanyaan Tambahan</h3>
+              <div class="row g-3">
+                @foreach($extraFields as $field)
+                  @if(isset($extraAnswers[$field->name]) && $extraAnswers[$field->name] !== '' && $extraAnswers[$field->name] !== null)
+                    <div class="col-12">
+                      <div class="detail-field">
+                        <small>{{ $field->label }}</small>
+                        <div class="fw-semibold mt-1">
+                          @if($field->field_type === 'file')
+                            <a href="{{ asset('storage/' . $extraAnswers[$field->name]) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                              <i class="bi bi-paperclip me-1"></i> Lihat Berkas / Foto
+                            </a>
+                          @else
+                            {{ is_array($extraAnswers[$field->name]) ? implode(', ', $extraAnswers[$field->name]) : $extraAnswers[$field->name] }}
+                          @endif
+                        </div>
+                      </div>
+                    </div>
+                  @endif
+                @endforeach
+              </div>
+            </div>
+          @endif
         </div>
       </div>
     </div>
