@@ -114,9 +114,32 @@ Route::middleware('auth')->group(function () {
         Route::patch('/event-submissions/{submission}/approve', [App\Http\Controllers\Admin\EventSubmissionController::class, 'approve'])->name('event-submissions.approve');
         Route::patch('/event-submissions/{submission}/reject', [App\Http\Controllers\Admin\EventSubmissionController::class, 'reject'])->name('event-submissions.reject');
 
-        // Data Komunitas Ekraf
-        Route::get('/communities', [App\Http\Controllers\Admin\CommunityController::class, 'index'])->name('communities.index');
-        Route::get('/communities/{submission}', [App\Http\Controllers\Admin\CommunityController::class, 'show'])->name('communities.show');
+        // Uang Kas
+        Route::get('/cash-flows', [App\Http\Controllers\Admin\CashFlowController::class, 'index'])->name('cash-flows.index');
+        Route::get('/cash-flows/export', [App\Http\Controllers\Admin\CashFlowController::class, 'export'])->name('cash-flows.export');
+        Route::get('/cash-flows/template', [App\Http\Controllers\Admin\CashFlowController::class, 'template'])->name('cash-flows.template');
+        Route::post('/cash-flows/import', [App\Http\Controllers\Admin\CashFlowController::class, 'import'])->name('cash-flows.import');
+        Route::post('/cash-flows', [App\Http\Controllers\Admin\CashFlowController::class, 'store'])->name('cash-flows.store');
+        Route::put('/cash-flows/{cashFlow}', [App\Http\Controllers\Admin\CashFlowController::class, 'update'])->name('cash-flows.update');
+        Route::delete('/cash-flows/{cashFlow}', [App\Http\Controllers\Admin\CashFlowController::class, 'destroy'])->name('cash-flows.destroy');
+
+        // Data Komunitas Ekraf (Master & Pendaftar)
+        Route::prefix('communities')->name('communities.')->group(function () {
+            Route::get('/master', [App\Http\Controllers\Admin\CommunityMasterController::class, 'index'])->name('master.index');
+            Route::post('/master', [App\Http\Controllers\Admin\CommunityMasterController::class, 'store'])->name('master.store');
+            Route::put('/master/{community}', [App\Http\Controllers\Admin\CommunityMasterController::class, 'update'])->name('master.update');
+            Route::delete('/master/{community}', [App\Http\Controllers\Admin\CommunityMasterController::class, 'destroy'])->name('master.destroy');
+
+            Route::get('/', [App\Http\Controllers\Admin\CommunityController::class, 'index'])->name('index');
+            Route::get('/{communityRegistration}', [App\Http\Controllers\Admin\CommunityController::class, 'show'])->name('show');
+            Route::put('/{communityRegistration}/approve', [App\Http\Controllers\Admin\CommunityController::class, 'approve'])->name('approve');
+            Route::put('/{communityRegistration}/reject', [App\Http\Controllers\Admin\CommunityController::class, 'reject'])->name('reject');
+            Route::delete('/{communityRegistration}', [App\Http\Controllers\Admin\CommunityController::class, 'destroy'])->name('destroy');
+        });
+
+        // Form Builder Komunitas per Komunitas
+        Route::get('/communities/{community}/form-fields', [App\Http\Controllers\Admin\CommunityFormFieldController::class, 'index'])->name('community-form-fields.index');
+        Route::put('/communities/{community}/form-fields', [App\Http\Controllers\Admin\CommunityFormFieldController::class, 'updateAll'])->name('community-form-fields.update-all');
 
         // Redirect rute agenda lama agar tetap kompatibel
         Route::get('/agenda', fn () => redirect()->route('agenda.index'))->name('agenda.index');
@@ -132,8 +155,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         // CRUD Artikel & Berita
-        Route::resource('articles', AdminArticleController::class)->except(['show']);
-        Route::post('/articles/upload-image', [AdminArticleController::class, 'uploadInlineImage'])->name('articles.upload-image');
+        Route::resource('articles', \App\Http\Controllers\Admin\ArticleController::class)->except(['show']);
+        Route::post('/articles/upload-image', [\App\Http\Controllers\Admin\ArticleController::class, 'uploadInlineImage'])->name('articles.upload-image');
 
         // CMS konten landing page
         Route::prefix('landing')->name('landing.')->group(function () {
