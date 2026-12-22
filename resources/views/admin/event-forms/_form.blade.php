@@ -200,6 +200,7 @@
       if (type === 'textarea') answer = '<textarea class="form-control" rows="2" placeholder="Coba ketik jawaban di preview"></textarea>';
       if (type === 'number') answer = '<input class="form-control" type="number" placeholder="0">';
       if (type === 'date') answer = '<input class="form-control" type="date">';
+      if (type === 'image') answer = '<input class="form-control" type="file" accept="image/jpeg,image/png,image/webp">';
       if (type === 'select') answer = `<select class="form-select"><option value="">Pilih jawaban</option>${options.map(option => `<option>${escapeHtml(option)}</option>`).join('')}</select>`;
       if (type === 'radio' || type === 'checkbox') answer = options.length ? options.map(option => `<label class="d-flex align-items-center gap-2 mb-1 cursor-pointer"><input type="${type === 'radio' ? 'radio' : 'checkbox'}" name="preview-field-${index}"> <span>${escapeHtml(option)}</span></label>`).join('') : '<div class="text-muted small italic">Belum ada pilihan jawaban.</div>';
       previewList.insertAdjacentHTML('beforeend', `<div class="preview-question p-3 border rounded-3 bg-light-subtle"><label class="fw-bold mb-1">${escapeHtml(label)}${required ? ' <span class="text-danger">*</span>' : ''}</label>${help ? `<small class="d-block text-muted mb-2">${escapeHtml(help)}</small>` : ''}<div class="preview-answer mt-2">${answer}</div></div>`);

@@ -28,6 +28,7 @@ class Agenda extends Model
         'peserta',
         'tautan',
         'deskripsi',
+        'ketentuan_umkm',
         'gambar',
         'user_id',
     ];
@@ -35,7 +36,27 @@ class Agenda extends Model
     public function imageUrl(): ?string
     {
         if (! $this->gambar) return null;
+        if (str_starts_with($this->gambar, 'http')) return $this->gambar;
         return str_starts_with($this->gambar, 'assets/') ? asset($this->gambar) : asset('storage/'.$this->gambar);
+    }
+
+    public function formPhoto(): ?string
+    {
+        $path = FormAnswer::query()
+            ->whereHas('field', fn ($query) => $query->where('type', 'image'))
+            ->whereHas('submission', fn ($query) => $query->approved()->where('agenda_id', $this->id))
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (FormAnswer $answer) => is_array($answer->value) ? ($answer->value[0] ?? null) : $answer->value)
+            ->first(fn ($value) => is_string($value) && $value !== '');
+
+        if (! $path) return null;
+        return str_starts_with($path, 'http') ? $path : asset('storage/'.$path);
+    }
+
+    public function coverImageUrl(): ?string
+    {
+        return $this->imageUrl() ?: $this->formPhoto();
     }
 
     protected function casts(): array
@@ -79,6 +100,53 @@ class Agenda extends Model
     public function eventForms(): HasMany
     {
         return $this->hasMany(EventForm::class);
+    }
+
+    public function publishedForms(): HasMany
+    {
+        return $this->hasMany(EventForm::class)->where('status', 'published')->orderBy('id');
+    }
+
+    public function primaryForm(): ?EventForm
+    {
+        return $this->publishedForms()
+            ->withCount('fields')
+            ->orderByDesc('fields_count')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    public function ketentuanUmkmList(): array
+    {
+        $raw = trim((string) ($this->ketentuan_umkm ?? ''));
+        if ($raw !== '') {
+            return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw)), fn ($line) => $line !== ''));
+        }
+
+        return [
+            'Pendaftar adalah pelaku UMKM atau komunitas ekonomi kreatif yang beraktivitas di Kabupaten Badung.',
+            'Setiap UMKM hanya dapat mengikuti satu event kurasi dalam kurun waktu satu tahun.',
+            'Data pendaftaran akan diverifikasi oleh tim Ekraf Badung sebelum peserta dinyatakan lolos kurasi.',
+            'Pendaftaran dapat diisi tanpa login; akun otomatis dibuat apabila pengajuan disetujui.',
+        ];
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status ?: 'published') {
+            'draft' => 'Draft',
+            'closed' => 'Ditutup',
+            default => 'Dipublikasikan',
+        };
+    }
+
+    public function scheduleLabel(): string
+    {
+        if ($this->end_date && $this->end_date->greaterThan($this->tanggal)) {
+            return $this->dateRangeLabel();
+        }
+
+        return $this->tanggal->translatedFormat('d F Y');
     }
 
     public function jenisLabel(): string

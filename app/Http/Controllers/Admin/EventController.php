@@ -27,6 +27,7 @@ class EventController extends Controller
             'peserta' => ['nullable', 'string', 'max:255'],
             'tautan' => ['nullable', 'url', 'max:255'],
             'deskripsi' => ['nullable', 'string', 'max:3000'],
+            'ketentuan_umkm' => ['nullable', 'string', 'max:5000'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }

@@ -20,7 +20,9 @@ class LandingController extends Controller
             ? Article::published()->lifo()->take(3)->get()
             : collect();
 
-        return view('pages.home', compact('data', 'latestArticles'));
+        $featuredEvents = $this->featuredEvents(4);
+
+        return view('pages.home', compact('data', 'latestArticles', 'featuredEvents'));
     }
 
     public function profil()
@@ -169,6 +171,28 @@ class LandingController extends Controller
         ];
 
         return $data;
+    }
+
+    private function featuredEvents(int $limit = 4)
+    {
+        $events = Agenda::where('jenis', 'kegiatan')
+            ->where('status', 'published')
+            ->with(['publishedForms' => fn ($query) => $query->withCount([
+                'submissions as approved_count' => fn ($subQuery) => $subQuery->approved(),
+            ])])
+            ->get();
+
+        $today = now()->toDateString();
+
+        $phase = fn (Agenda $agenda) => $agenda->tanggal->toDateString() <= $today && ($agenda->end_date ?? $agenda->tanggal)->toDateString() >= $today
+            ? 0
+            : ($agenda->tanggal->toDateString() >= $today ? 1 : 2);
+
+        return $events->sortBy([
+            [fn (Agenda $agenda) => $agenda->publishedForms->isNotEmpty() ? 0 : 1, 'asc'],
+            [$phase, 'asc'],
+            [fn (Agenda $agenda) => $phase($agenda) === 2 ? -$agenda->tanggal->timestamp : $agenda->tanggal->timestamp, 'asc'],
+        ])->take($limit)->values();
     }
 
     private function imageUrl(?string $path): ?string

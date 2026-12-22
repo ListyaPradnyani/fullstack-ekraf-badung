@@ -74,10 +74,16 @@ class EventFormController extends Controller
             ]);
 
             foreach ($eventForm->fields as $field) {
-                $value = $request->input('answers.'.$field->field_key);
+                if ($field->type === 'image') {
+                    $file = $request->file('answers.'.$field->field_key);
+                    $value = $file ? [$file->store('event-photos', 'public')] : null;
+                } else {
+                    $value = $request->input('answers.'.$field->field_key);
+                    $value = is_array($value) ? array_values($value) : ($value === null ? null : [$value]);
+                }
                 $submission->answers()->create([
                     'form_field_id' => $field->id,
-                    'value' => is_array($value) ? array_values($value) : ($value === null ? null : [$value]),
+                    'value' => $value,
                 ]);
             }
 
