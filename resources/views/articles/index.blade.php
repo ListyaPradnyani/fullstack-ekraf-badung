@@ -7,11 +7,11 @@
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/logo-ekraf-badung.jpg') }}">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=6">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=7">
   <style>
     :root {
-      --ekraf-forest: #1f4d36;
-      --ekraf-forest-dark: #163827;
+      --ekraf-forest: var(--forest, #0b4a38);
+      --ekraf-forest-dark: var(--forest-2, #0f5c46);
       --ekraf-gold: #d4a338;
       --ekraf-cream: #f8f9f6;
     }
@@ -20,26 +20,32 @@
       color: #1f2937;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    .article-topbar {
-      background: #ffffff;
-      border-bottom: 1px solid rgba(0, 0, 0, .06);
-      position: sticky;
-      top: 0;
-      z-index: 1030;
-    }
     .article-hero {
-      background: linear-gradient(135deg, var(--ekraf-forest) 0%, var(--ekraf-forest-dark) 100%);
-      padding-top: 110px !important;
+      background: linear-gradient(135deg, #0b4a38 0%, #0f5c46 100%);
       color: #ffffff;
-      padding: 3.5rem 0 3rem;
+      padding: calc(var(--nav-h, 76px) + 56px) 0 3rem;
       position: relative;
       overflow: hidden;
+      z-index: 1;
+    }
+    .article-hero .container,
+    .article-hero form,
+    .article-hero input,
+    .article-hero button {
+      position: relative;
+      z-index: 2;
+    }
+    .anim-in { opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease; transition-delay: var(--d, 0ms); }
+    .anim-in.show { opacity: 1; transform: none; }
+    body.page-leaving .anim-in { opacity: 0; transform: translateY(-6px); transition-duration: .22s; transition-delay: var(--d-out, 0ms); }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-in { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
     .article-hero::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 85% 20%, rgba(212, 163, 56, .22), transparent 55%);
+      background: radial-gradient(circle at 85% 20%, rgba(212, 163, 56, .18), transparent 55%);
       pointer-events: none;
     }
     .article-card {
@@ -137,7 +143,7 @@
   <section class="article-hero">
     <div class="container position-relative" style="z-index: 1;">
       <div class="row align-items-center g-4">
-        <div class="col-lg-7">
+        <div class="col-lg-7 anim-in" style="--d:40ms;--d-out:0ms">
           <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill">
             <i class="bi bi-newspaper me-1"></i>Kabar &amp; Berita Terkini
           </span>
@@ -146,13 +152,13 @@
             Informasi terbaru seputar kegiatan, program, dan perkembangan ekonomi kreatif di Kabupaten Badung.
           </p>
         </div>
-        <div class="col-lg-5">
-          <form method="GET" action="{{ route('articles.index') }}" class="bg-white p-2 rounded-3 shadow-sm d-flex gap-2">
+        <div class="col-lg-5 anim-in" style="--d:120ms;--d-out:30ms">
+          <form method="GET" action="{{ route('articles.index') }}" class="bg-white p-2 rounded-3 shadow-sm d-flex gap-2 position-relative" style="z-index: 2;" role="search">
             @if($activeCategory)
               <input type="hidden" name="kategori" value="{{ $activeCategory }}">
             @endif
-            <input type="search" name="q" value="{{ $search }}" class="form-control border-0" placeholder="Cari judul atau isi berita...">
-            <button type="submit" class="btn btn-ekraf px-3">
+            <input type="search" name="q" value="{{ $search }}" class="form-control border-0 shadow-none" placeholder="Cari judul atau isi berita..." autocomplete="off" aria-label="Cari artikel">
+            <button type="submit" class="btn btn-ekraf px-3" aria-label="Cari">
               <i class="bi bi-search"></i>
             </button>
           </form>
@@ -161,10 +167,10 @@
     </div>
   </section>
 
-  <main class="py-5">
+  <main class="py-5" style="position: relative; z-index: 1;">
     <div class="container">
       @if($categories->isNotEmpty() || $search || $activeCategory)
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 anim-in" style="--d:80ms;--d-out:20ms">
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('articles.index', $search ? ['q' => $search] : []) }}"
                class="filter-pill {{ $activeCategory === '' ? 'active' : '' }}">
@@ -172,7 +178,7 @@
             </a>
             @foreach($categories as $cat)
               <a href="{{ route('articles.index', array_filter(['kategori' => $cat, 'q' => $search])) }}"
-                 class="filter-pill {{ $activeCategory === $cat ? 'active' : '' }}">
+                 class="filter-pill {{ strtolower($activeCategory) === strtolower($cat) ? 'active' : '' }}">
                 {{ $cat }}
               </a>
             @endforeach
@@ -186,7 +192,7 @@
       @endif
 
       @if($articles->isEmpty())
-        <div class="text-center py-5 bg-white rounded-4 border">
+        <div class="text-center py-5 bg-white rounded-4 border anim-in" style="--d:100ms;--d-out:0ms">
           <i class="bi bi-journal-x display-4 text-muted"></i>
           <h2 class="h5 mt-3 fw-semibold">Belum ada artikel ditemukan</h2>
           <p class="text-muted mb-3">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
@@ -195,7 +201,7 @@
       @else
         <div class="row g-4">
           @foreach($articles as $index => $article)
-            <div class="col-12 col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4 anim-in" style="--d: {{ 120 + ($index * 70) }}ms; --d-out: {{ $index * 25 }}ms">
               <article class="article-card">
                 <div class="article-thumb-wrap">
                   @if($article->imageUrl())
@@ -214,16 +220,18 @@
 
                 <div class="p-4 d-flex flex-column flex-grow-1">
                   <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                    <span class="badge badge-category rounded-pill px-2 py-1">
+                    <a href="{{ route('articles.index', array_filter(['kategori' => $article->category ?: 'Berita', 'q' => $search])) }}"
+                       class="badge badge-category rounded-pill px-2 py-1 text-decoration-none position-relative"
+                       style="z-index: 2;">
                       {{ $article->category ?: 'Berita' }}
-                    </span>
+                    </a>
                     <small class="text-muted">
                       <i class="bi bi-calendar3 me-1"></i>{{ optional($article->published_at ?? $article->created_at)->translatedFormat('d M Y') }}
                     </small>
                   </div>
 
                   <h2 class="h5 fw-bold mb-2">
-                    <a href="{{ route('articles.show', $article) }}" class="text-decoration-none text-dark stretched-link">
+                    <a href="{{ route('articles.show', $article) }}" class="text-decoration-none text-dark">
                       {{ $article->title }}
                     </a>
                   </h2>
@@ -244,7 +252,7 @@
         </div>
 
         @if($articles->hasPages())
-          <div class="mt-5 d-flex justify-content-center">
+          <div class="mt-5 d-flex justify-content-center anim-in" style="--d:180ms;--d-out:0ms">
             {{ $articles->links('pagination::bootstrap-5') }}
           </div>
         @endif
@@ -252,24 +260,39 @@
     </div>
   </main>
 
-  <footer class="py-4 bg-white border-top mt-5">
-    <div class="container text-center text-muted small">
-      &copy; {{ date('Y') }} Komite Ekonomi Kreatif Kabupaten Badung.
-    </div>
-  </footer>
+  @include('partials.footer')
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     (function () {
       const input = document.querySelector('input[name="q"]');
       const form = input?.closest('form');
-      if (!input || !form) return;
-      let timer;
-      input.addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(() => form.submit(), 450);
+      if (input && form) {
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            input.value = '';
+            if (new URLSearchParams(window.location.search).has('q')) {
+              form.requestSubmit ? form.requestSubmit() : form.submit();
+            }
+          }
+        });
+      }
+      const items = Array.from(document.querySelectorAll('.anim-in'));
+      requestAnimationFrame(function () {
+        items.forEach(function (el) { el.classList.add('show'); });
+      });
+      document.addEventListener('click', function (e) {
+        const a = e.target.closest('a[href]');
+        if (!a) return;
+        if (a.target === '_blank' || a.hasAttribute('download')) return;
+        const url = new URL(a.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+        e.preventDefault();
+        document.body.classList.add('page-leaving');
+        setTimeout(function () { window.location.href = a.href; }, 260);
       });
     })();
   </script>
-  <script src="{{ asset('js/main.js') }}?v=4"></script>
+  <script src="{{ asset('js/main.js') }}?v=5"></script>
 </body>
 </html>

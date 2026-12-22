@@ -9,12 +9,15 @@ class ArticleController extends Controller
 {
     public function index(Request $request)
     {
+        $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('kategori', ''));
+
         $query = Article::query()
             ->with('author')
             ->published()
             ->lifo();
 
-        if ($search = trim((string) $request->query('q', ''))) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('category', 'like', "%{$search}%")
@@ -23,19 +26,27 @@ class ArticleController extends Controller
             });
         }
 
-        if ($category = trim((string) $request->query('kategori', ''))) {
-            $query->where('category', $category);
+        if ($category !== '') {
+            $query->whereRaw('LOWER(category) = ?', [strtolower($category)]);
         }
 
         $articles = $query->paginate(6)->withQueryString();
 
-        $categories = Article::query()
+        $dbCategories = Article::query()
             ->published()
             ->whereNotNull('category')
             ->where('category', '!=', '')
             ->distinct()
             ->orderBy('category')
-            ->pluck('category');
+            ->pluck('category')
+            ->all();
+
+        $fixedCategories = ['Berita', 'Kegiatan', 'Pengumuman'];
+        $categories = collect($fixedCategories)
+            ->merge($dbCategories)
+            ->filter()
+            ->unique(fn ($value) => strtolower(trim($value)))
+            ->values();
 
         return view('articles.index', [
             'articles' => $articles,

@@ -1,5 +1,5 @@
 (function () {
-  const D = window.EKRAF_DATA;
+  const D = window.EKRAF_DATA || { struktur: [], komunitas: [], program: [], event: [], kalender: [], umkm: [], subsektor: [] };
   const CFG = window.EKRAF_CONFIG || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -252,10 +252,12 @@
     });
   }
 
-  input.addEventListener("input", () => {
-    currentPage = 1;
-    renderUmkm();
-  });
+  if (input) {
+    input.addEventListener("input", () => {
+      currentPage = 1;
+      renderUmkm();
+    });
+  }
 
   if (paginationEl) {
     paginationEl.addEventListener("click", e => {
@@ -269,7 +271,7 @@
     });
   }
 
-  renderUmkm();
+  if (grid && input) renderUmkm();
 
   /* --- Popup detail UMKM --- */
   const modal = $("#umkm-modal");
@@ -300,6 +302,7 @@
     $("#m-body").scrollTop = 0;
   }
   function openModal(idx) {
+    if (!modal) return;
     lastFocus = document.activeElement;
     fillModal(D.umkm[idx], idx);
     const sbw = window.innerWidth - document.documentElement.clientWidth;
@@ -307,10 +310,10 @@
     document.body.classList.add("lock");
     modal.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add("open")));
-    setTimeout(() => $(".modal-close", modal).focus({ preventScroll: true }), 60);
+    setTimeout(() => $(".modal-close", modal)?.focus({ preventScroll: true }), 60);
   }
   function closeModal() {
-    if (modal.hidden) return;
+    if (!modal || modal.hidden) return;
     modal.classList.remove("open");
     setTimeout(() => {
       modal.hidden = true;
@@ -318,26 +321,30 @@
       if (lastFocus) lastFocus.focus({ preventScroll: true });
     }, reduceMotion ? 0 : 380);
   }
-  grid.addEventListener("click", e => {
-    const c = e.target.closest(".u-card");
-    if (c) openModal(+c.dataset.i);
-  });
-  grid.addEventListener("keydown", e => {
-    const c = e.target.closest(".u-card");
-    if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openModal(+c.dataset.i); }
-  });
-  modal.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
-  document.addEventListener("keydown", e => {
-    if (modal.hidden) return;
-    if (e.key === "Escape") closeModal();
-    if (e.key === "Tab") {   // jaga fokus tetap di dalam popup
-      const f = $$("a[href], button", modal).filter(x => x.offsetParent !== null);
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
+  if (grid) {
+    grid.addEventListener("click", e => {
+      const c = e.target.closest(".u-card");
+      if (c) openModal(+c.dataset.i);
+    });
+    grid.addEventListener("keydown", e => {
+      const c = e.target.closest(".u-card");
+      if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openModal(+c.dataset.i); }
+    });
+  }
+  if (modal) {
+    modal.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
+    document.addEventListener("keydown", e => {
+      if (modal.hidden) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "Tab") {   // jaga fokus tetap di dalam popup
+        const f = $$("a[href], button", modal).filter(x => x.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
 
   /* ===== Kalender ===== */
   let events = D.kalender.slice();
@@ -517,30 +524,34 @@
   const toggle = $(".nav-toggle");
   const menu = $("#nav-menu");
 
-  function setMenu(open) {
-    menu.classList.toggle("open", open);
-    toggle.setAttribute("aria-expanded", open);
-    toggle.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
-  }
-  toggle.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+  if (!window.__ekrafNavBound && nav && toggle && menu) {
+    window.__ekrafNavBound = true;
+    function setMenu(open) {
+      menu.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open);
+      toggle.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+    }
+    toggle.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
 
-  function closeDropdowns() {
-    $$(".dropdown.open").forEach(d => { d.classList.remove("open"); d.previousElementSibling.setAttribute("aria-expanded", "false"); });
-  }
-  $$(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
-      const dd = btn.nextElementSibling;
-      const open = !dd.classList.contains("open");
-      closeDropdowns();
-      dd.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", open);
+    function closeDropdowns() {
+      $$(".dropdown.open", nav).forEach(d => { d.classList.remove("open"); d.previousElementSibling?.setAttribute("aria-expanded", "false"); });
+    }
+    $$(".nav-btn", nav).forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const dd = btn.nextElementSibling;
+        if (!dd) return;
+        const open = !dd.classList.contains("open");
+        closeDropdowns();
+        dd.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", open);
+      });
     });
-  });
-  $$("#nav-menu a").forEach(a => a.addEventListener("click", () => { setMenu(false); closeDropdowns(); }));
-  document.addEventListener("click", closeDropdowns);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { setMenu(false); closeDropdowns(); } });
-  window.matchMedia("(min-width: 960px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
+    $$("#nav-menu a", nav).forEach(a => a.addEventListener("click", () => { setMenu(false); closeDropdowns(); }));
+    document.addEventListener("click", closeDropdowns);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { setMenu(false); closeDropdowns(); } });
+    window.matchMedia("(min-width: 960px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
+  }
 
   /* ===== Navbar shadow + progress bar + to-top ===== */
   const bar = $("#progress");
@@ -548,10 +559,12 @@
   let ticking = false;
   function onScroll() {
     const y = window.scrollY;
-    nav.classList.toggle("scrolled", y > 10);
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-    toTop.classList.toggle("show", y > 700);
+    nav?.classList.toggle("scrolled", y > 10);
+    if (bar) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    }
+    toTop?.classList.toggle("show", y > 700);
     ticking = false;
   }
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -590,7 +603,7 @@
     smoothTo(Math.max(0, el.getBoundingClientRect().top + window.scrollY - navH - 8));
     history.pushState(null, "", id);
   });
-  toTop.addEventListener("click", () => smoothTo(0));
+  toTop?.addEventListener("click", () => smoothTo(0));
 
   /* ===== Scroll-spy ===== */
   const navItems = $$(".nav-item[data-menu]");
