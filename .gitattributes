@@ -1,5 +1,15 @@
 * text=auto eol=lf
 
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.svg binary
+*.ico binary
+*.avif binary
+*.bmp binary
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html

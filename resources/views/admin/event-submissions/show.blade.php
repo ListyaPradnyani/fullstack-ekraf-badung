@@ -369,9 +369,12 @@
                       <td>
                         @php($val = $ans->value)
                         @if($ans->field?->type === 'image' && is_array($val) && !empty($val[0]))
-                          <a href="{{ str_starts_with($val[0], 'http') ? $val[0] : asset('storage/'.$val[0]) }}" target="_blank">
-                            <img src="{{ str_starts_with($val[0], 'http') ? $val[0] : asset('storage/'.$val[0]) }}" alt="Foto formulir" class="img-thumbnail" style="max-height: 140px;">
-                          </a>
+                          @php($fotoJawaban = is_string($val[0]) ? (str_starts_with($val[0], 'http') ? preg_replace('~^http://~i', 'https://', $val[0]) : (\Illuminate\Support\Facades\Storage::disk('public')->exists($val[0]) ? asset('storage/'.$val[0]) : null)) : null)
+                          @if($fotoJawaban)
+                            <a href="{{ $fotoJawaban }}" target="_blank" rel="noopener">
+                              <img src="{{ $fotoJawaban }}" alt="Foto formulir" class="img-thumbnail" style="max-height: 140px;">
+                            </a>
+                          @endif
                         @elseif(is_array($val))
                           {{ implode(', ', $val) }}
                         @elseif(filter_var($val, FILTER_VALIDATE_URL) && (str_contains($val, '/storage/') || str_contains($val, 'http')))

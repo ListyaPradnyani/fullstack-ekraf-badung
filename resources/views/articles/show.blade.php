@@ -53,11 +53,14 @@
       box-shadow: 0 4px 12px rgba(0,0,0,.08);
     }
     .article-body iframe {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      height: auto;
-      border-radius: .75rem;
-      margin: 1rem 0;
+      display: block !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      aspect-ratio: 16 / 9 !important;
+      height: auto !important;
+      border: 0 !important;
+      border-radius: .75rem !important;
+      margin: 1rem 0 !important;
     }
     .related-card {
       border: 1px solid rgba(0, 0, 0, .06);

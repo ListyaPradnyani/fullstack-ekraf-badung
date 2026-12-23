@@ -19,10 +19,16 @@ class FileController extends Controller
         }
 
         if (! $file->path) {
-            if ($file->url) {
-                return str_starts_with($file->url, 'http') ? redirect()->away($file->url) : redirect()->asset($file->url);
+            $url = $file->url;
+            if (! $url) {
+                abort(404);
             }
-            abort(404);
+            if (preg_match('#^https?://#i', $url)) {
+                abort_unless(filter_var($url, FILTER_VALIDATE_URL) !== false, 404);
+                return redirect()->away($url);
+            }
+            abort_unless(! str_starts_with($url, '//') && ! str_contains($url, '..'), 404);
+            return redirect()->to(asset(ltrim($url, '/')));
         }
         
         $diskName = $file->disk();

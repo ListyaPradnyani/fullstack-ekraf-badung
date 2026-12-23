@@ -25,6 +25,11 @@ class PublicUmkmRequest extends UmkmRequest
         return false; // dari landing page selalu masuk antrean kurasi
     }
 
+    protected function validasiExtraDinamis(): bool
+    {
+        return false;
+    }
+
     public function rules(): array
     {
         $rules = parent::rules();

@@ -9,6 +9,7 @@ use App\Models\Umkm;
 use App\Support\LandingContentDefaults;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class LandingController extends Controller
 {
@@ -197,7 +198,14 @@ class LandingController extends Controller
 
     private function imageUrl(?string $path): ?string
     {
-        if (! $path) return null;
-        return str_starts_with($path, 'assets/') ? asset($path) : asset('storage/'.$path);
+        if (! $path || str_contains($path, '..')) return null;
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return preg_replace('~^http://~i', 'https://', $path);
+        }
+        if (str_starts_with($path, 'assets/')) {
+            return is_file(public_path($path)) ? asset($path) : null;
+        }
+        $path = ltrim($path, '/');
+        return is_file(storage_path('app/public/'.$path)) ? asset('storage/'.$path) : null;
     }
 }

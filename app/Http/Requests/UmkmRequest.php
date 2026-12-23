@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Umkm;
+use App\Models\UmkmFormField;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +18,11 @@ class UmkmRequest extends FormRequest
     protected function actorIsAdmin(): bool
     {
         return (bool) $this->user()?->isAdmin();
+    }
+
+    protected function validasiExtraDinamis(): bool
+    {
+        return true;
     }
 
     protected function prepareForValidation(): void
@@ -72,6 +79,31 @@ class UmkmRequest extends FormRequest
             $rules['catatan_admin'] = ['nullable', 'string', 'max:1000'];
         }
 
+        if ($this->validasiExtraDinamis()) {
+            $edit = $this->isMethod('put') || $this->isMethod('patch');
+            foreach (UmkmFormField::where('form_type', 'umkm')->active()->get() as $field) {
+                $key = 'extra.'.$field->name;
+                $wajib = $field->is_required && ! $edit ? 'required' : 'nullable';
+
+                if ($field->field_type === 'file') {
+                    $rules[$key] = [$wajib, 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'];
+                    continue;
+                }
+
+                $rule = match ($field->field_type) {
+                    'number' => [$wajib, 'numeric'],
+                    'date' => [$wajib, 'date'],
+                    default => [$wajib, 'string', 'max:2000'],
+                };
+
+                if (in_array($field->field_type, ['select', 'radio'], true) && is_array($field->options) && filled($field->options)) {
+                    $rule[] = Rule::in($field->options);
+                }
+
+                $rules[$key] = $rule;
+            }
+        }
+
         return $rules;
     }
 
@@ -115,22 +147,25 @@ class UmkmRequest extends FormRequest
     {
         $d = $this->validated();
         
-        // Handle extra dynamic answers & file uploads
-        $extraInput = $this->input('extra', []);
+        $extraInput = is_array($d['extra'] ?? null) ? $d['extra'] : [];
         $extraAnswers = [];
-        $extraFields = \App\Models\UmkmFormField::where('form_type', 'umkm')->active()->get();
+        $extraFields = UmkmFormField::where('form_type', 'umkm')->active()->get();
+        $umkm = $this->route('umkm');
+        $existing = $umkm instanceof Umkm && is_array($umkm->extra_answers) ? $umkm->extra_answers : [];
 
         foreach ($extraFields as $field) {
             if ($field->field_type === 'file') {
                 if ($this->hasFile("extra.{$field->name}")) {
-                    $path = $this->file("extra.{$field->name}")->store('umkm/extra', 'public');
-                    $extraAnswers[$field->name] = $path;
+                    $extraAnswers[$field->name] = $this->file("extra.{$field->name}")->store('umkm/extra', 'public');
                 } else {
-                    // retain existing if editing
-                    $extraAnswers[$field->name] = $this->input("old_extra.{$field->name}");
+                    $lama = $existing[$field->name] ?? null;
+                    $extraAnswers[$field->name] = is_string($lama)
+                        && str_starts_with($lama, 'umkm/extra/')
+                        && ! str_contains($lama, '..') ? $lama : null;
                 }
             } else {
-                $extraAnswers[$field->name] = $extraInput[$field->name] ?? null;
+                $nilai = $extraInput[$field->name] ?? null;
+                $extraAnswers[$field->name] = is_scalar($nilai) ? (string) $nilai : null;
             }
         }
         $d['extra_answers'] = $extraAnswers;

@@ -301,7 +301,7 @@
             <div class="mb-3 p-3 rounded-3 border bg-light">
               <div class="fw-bold small mb-2"><i class="bi bi-shield-check text-success me-1"></i> {{ $docTitle }}</div>
               @forelse($files as $f)
-                @if($f->path && $f->isImage())
+                @if($f->imageUrl())
                   <a href="{{ $f->openUrl() }}" target="_blank" rel="noopener" class="d-block mb-2">
                     <img src="{{ $f->imageUrl() }}" alt="{{ $docTitle }}" class="img-fluid rounded border w-100" style="max-height: 220px; object-fit: contain; background: #fff;">
                   </a>
@@ -329,7 +329,7 @@
                   <span class="badge text-bg-success">{{ $f->label ?: 'Legalitas' }}</span>
                   <a href="{{ $f->openUrl() }}" target="_blank" rel="noopener" class="small fw-semibold">Buka berkas <i class="bi bi-box-arrow-up-right"></i></a>
                 </div>
-                @if($f->path && $f->isImage())
+                @if($f->imageUrl())
                   <a href="{{ $f->openUrl() }}" target="_blank" rel="noopener" class="d-block mt-1 mb-1">
                     <img src="{{ $f->imageUrl() }}" alt="{{ $f->label }}" class="img-fluid rounded border w-100" style="max-height: 180px; object-fit: contain;">
                   </a>

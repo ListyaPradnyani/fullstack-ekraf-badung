@@ -53,7 +53,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/event-forms/{eventForm}', [EventFormController::class, 'show'])->name('event-forms.show');
-Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->name('event-forms.store');
+Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->middleware('throttle:20,1')->name('event-forms.store');
 Route::get('/event-submissions/{submission}/success', [EventFormController::class, 'success'])->name('event-forms.success');
 
 Route::middleware('auth')->group(function () {
