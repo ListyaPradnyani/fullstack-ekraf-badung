@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Profil Komite — Ekraf Badung')
+@section('meta_description', 'Kenali Komite Ekonomi Kreatif Kabupaten Badung, visi, misi, dan struktur kepengurusannya.')
 
 @section('content')
   @if($data['cmsVisibility']['about'])

@@ -52,7 +52,11 @@ class Article extends Model
         }
 
         if (Str::startsWith($this->image_path, ['http://', 'https://'])) {
-            return $this->image_path;
+            return preg_replace('~^http://~i', 'https://', $this->image_path);
+        }
+
+        if (! is_file(storage_path('app/public/'.ltrim($this->image_path, '/')))) {
+            return null;
         }
 
         return asset('storage/' . ltrim($this->image_path, '/'));

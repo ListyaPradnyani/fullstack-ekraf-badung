@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Program Kerja & Agenda — Ekraf Badung')
+@section('meta_description', 'Temukan program kerja dan agenda kegiatan Komite Ekonomi Kreatif Kabupaten Badung.')
 
 @section('content')
   @if($data['cmsVisibility']['program'])

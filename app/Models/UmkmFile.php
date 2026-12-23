@@ -61,7 +61,7 @@ class UmkmFile extends Model
     {
         if ($this->path) {
             if ($this->jenis === 'produk') {
-                return asset('storage/'.$this->path);
+                return Storage::disk('public')->exists($this->path) ? asset('storage/'.$this->path) : null;
             }
 
             return $this->isImage() ? route('files.show', $this) : null;
@@ -70,7 +70,7 @@ class UmkmFile extends Model
             return asset($this->url);
         }
         if ($this->url && $this->isImage()) {
-            return $this->url;
+            return preg_replace('~^http://~i', 'https://', $this->url);
         }
         // Foto produk dari Google Drive (hasil Excel): coba tampilkan thumbnail jika file dibagikan publik
         if ($this->jenis === 'produk' && $this->url

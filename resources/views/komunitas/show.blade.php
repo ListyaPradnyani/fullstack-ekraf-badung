@@ -9,6 +9,7 @@
 @endphp
 
 @section('title', $name . ' — Komunitas Ekraf Badung')
+@section('meta_description', $ringkasan)
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('css/subsektor.css') }}?v=3">

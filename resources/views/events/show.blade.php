@@ -7,9 +7,13 @@
   <link rel="stylesheet" href="{{ asset('css/event-form.css') }}">
 @endpush
 
+@php
+  $banner = $agenda->coverImageUrl() ?: asset('assets/images/event/event-1.jpg');
+@endphp
+@section('og_image', $banner)
+
 @section('content')
   @php
-    $banner = $agenda->coverImageUrl() ?: asset('assets/images/event/event-1.jpg');
     $formStatus = $form?->isPublished() ? 'Pendaftaran Dibuka' : 'Pendaftaran Belum Dibuka';
   @endphp
 

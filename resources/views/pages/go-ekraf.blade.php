@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Program Go Ekraf — Ekraf Badung')
+@section('meta_description', 'Pelajari program Go Ekraf untuk pengembangan usaha kreatif di Kabupaten Badung.')
 
 @section('content')
   <!-- ===== HERO PROGRAM GO EKRAF ===== -->

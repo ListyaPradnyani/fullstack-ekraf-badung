@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Komunitas Ekraf — Ekosistem Ekraf Badung')
+@section('meta_description', 'Temukan komunitas kreatif di Kabupaten Badung dan kenali fokus kegiatannya.')
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('css/subsektor.css') }}?v=2">
