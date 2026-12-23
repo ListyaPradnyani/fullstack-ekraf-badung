@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Beranda — Portal Resmi Komite Ekonomi Kreatif Kabupaten Badung')
+@section('meta_description', 'Jelajahi program, agenda, komunitas, dan direktori pelaku ekonomi kreatif Kabupaten Badung.')
 
 @section('content')
   <!-- ===== SCROLL 1: KENALAN EKRAF BADUNG ===== -->

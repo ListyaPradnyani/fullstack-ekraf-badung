@@ -2,25 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Community;
+use App\Models\UmkmFormField;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class KomunitasController extends Controller
 {
     public function show(string $slug)
     {
-        $all = collect(config('ekraf.komunitas', []));
-        $index = $all->search(function (array $item) use ($slug) {
-            $name = $item['name'] ?? ($item['title'] ?? '');
+        $community = Community::query()
+            ->where('status', 'published')
+            ->where('slug', $slug)
+            ->firstOrFail();
 
-            return ($item['slug'] ?? Str::slug($name)) === $slug;
-        });
+        $all = Community::query()
+            ->where('status', 'published')
+            ->orderBy('name')
+            ->get();
 
-        abort_unless($index !== false, 404);
+        $index = $all->search(fn($c) => $c->slug === $slug);
+        $prevItem = $index > 0 ? $all[$index - 1] : null;
+        $nextItem = $index < $all->count() - 1 ? $all[$index + 1] : null;
 
-        $komunitas = $all[$index];
-        $prev = $index > 0 ? $all[$index - 1] : null;
-        $next = $index < $all->count() - 1 ? $all[$index + 1] : null;
+        $formFields = UmkmFormField::query()
+            ->where('form_type', 'komunitas')
+            ->where('community_id', $community->id)
+            ->active()
+            ->ordered()
+            ->get();
 
-        return view('komunitas.show', compact('komunitas', 'prev', 'next'));
+        // Mapping ke format array yang diharapkan oleh resources/views/komunitas/show.blade.php
+        $komunitas = [
+            'name' => $community->name,
+            'slug' => $community->slug,
+            'ringkasan' => $community->description,
+            'desc' => $community->about ?: $community->description,
+            'fokus' => $community->focus_points ?? [],
+            'ico' => '<i class="bi bi-people-fill"></i>',
+        ];
+
+        $prev = $prevItem ? ['name' => $prevItem->name, 'slug' => $prevItem->slug] : null;
+        $next = $nextItem ? ['name' => $nextItem->name, 'slug' => $nextItem->slug] : null;
+
+        return view('komunitas.show', compact('komunitas', 'community', 'formFields', 'prev', 'next'));
     }
 }

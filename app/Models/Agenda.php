@@ -36,7 +36,8 @@ class Agenda extends Model
     public function imageUrl(): ?string
     {
         if (! $this->gambar) return null;
-        if (str_starts_with($this->gambar, 'http')) return $this->gambar;
+        if (str_starts_with($this->gambar, 'http')) return preg_replace('~^http://~i', 'https://', $this->gambar);
+        if (! str_starts_with($this->gambar, 'assets/') && ! is_file(storage_path('app/public/'.$this->gambar))) return null;
         return str_starts_with($this->gambar, 'assets/') ? asset($this->gambar) : asset('storage/'.$this->gambar);
     }
 

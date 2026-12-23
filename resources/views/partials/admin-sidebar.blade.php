@@ -52,8 +52,14 @@
     <a href="{{ route('admin.umkm-form-fields.index') }}" class="sidebar-link {{ request()->routeIs('admin.umkm-form-fields.*') ? 'active' : '' }}">
       <i class="bi bi-ui-checks"></i><span>Form Data UMKM</span>
     </a>
-    <a href="{{ route('admin.communities.index') }}" class="sidebar-link {{ request()->routeIs('admin.communities.*') ? 'active' : '' }}">
-      <i class="bi bi-people-fill"></i><span>Data Komunitas</span>
+    <a href="{{ route('admin.communities.master.index') }}" class="sidebar-link {{ request()->routeIs('admin.communities.master.*') ? 'active' : '' }}">
+      <i class="bi bi-people-fill"></i><span>Daftar Komunitas</span>
+    </a>
+    <a href="{{ route('admin.communities.index') }}" class="sidebar-link {{ request()->routeIs('admin.communities.index', 'admin.communities.show') ? 'active' : '' }}">
+      <i class="bi bi-inboxes"></i><span>Pendaftar Komunitas</span>
+    </a>
+    <a href="{{ route('admin.cash-flows.index') }}" class="sidebar-link {{ request()->routeIs('admin.cash-flows.*') ? 'active' : '' }}">
+      <i class="bi bi-wallet2"></i><span>Uang Kas</span>
     </a>
 
     {{-- KONTEN & PENGATURAN --}}

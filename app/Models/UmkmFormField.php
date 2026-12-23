@@ -11,6 +11,7 @@ class UmkmFormField extends Model
 
     protected $fillable = [
         'form_type',
+        'community_id',
         'label',
         'name',
         'field_type',

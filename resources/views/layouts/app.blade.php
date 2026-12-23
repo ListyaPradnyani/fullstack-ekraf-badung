@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>@yield('title', 'Ekraf Badung') · Ekraf Badung</title>
+  @include('partials.open-graph', [
+    'title' => html_entity_decode($__env->yieldContent('title', 'Portal'), ENT_QUOTES, 'UTF-8') . ' · Ekraf Badung',
+  ])
   <meta name="theme-color" content="#0b4a38">
   <link rel="icon" type="image/png" href="{{ asset('assets/icons/favicon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">

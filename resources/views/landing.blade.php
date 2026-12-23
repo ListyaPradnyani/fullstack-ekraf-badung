@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portal Resmi Komite Ekonomi Kreatif Kabupaten Badung</title>
-  <meta name="description" content="Portal resmi Komite Ekonomi Kreatif (EKRAF) Kabupaten Badung: Direktori pelaku usaha UMKM, sinergi komunitas kreatif, program pemberdayaan, dan kalender kegiatan resmi.">
+  @include('partials.open-graph', [
+    'title' => 'Portal Resmi Komite Ekonomi Kreatif Kabupaten Badung',
+  ])
   <meta name="theme-color" content="#0b4a38">
   <link rel="icon" type="image/png" href="{{ asset('assets/icons/favicon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
