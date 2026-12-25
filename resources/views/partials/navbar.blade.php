@@ -23,12 +23,24 @@
       </div>
 
       <div class="nav-item" data-menu="program">
-        <button class="nav-btn {{ request()->routeIs('program.*') ? 'active' : '' }}" aria-expanded="false">Program Go Ekraf <span class="chev" aria-hidden="true"></span></button>
-        <div class="dropdown">
-          <a href="{{ route('program.go-ekraf') }}#subline-1">Program Go Ekraf 1</a>
-          <a href="{{ route('program.go-ekraf') }}#subline-2">Program Go Ekraf 2</a>
-          <a href="{{ route('program.go-ekraf') }}#subline-3">Program Go Ekraf 3</a>
-          <a href="{{ route('program.go-ekraf') }}#subline-4">Program Go Ekraf 4</a>
+        <button class="nav-btn {{ request()->routeIs('program.*') ? 'active' : '' }}" aria-expanded="false">Program Kerja <span class="chev" aria-hidden="true"></span></button>
+        <div class="dropdown dropdown-program">
+          <div class="dropdown-group">
+            <a class="dropdown-group-title" href="{{ route('program.go-ekraf') }}">
+              <span class="dropdown-group-label">Program Goe Ekraf</span>
+              <i class="bi bi-arrow-up-right dropdown-group-arrow" aria-hidden="true"></i>
+            </a>
+            <div class="dropdown-subitems" aria-label="Submenu Program Goe Ekraf">
+              <a class="go-subitem go-subitem--bisnis" href="{{ route('program.go-ekraf') }}#go-bisnis"><span class="go-subitem-dot" aria-hidden="true"></span><span class="go-subitem-text">Go Bisnis</span></a>
+              <a class="go-subitem go-subitem--digital" href="{{ route('program.go-ekraf') }}#go-digital"><span class="go-subitem-dot" aria-hidden="true"></span><span class="go-subitem-text">Go Digital</span></a>
+              <a class="go-subitem go-subitem--online" href="{{ route('program.go-ekraf') }}#go-online"><span class="go-subitem-dot" aria-hidden="true"></span><span class="go-subitem-text">Go Online</span></a>
+              <a class="go-subitem go-subitem--global" href="{{ route('program.go-ekraf') }}#go-global"><span class="go-subitem-dot" aria-hidden="true"></span><span class="go-subitem-text">Go Global</span></a>
+            </div>
+          </div>
+          <a class="dropdown-group-title dropdown-group-title--single" href="{{ route('program.nak-badung-creative-talks') }}">
+            <span class="dropdown-group-label">Nak Badung Creative Talks</span>
+            <i class="bi bi-arrow-up-right dropdown-group-arrow" aria-hidden="true"></i>
+          </a>
         </div>
       </div>
 
@@ -49,6 +61,7 @@
            title="{{ auth()->check() ? 'Akun aktif dan ganti akun' : 'Masuk Akun' }}"
            aria-label="{{ auth()->check() ? 'Akun aktif dan ganti akun' : 'Masuk Akun' }}">
           <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+          <span class="nav-login-label">{{ auth()->check() ? (auth()->user()->isAdmin() ? "Admin" : "Akun") : "Masuk" }}</span>
         </a>
         @auth
           <form method="POST" action="{{ route('logout') }}">

@@ -23,8 +23,8 @@
       <ul>
         <li><a href="{{ route('home') }}">Beranda</a></li>
         <li><a href="{{ route('profil.index') }}">Profil Komite</a></li>
-        <li><a href="{{ route('program.index') }}">Program Kerja &amp; Agenda</a></li>
-        <li><a href="{{ route('program.go-ekraf') }}">Program Go Ekraf</a></li>
+        <li><a href="{{ route('program.index') }}">Program Kerja</a></li>
+        <li><a href="{{ route('program.go-ekraf') }}">Program Goe Ekraf</a></li>
       </ul>
       <ul>
         <li><a href="{{ route('ekosistem.pelaku') }}">Pelaku Ekraf</a></li>

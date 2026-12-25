@@ -1,15 +1,15 @@
 @extends('layouts.public')
 
-@section('title', 'Program Go Ekraf — Ekraf Badung')
-@section('meta_description', 'Pelajari program Go Ekraf untuk pengembangan usaha kreatif di Kabupaten Badung.')
+@section('title', 'Program Goe Ekraf — Ekraf Badung')
+@section('meta_description', 'Pelajari Program Goe Ekraf untuk pengembangan usaha kreatif di Kabupaten Badung.')
 
 @section('content')
-  <!-- ===== HERO PROGRAM GO EKRAF ===== -->
+  <!-- ===== HERO PROGRAM GOE EKRAF ===== -->
   <section class="go-ekraf-hero band-forest">
     <div class="container">
       <div class="go-ekraf-head reveal">
-        <span class="eyebrow" style="color: #a7e3c8;">Program Unggulan Ekraf Badung</span>
-        <h1>Program Go Ekraf</h1>
+        <span class="eyebrow" style="color: #a7e3c8;">Program Kerja Ekraf Badung</span>
+        <h1>Program Goe Ekraf</h1>
         <p class="lead text-white-50" style="max-width: 720px;">
           Pendampingan terpadu Komite Ekonomi Kreatif Kabupaten Badung untuk mendorong pelaku usaha kreatif naik kelas melalui 4 tahapan utama.
         </p>
@@ -17,13 +17,13 @@
     </div>
   </section>
 
-  <!-- ===== SCROLL 1: GO INKUBASI & KURASI ===== -->
-  <section id="subline-1" class="go-scroll-section">
+  <!-- ===== SCROLL 1: GO BISNIS ===== -->
+  <section id="go-bisnis" class="go-scroll-section">
     <div class="container">
       <div class="split">
         <div class="reveal reveal-left">
-          <span class="eyebrow">Program Go Ekraf 1</span>
-          <h2>Go Inkubasi &amp; Kurasi</h2>
+          <span class="eyebrow">Program Goe Ekraf</span>
+          <h2>Go Bisnis</h2>
           <p class="lead">
             Pendampingan intensif bagi pelaku ekraf dalam menyempurnakan kualitas produk, desain kemasan, narasi brand, serta standar kurasi agar siap bersaing di pasar yang lebih luas.
           </p>
@@ -43,8 +43,8 @@
     </div>
   </section>
 
-  <!-- ===== SCROLL 2: GO KAPASITAS & TALENTA ===== -->
-  <section id="subline-2" class="go-scroll-section band-sage">
+  <!-- ===== SCROLL 2: GO DIGITAL ===== -->
+  <section id="go-digital" class="go-scroll-section band-sage">
     <div class="container">
       <div class="split flip">
         <div class="go-visual-box reveal reveal-left">
@@ -54,8 +54,8 @@
           <p>Membekali pelaku usaha kreatif dengan keterampilan bisnis, literasi digital, dan perlindungan karya.</p>
         </div>
         <div class="reveal reveal-right">
-          <span class="eyebrow">Program Go Ekraf 2</span>
-          <h2>Go Kapasitas &amp; Talenta</h2>
+          <span class="eyebrow">Program Goe Ekraf</span>
+          <h2>Go Digital</h2>
           <p class="lead">
             Penguatan kompetensi sumber daya manusia kreatif melalui pelatihan teknis, lokakarya manajemen bisnis, literasi digital, hingga fasilitasi hak kekayaan intelektual (HKI).
           </p>
@@ -69,13 +69,13 @@
     </div>
   </section>
 
-  <!-- ===== SCROLL 3: GO PASAR & PEMBIAYAAN ===== -->
-  <section id="subline-3" class="go-scroll-section">
+  <!-- ===== SCROLL 3: GO ONLINE ===== -->
+  <section id="go-online" class="go-scroll-section">
     <div class="container">
       <div class="split">
         <div class="reveal reveal-left">
-          <span class="eyebrow">Program Go Ekraf 3</span>
-          <h2>Go Pasar &amp; Pembiayaan</h2>
+          <span class="eyebrow">Program Goe Ekraf</span>
+          <h2>Go Online</h2>
           <p class="lead">
             Membuka akses pasar yang lebih luas melalui pameran, festival, temu bisnis (business matching), serta menjembatani pelaku ekraf dengan lembaga pembiayaan.
           </p>
@@ -95,8 +95,8 @@
     </div>
   </section>
 
-  <!-- ===== SCROLL 4: GO KOLABORASI KOMUNITAS ===== -->
-  <section id="subline-4" class="go-scroll-section band-sage">
+  <!-- ===== SCROLL 4: GO GLOBAL ===== -->
+  <section id="go-global" class="go-scroll-section band-sage">
     <div class="container">
       <div class="split flip">
         <div class="go-visual-box reveal reveal-left">
@@ -106,8 +106,8 @@
           <p>Menghubungkan komunitas kreatif, akademisi, pemerintah, dan dunia usaha dalam satu ekosistem.</p>
         </div>
         <div class="reveal reveal-right">
-          <span class="eyebrow">Program Go Ekraf 4</span>
-          <h2>Go Kolaborasi Komunitas</h2>
+          <span class="eyebrow">Program Goe Ekraf</span>
+          <h2>Go Global</h2>
           <p class="lead">
             Membangun ekosistem yang solid dengan menghubungkan komunitas kreatif, akademisi, pemerintah, dan dunia usaha dalam ruang-ruang kolaborasi lintas subsektor.
           </p>

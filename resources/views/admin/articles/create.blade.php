@@ -78,13 +78,17 @@
   }
   .ql-editor .ql-video,
   .ql-editor iframe.ql-video {
+    position: static !important;
+    max-width: 100% !important;
     width: 100% !important;
     aspect-ratio: 16 / 9 !important;
     height: auto !important;
-    min-height: 315px !important;
+    max-height: none !important;
+    border: 0 !important;
     border-radius: .5rem !important;
     margin: .75rem 0 !important;
     display: block !important;
+    transform: none !important;
   }
   .ql-snow .ql-picker.ql-header {
     height: 28px !important;

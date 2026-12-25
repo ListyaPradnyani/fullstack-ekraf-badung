@@ -64,7 +64,10 @@ class UmkmFile extends Model
                 return Storage::disk('public')->exists($this->path) ? asset('storage/'.$this->path) : null;
             }
 
-            return $this->isImage() ? route('files.show', $this) : null;
+            $tersedia = Storage::disk($this->disk())->exists($this->path)
+                || Storage::disk($this->disk() === 'local' ? 'public' : 'local')->exists($this->path);
+
+            return $this->isImage() && $tersedia ? route('files.show', $this) : null;
         }
         if ($this->url && str_starts_with($this->url, 'assets/')) {
             return asset($this->url);

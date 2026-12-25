@@ -396,10 +396,9 @@
                   </div>
                 
                 @elseif($field->field_type === 'file')
-                  @if($edit && !empty($val))
+                  @if($edit && is_string($val) && $val !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($val))
                     <div class="mb-2">
-                      <a href="{{ asset('storage/' . $val) }}" target="_blank" class="file-pill"><i class="bi bi-paperclip"></i> Lihat Berkas Terunggah</a>
-                      <input type="hidden" name="old_extra[{{ $field->name }}]" value="{{ $val }}">
+                      <a href="{{ asset('storage/' . $val) }}" target="_blank" rel="noopener" class="file-pill"><i class="bi bi-paperclip"></i> Lihat Berkas Terunggah</a>
                     </div>
                   @endif
                   <input type="file" id="extra_{{ $field->name }}" name="extra[{{ $field->name }}]" class="form-control" {{ $field->is_required && !$edit && empty($val) ? 'required' : '' }}>

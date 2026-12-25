@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class LandingItem extends Model
 {
@@ -17,5 +18,24 @@ class LandingItem extends Model
     public function section(): BelongsTo
     {
         return $this->belongsTo(LandingSection::class, 'landing_section_id');
+    }
+
+    public function imageUrl(): ?string
+    {
+        $path = $this->image;
+        if (! $path || str_contains($path, '..')) {
+            return null;
+        }
+
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return preg_replace('~^http://~i', 'https://', $path);
+        }
+
+        if (str_starts_with($path, 'assets/')) {
+            return is_file(public_path($path)) ? asset($path) : null;
+        }
+
+        $path = ltrim($path, '/');
+        return is_file(storage_path('app/public/'.$path)) ? asset('storage/'.$path) : null;
     }
 }

@@ -35,9 +35,12 @@ class UmkmFormFieldController extends Controller
                 }
 
                 $fieldId = $data['id'] ?? null;
-                $label = trim($data['label']);
-                
+                $label = mb_substr(trim((string) $data['label']), 0, 255);
+
                 $fieldType = $data['field_type'] ?? 'text';
+                if (! in_array($fieldType, ['text', 'textarea', 'select', 'radio', 'number', 'date', 'file'], true)) {
+                    $fieldType = 'text';
+                }
                 
                 // Parse options cleanly without double-encoding
                 $options = null;

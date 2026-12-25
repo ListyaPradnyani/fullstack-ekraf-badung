@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Agenda extends Model
 {
@@ -52,7 +53,8 @@ class Agenda extends Model
             ->first(fn ($value) => is_string($value) && $value !== '');
 
         if (! $path) return null;
-        return str_starts_with($path, 'http') ? $path : asset('storage/'.$path);
+        if (str_starts_with($path, 'http')) return preg_replace('~^http://~i', 'https://', $path);
+        return Storage::disk('public')->exists($path) ? asset('storage/'.$path) : null;
     }
 
     public function coverImageUrl(): ?string

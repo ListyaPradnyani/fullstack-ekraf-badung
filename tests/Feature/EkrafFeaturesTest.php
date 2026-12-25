@@ -28,71 +28,71 @@ class EkrafFeaturesTest extends TestCase
 
         $res = $this->get('/');
         $res->assertOk();
-        $res->assertSee('Akses Kalender Agenda Internal');
-        $res->assertSee('Masuk untuk Akses Kalender');
+        $res->assertViewHas('data', fn ($data) => ! $data['canSeeCalendar']
+            && $data['kalender'] === [] && count($data['subsektor']) === 21);
         $res->assertDontSee('Rapat Rahasia Internal');
-        $res->assertSee('21 Subsektor');
-        $res->assertSee('href="#subsektor">Subsektor</a>', false);
+        $res->assertSee(route('login'));
     }
 
-    public function test_internal_calendar_requires_login_and_allows_sekretaris_tim_admin(): void
+    public function test_internal_calendar_requires_login_and_allows_only_support_admin_to_write(): void
     {
         $this->get('/agenda')->assertRedirect('/login');
 
         $pelaku = User::factory()->create(['role' => 'user']);
         $this->actingAs($pelaku)->get('/agenda')->assertForbidden();
 
-        foreach (['sekretaris', 'tim', 'admin'] as $role) {
-            $actor = User::factory()->create(['role' => $role]);
+        $reader = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($reader)->get('/agenda')->assertOk();
+        $this->post('/agenda', [])->assertForbidden();
 
-            $this->actingAs($actor)->get('/agenda')->assertOk();
+        $actor = User::factory()->create(['role' => 'support_admin']);
+        $this->actingAs($actor)->get('/agenda')->assertOk();
 
-            // Create meeting
-            $this->actingAs($actor)->post('/agenda', [
-                'tanggal' => '2026-12-20',
-                'nama' => "Meeting {$role}",
-                'jenis' => 'meeting',
-                'jam' => '10.00 WITA',
-                'lokasi' => 'Kantor Komite',
-                'peserta' => 'Sekretaris, Tim, Admin',
-                'tautan' => 'https://meet.google.com/abc-defg-hij',
-                'deskripsi' => 'Pembahasan program kerja',
-            ])->assertRedirect('/agenda');
+        // Create meeting
+        $this->actingAs($actor)->post('/agenda', [
+            'tanggal' => '2026-12-20',
+            'nama' => "Meeting Internal",
+            'jenis' => 'meeting',
+            'jam' => '10.00 WITA',
+            'lokasi' => 'Kantor Komite',
+            'peserta' => 'Sekretaris, Tim, Admin',
+            'tautan' => 'https://meet.google.com/abc-defg-hij',
+            'deskripsi' => 'Pembahasan program kerja',
+        ])->assertRedirect('/agenda');
 
-            $agenda = Agenda::where('nama', "Meeting {$role}")->firstOrFail();
+        $agenda = Agenda::where('nama', "Meeting Internal")->firstOrFail();
 
-            // Show detail
-            $this->actingAs($actor)->get("/agenda/{$agenda->id}")
-                ->assertOk()
-                ->assertSee("Meeting {$role}")
-                ->assertSee('Sekretaris, Tim, Admin')
-                ->assertSee('Pembahasan program kerja');
+        // Show detail
+        $this->actingAs($actor)->get("/agenda/{$agenda->id}")
+            ->assertOk()
+            ->assertSee("Meeting Internal")
+            ->assertSee('Sekretaris, Tim, Admin')
+            ->assertSee('Pembahasan program kerja');
 
-            // Edit & Update
-            $this->actingAs($actor)->get("/agenda/{$agenda->id}/edit")->assertOk();
-            $this->actingAs($actor)->put("/agenda/{$agenda->id}", [
-                'tanggal' => '2026-12-21',
-                'nama' => "Meeting {$role} Updated",
-                'jenis' => 'kurasi',
-                'jam' => '13.00 WITA',
-                'lokasi' => 'Aula Badung',
-            ])->assertRedirect('/agenda');
+        // Edit & Update
+        $this->actingAs($actor)->get("/agenda/{$agenda->id}/edit")->assertOk();
+        $this->actingAs($actor)->put("/agenda/{$agenda->id}", [
+            'tanggal' => '2026-12-21',
+            'nama' => "Meeting Internal Updated",
+            'jenis' => 'kurasi',
+            'jam' => '13.00 WITA',
+            'lokasi' => 'Aula Badung',
+        ])->assertRedirect('/agenda');
 
-            $this->assertDatabaseHas('agendas', [
-                'id' => $agenda->id,
-                'nama' => "Meeting {$role} Updated",
-                'jenis' => 'kurasi',
-            ]);
+        $this->assertDatabaseHas('agendas', [
+            'id' => $agenda->id,
+            'nama' => "Meeting Internal Updated",
+            'jenis' => 'kurasi',
+        ]);
 
-            // Delete
-            $this->actingAs($actor)->delete("/agenda/{$agenda->id}")->assertRedirect('/agenda');
-            $this->assertDatabaseMissing('agendas', ['id' => $agenda->id]);
-        }
+        // Delete
+        $this->actingAs($actor)->delete("/agenda/{$agenda->id}")->assertRedirect('/agenda');
+        $this->assertDatabaseMissing('agendas', ['id' => $agenda->id]);
     }
 
     public function test_admin_sidebar_with_landing_link_and_user_crud(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'support_admin']);
 
         // Dashboard admin has sidebar, desktop hamburger toggle, and landing page button
         $dash = $this->actingAs($admin)->get('/admin');
@@ -100,25 +100,26 @@ class EkrafFeaturesTest extends TestCase
             ->assertSee('admin-sidebar')
             ->assertSee('adminSidebarToggle')
             ->assertSee('sidebar-muted')
-            ->assertSee('sidebar-landing-btn')
+            ->assertSee('Kelola Konten')
             ->assertSee('Landing Page')
             ->assertSee(route('home'));
 
         // User Create (with password eye preview toggles)
         $this->actingAs($admin)->get('/admin/users/create')
             ->assertOk()
+            ->assertSee('action="'.route('admin.users.store').'"', false)
             ->assertSee('data-pwd-toggle="password"', false)
             ->assertSee('data-pwd-toggle="password_confirmation"', false);
         $this->actingAs($admin)->post('/admin/users', [
             'name' => 'Ibu Sekretaris',
             'email' => 'sekretaris@ekrafbadung.test',
-            'role' => 'sekretaris',
+            'role' => 'user',
             'password' => 'Rahasia#123',
             'password_confirmation' => 'Rahasia#123',
         ])->assertRedirect('/admin/users');
 
         $created = User::where('email', 'sekretaris@ekrafbadung.test')->firstOrFail();
-        $this->assertSame('sekretaris', $created->role);
+        $this->assertSame('user', $created->role);
 
         // User Show
         $this->actingAs($admin)->get("/admin/users/{$created->id}")
@@ -131,14 +132,14 @@ class EkrafFeaturesTest extends TestCase
         $this->actingAs($admin)->put("/admin/users/{$created->id}", [
             'name' => 'Tim Kreatif',
             'email' => 'tim@ekrafbadung.test',
-            'role' => 'tim',
+            'role' => 'admin',
         ])->assertRedirect('/admin/users');
 
         $this->assertDatabaseHas('users', [
             'id' => $created->id,
             'name' => 'Tim Kreatif',
             'email' => 'tim@ekrafbadung.test',
-            'role' => 'tim',
+            'role' => 'admin',
         ]);
 
         // Self-delete is prevented
@@ -182,7 +183,7 @@ class EkrafFeaturesTest extends TestCase
 
         $owner = User::factory()->create(['role' => 'user']);
         $other = User::factory()->create(['role' => 'user']);
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'support_admin']);
 
         $this->actingAs($owner)->get('/umkm/create')
             ->assertOk()

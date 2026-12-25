@@ -24,6 +24,7 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/profil-komite', [LandingController::class, 'profil'])->name('profil.index');
 Route::get('/program', [LandingController::class, 'program'])->name('program.index');
 Route::get('/program/go-ekraf', [LandingController::class, 'goEkraf'])->name('program.go-ekraf');
+Route::get('/program/nak-badung-creative-talks', [LandingController::class, 'nakBadungCreativeTalks'])->name('program.nak-badung-creative-talks');
 Route::get('/ekosistem/pelaku-ekraf', [LandingController::class, 'pelakuEkraf'])->name('ekosistem.pelaku');
 Route::get('/subsektor/{slug}', [SubsektorController::class, 'show'])->name('subsektor.show');
 Route::get('/ekosistem/komunitas-ekraf', [LandingController::class, 'komunitasEkraf'])->name('ekosistem.komunitas');
@@ -54,7 +55,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/event-forms/{eventForm}', [EventFormController::class, 'show'])->name('event-forms.show');
-Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->name('event-forms.store');
+Route::post('/event-forms/{eventForm}', [EventFormController::class, 'store'])->middleware('throttle:20,1')->name('event-forms.store');
 Route::get('/event-submissions/{submission}/success', [EventFormController::class, 'success'])->name('event-forms.success');
 
 Route::middleware('auth')->group(function () {

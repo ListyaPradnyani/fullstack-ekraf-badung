@@ -24,7 +24,6 @@
     <!-- =========================================================================
          BAGIAN 2: HERO BANNER & SLIDER
          - Teks Judul & Narasi: Ubah langsung di tag <h1> dan <p class="lead"> di bawah
-         - Statistik: Ubah angka pada atribut data-count di tag <ul class="hero-stats">
          - Foto Carousel Slider: Disimpan di public/assets/images/hero/
            * Slide 1: hero-1.jpg (Rasio 4:3, resolusi saran ~1000x750px)
            * Slide 2: hero-2.jpg
@@ -44,11 +43,6 @@
             <a href="#umkm" class="btn btn-forest">Jelajahi UMKM</a>
             <a href="#event" class="btn btn-ghost">Lihat agenda</a>
           </div>
-          <ul class="hero-stats">
-            <li><b data-count="17">17</b> subsektor</li>
-            <li><b data-count="100" data-suffix="+">100+</b> UMKM</li>
-            <li><b data-count="20" data-suffix="+">20+</b> komunitas</li>
-          </ul>
         </div>
 
         <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carousel" aria-label="Galeri Ekraf Badung" tabindex="0">
