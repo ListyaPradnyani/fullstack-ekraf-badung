@@ -42,16 +42,32 @@
             <a href="{{ route('home') }}" class="admin-topbar-icon d-none d-sm-grid" aria-label="Buka landing page" title="Landing Page">
               <i class="bi bi-globe2"></i>
             </a>
-            <a class="admin-topbar-user text-decoration-none" href="{{ route('login') }}" aria-label="Akun aktif dan ganti akun">
-              <span class="admin-topbar-avatar"><i class="bi bi-person-fill"></i></span>
-              <span class="d-none d-md-block"><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->roleLabel() }}</small></span>
-            </a>
-            <form method="POST" action="{{ route('logout') }}">
-              @csrf
-              <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap" title="Keluar untuk berganti akun" aria-label="Keluar">
-                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="d-none d-sm-inline"> Keluar</span>
-              </button>
-            </form>
+            <div class="dropdown">
+              <a href="#" class="admin-topbar-user text-decoration-none dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                @if(auth()->user()->avatarUrl())
+                  <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="rounded-circle object-fit-cover border" width="32" height="32">
+                @else
+                  <span class="admin-topbar-avatar"><i class="bi bi-person-fill"></i></span>
+                @endif
+                <span class="d-none d-md-block text-start"><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->roleLabel() }}</small></span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end shadow mt-2">
+                <li>
+                  <a class="dropdown-item py-2 small" href="{{ route('profile.edit') }}">
+                    <i class="bi bi-gear me-2 text-success"></i> Edit Profil &amp; Password
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="dropdown-item py-2 small text-danger">
+                      <i class="bi bi-box-arrow-right me-2"></i> Keluar
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </div>
           </div>
         </header>
 
