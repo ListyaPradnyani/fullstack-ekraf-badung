@@ -42,10 +42,10 @@
             <a href="{{ route('home') }}" class="admin-topbar-icon d-none d-sm-grid" aria-label="Buka landing page" title="Landing Page">
               <i class="bi bi-globe2"></i>
             </a>
-            <div class="admin-topbar-user">
+            <a class="admin-topbar-user text-decoration-none" href="{{ route('login') }}" aria-label="Akun aktif dan ganti akun">
               <span class="admin-topbar-avatar"><i class="bi bi-person-fill"></i></span>
               <span class="d-none d-md-block"><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->roleLabel() }}</small></span>
-            </div>
+            </a>
             <form method="POST" action="{{ route('logout') }}">
               @csrf
               <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap" title="Keluar untuk berganti akun" aria-label="Keluar">

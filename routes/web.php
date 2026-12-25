@@ -40,8 +40,9 @@ Route::get('/event/{agenda}', [PublicEventController::class, 'show'])->name('eve
 // Form pendaftaran UMKM di landing page
 Route::post('/umkm/daftar', [PublicUmkmController::class, 'store'])->middleware('throttle:20,1')->name('umkm.daftar');
 
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:10,1');

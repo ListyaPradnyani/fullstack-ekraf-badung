@@ -9,8 +9,13 @@ use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
+        if ($request->user()) {
+            return response()->view('auth.account', ['user' => $request->user()])
+                ->header('Cache-Control', 'private, no-store');
+        }
+
         return view('auth.login');
     }
 
