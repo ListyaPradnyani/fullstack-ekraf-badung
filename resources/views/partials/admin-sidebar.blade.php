@@ -64,6 +64,11 @@
 
     {{-- KONTEN & PENGATURAN --}}
     <div class="sidebar-section-label sidebar-section-spaced">Konten &amp; Pengaturan</div>
+    @if(auth()->user()->canEdit())
+      <a href="{{ route('admin.visi-misi.edit') }}" class="sidebar-link {{ request()->routeIs('admin.visi-misi.*') ? 'active' : '' }}">
+        <i class="bi bi-bullseye"></i><span>Visi &amp; Misi</span>
+      </a>
+    @endif
     <a href="{{ route('admin.landing.index') }}" class="sidebar-link {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
       <i class="bi bi-window-stack"></i><span>Konten Landing</span>
     </a>

@@ -44,11 +44,15 @@
         <a class="nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}" href="{{ route('articles.index') }}">Artikel</a>
       </div>
 
-      <div class="nav-cta">
+      <div class="nav-cta d-flex align-items-center gap-2">
         @auth
           <a class="btn btn-forest nav-login" href="{{ route('dashboard') }}" title="{{ auth()->user()->isAdmin() ? 'Panel Administrator' : (auth()->user()->canManageAgenda() ? 'Kalender Internal' : 'Akun Saya') }}" aria-label="Akun Saya">
             <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
           </a>
+          <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="nav-link" type="submit" title="Keluar untuk berganti akun">Keluar</button>
+          </form>
         @else
           <a class="btn btn-forest nav-login" href="{{ route('login') }}" title="Masuk Akun" aria-label="Masuk Akun">
             <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>

@@ -158,6 +158,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('articles', \App\Http\Controllers\Admin\ArticleController::class)->except(['show']);
         Route::post('/articles/upload-image', [\App\Http\Controllers\Admin\ArticleController::class, 'uploadInlineImage'])->name('articles.upload-image');
 
+        Route::get('/visi-misi', [LandingContentController::class, 'editVisiMisi'])->name('visi-misi.edit');
+        Route::put('/visi-misi', [LandingContentController::class, 'updateVisiMisi'])->name('visi-misi.update');
+
         // CMS konten landing page
         Route::prefix('landing')->name('landing.')->group(function () {
             Route::get('/', [LandingContentController::class, 'index'])->name('index');

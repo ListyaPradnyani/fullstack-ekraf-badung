@@ -7,6 +7,9 @@ use App\Http\Requests\LandingItemRequest;
 use App\Http\Requests\LandingSectionRequest;
 use App\Models\LandingItem;
 use App\Models\LandingSection;
+use App\Support\LandingContentDefaults;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class LandingContentController extends Controller
@@ -16,6 +19,52 @@ class LandingContentController extends Controller
         $sections = LandingSection::withCount('items')->orderBy('sort_order')->get();
 
         return view('admin.landing.index', compact('sections'));
+    }
+
+    public function editVisiMisi(Request $request)
+    {
+        abort_unless($request->user()->canEdit(), 403);
+
+        $section = LandingSection::where('key', 'visi-misi')->first();
+        $defaults = LandingContentDefaults::all()['visi-misi'];
+        $items = $section?->items()->where('is_visible', true)->get();
+
+        return view('admin.landing.visi-misi', [
+            'visi' => $items[0]->description ?? $defaults['items'][0]['description'],
+            'misi' => $items[1]->description ?? $defaults['items'][1]['description'],
+            'visible' => $section?->is_visible ?? true,
+        ]);
+    }
+
+    public function updateVisiMisi(Request $request)
+    {
+        abort_unless($request->user()->canEdit(), 403);
+        $data = $request->validate([
+            'visi' => ['required', 'string', 'max:10000'],
+            'misi' => ['required', 'string', 'max:10000'],
+        ]);
+
+        DB::transaction(function () use ($data) {
+            $defaults = LandingContentDefaults::all()['visi-misi'];
+            $section = LandingSection::firstOrCreate(['key' => 'visi-misi'], [
+                'title' => $defaults['title'],
+                'subtitle' => $defaults['subtitle'],
+                'sort_order' => 2,
+            ]);
+
+            // Halaman profil menggunakan dua item pertama yang terlihat, sesuai urutan CMS.
+            $items = $section->items()->where('is_visible', true)->lockForUpdate()->get();
+            foreach (['visi', 'misi'] as $index => $field) {
+                $item = $items[$index] ?? $section->items()->make([
+                    'title' => $defaults['items'][$index]['title'],
+                    'sort_order' => $index === 0 ? 0 : ($items[0]->sort_order ?? 0) + 1,
+                ]);
+                $item->description = $data[$field];
+                $item->save();
+            }
+        });
+
+        return redirect()->route('admin.visi-misi.edit')->with('ok', 'Visi dan misi berhasil disimpan.');
     }
 
     public function editSection(LandingSection $landingSection)

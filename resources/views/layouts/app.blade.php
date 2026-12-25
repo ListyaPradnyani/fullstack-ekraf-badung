@@ -46,6 +46,12 @@
               <span class="admin-topbar-avatar"><i class="bi bi-person-fill"></i></span>
               <span class="d-none d-md-block"><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->roleLabel() }}</small></span>
             </div>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap" title="Keluar untuk berganti akun" aria-label="Keluar">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="d-none d-sm-inline"> Keluar</span>
+              </button>
+            </form>
           </div>
         </header>
 
