@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Konten Landing Page')
+@section('title', 'Kelola Konten')
 @section('head')
-<div class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3"><div><h1>Konten Landing Page</h1><p class="text-muted mb-0">Kelola teks, banner, gambar, dan section yang tampil di halaman publik.</p></div><a href="{{ route('home') }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-globe2"></i> Lihat Landing Page</a></div></div>
+<div class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3"><div><h1>Kelola Konten</h1><p class="text-muted mb-0">Kelola teks, banner, gambar, dan section yang tampil di seluruh halaman publik.</p></div><a href="{{ route('home') }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-globe2"></i> Lihat Landing Page</a></div></div>
 @endsection
 @section('content')
 <div class="container">
@@ -13,9 +13,15 @@
         <p class="small text-muted mt-3 mb-3 flex-grow-1">{{ $section->subtitle ?: 'Belum ada deskripsi section.' }}</p>
         <div class="d-flex gap-2">
           @if(auth()->user()?->canEdit())
-            <a href="{{ route('admin.landing.section.edit', $section) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Section</a>
+            @if($section->key === 'visi-misi')
+              <a href="{{ route('admin.visi-misi.edit') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Section</a>
+            @else
+              <a href="{{ route('admin.landing.section.edit', $section) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Section</a>
+            @endif
           @endif
-          <a href="{{ route('admin.landing.items', $section) }}" class="btn btn-sm btn-primary"><i class="bi bi-images"></i> Kelola Item</a>
+          @if($section->key !== 'visi-misi')
+            <a href="{{ route('admin.landing.items', $section) }}" class="btn btn-sm btn-primary"><i class="bi bi-images"></i> Kelola Item</a>
+          @endif
         </div>
       </div></div></div>
     @empty

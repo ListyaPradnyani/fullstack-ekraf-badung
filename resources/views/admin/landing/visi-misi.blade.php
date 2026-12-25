@@ -2,9 +2,14 @@
 @section('title', 'Visi & Misi')
 @section('head')
 <div class="page-head">
-  <div class="container">
-    <h1>Visi &amp; Misi</h1>
-    <p class="text-muted mb-0">Kelola teks di halaman Profil Komite.</p>
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1>Visi &amp; Misi</h1>
+      <p class="text-muted mb-0">Kelola teks di halaman Profil Komite.</p>
+    </div>
+    <a href="{{ route('admin.landing.index') }}" class="btn btn-outline-primary">
+      <i class="bi bi-arrow-left"></i> Kembali ke Kelola Konten
+    </a>
   </div>
 </div>
 @endsection
