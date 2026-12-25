@@ -15,49 +15,45 @@
         </div>
       </div>
 
-      <!-- Cerita & Info Percabangan Program -->
+      <!-- Program Kerja -->
       <div class="program-story-card reveal">
         <div class="program-story-copy">
-          <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(11,74,56,0.12); color: #0b4a38; font-weight: 600;">Program Unggulan</span>
-          <h3>Program Go Ekraf Badung</h3>
+          <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(11,74,56,0.12); color: #0b4a38; font-weight: 600;">Program Kerja</span>
+          <h3>1. Program Goe Ekraf</h3>
           <p>
-            Program Go Ekraf lahir dari kebutuhan nyata para pelaku ekonomi kreatif di Kabupaten Badung untuk naik kelas secara berkelanjutan.
-            Dimulai dari pendampingan dasar hingga ekspansi pasar, program ini bercabang menjadi <strong>4 subline utama</strong> yang saling terintegrasi:
-            inkubasi &amp; kurasi produk, penguatan kapasitas SDM kreatif, fasilitasi akses pasar &amp; pembiayaan, serta kolaborasi lintas komunitas.
+            Program Goe Ekraf menjadi pilar utama pendampingan pelaku ekonomi kreatif Kabupaten Badung untuk naik kelas secara berkelanjutan.
           </p>
           <a href="{{ route('program.go-ekraf') }}" class="btn btn-forest mt-2">
-            Lihat Detail Program Go Ekraf <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            Lihat Detail Program Goe Ekraf <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
           </a>
         </div>
         <div class="program-story-branches">
-          <a href="{{ route('program.go-ekraf') }}#subline-1" class="branch-pill">
+          <a href="{{ route('program.go-ekraf') }}#go-bisnis" class="branch-pill">
             <span class="branch-num">01</span>
-            <div>
-              <strong>Go Inkubasi &amp; Kurasi</strong>
-              <small>Pendampingan kualitas &amp; standar produk</small>
-            </div>
+            <div><strong>Go Bisnis</strong></div>
           </a>
-          <a href="{{ route('program.go-ekraf') }}#subline-2" class="branch-pill">
+          <a href="{{ route('program.go-ekraf') }}#go-digital" class="branch-pill">
             <span class="branch-num">02</span>
-            <div>
-              <strong>Go Kapasitas &amp; Talenta</strong>
-              <small>Pelatihan, workshop &amp; sertifikasi</small>
-            </div>
+            <div><strong>Go Digital</strong></div>
           </a>
-          <a href="{{ route('program.go-ekraf') }}#subline-3" class="branch-pill">
+          <a href="{{ route('program.go-ekraf') }}#go-online" class="branch-pill">
             <span class="branch-num">03</span>
-            <div>
-              <strong>Go Pasar &amp; Pembiayaan</strong>
-              <small>Akses pameran, ekspor &amp; permodalan</small>
-            </div>
+            <div><strong>Go Online</strong></div>
           </a>
-          <a href="{{ route('program.go-ekraf') }}#subline-4" class="branch-pill">
+          <a href="{{ route('program.go-ekraf') }}#go-global" class="branch-pill">
             <span class="branch-num">04</span>
-            <div>
-              <strong>Go Kolaborasi Komunitas</strong>
-              <small>Sinergi lintas subsektor &amp; jejaring</small>
-            </div>
+            <div><strong>Go Global</strong></div>
           </a>
+        </div>
+      </div>
+
+      <div id="nak-badung-creative-talks" class="program-story-card reveal" style="margin-top: 20px;">
+        <div class="program-story-copy">
+          <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(11,74,56,0.12); color: #0b4a38; font-weight: 600;">Program Kerja</span>
+          <h3>2. Nak Badung Creative Talks</h3>
+          <p>
+            Ruang bincang kreatif untuk mempertemukan pelaku, komunitas, dan pemangku kepentingan Ekraf Badung dalam berbagi wawasan, inspirasi, dan kolaborasi.
+          </p>
         </div>
       </div>
 

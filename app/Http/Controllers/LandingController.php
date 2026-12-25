@@ -44,6 +44,12 @@ class LandingController extends Controller
         return view('pages.go-ekraf', compact('data'));
     }
 
+    public function nakBadungCreativeTalks()
+    {
+        $data = $this->buildLandingData();
+        return view('pages.nak-badung-creative-talks', compact('data'));
+    }
+
     public function pelakuEkraf()
     {
         $data = $this->buildLandingData();

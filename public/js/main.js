@@ -623,18 +623,6 @@
   }, { threshold: .12, rootMargin: "0px 0px -6% 0px" });
   $$(".reveal, .section-head, .sticker-cloud").forEach(el => rev.observe(el));
 
-  /* ===== Counter statistik hero ===== */
-  $$(".hero-stats b[data-count]").forEach(el => {
-    const to = +el.dataset.count, suf = el.dataset.suffix || "";
-    if (reduceMotion) { el.textContent = to + suf; return; }
-    const t0 = performance.now() + 500, dur = 1500;
-    el.textContent = "0" + suf;
-    (function tick(t) {
-      const p = Math.max(0, Math.min(1, (t - t0) / dur));
-      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf;
-      if (p < 1) requestAnimationFrame(tick);
-    })(performance.now());
-  });
 
   /* ===== Hero slideshow ===== */
   (function heroSlider() {

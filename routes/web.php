@@ -24,6 +24,7 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/profil-komite', [LandingController::class, 'profil'])->name('profil.index');
 Route::get('/program', [LandingController::class, 'program'])->name('program.index');
 Route::get('/program/go-ekraf', [LandingController::class, 'goEkraf'])->name('program.go-ekraf');
+Route::get('/program/nak-badung-creative-talks', [LandingController::class, 'nakBadungCreativeTalks'])->name('program.nak-badung-creative-talks');
 Route::get('/ekosistem/pelaku-ekraf', [LandingController::class, 'pelakuEkraf'])->name('ekosistem.pelaku');
 Route::get('/subsektor/{slug}', [SubsektorController::class, 'show'])->name('subsektor.show');
 Route::get('/ekosistem/komunitas-ekraf', [LandingController::class, 'komunitasEkraf'])->name('ekosistem.komunitas');

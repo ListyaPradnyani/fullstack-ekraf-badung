@@ -27,11 +27,6 @@
                 rumah bersama untuk mengenal, merawat, dan menggerakkan potensi tersebut.
             </p>
 
-            <ul class="hero-stats">
-                <li><b data-count="21">21</b> subsektor</li>
-                <li><b data-count="100" data-suffix="+">100+</b> UMKM</li>
-                <li><b data-count="20" data-suffix="+">20+</b> komunitas</li>
-            </ul>
         </div>
 
         <div
@@ -401,11 +396,5 @@
         }
     }
 
-    @media (max-width: 480px) {
-        .hero-stats {
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-    }
 </style>
 @endpush
